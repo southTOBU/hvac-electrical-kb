@@ -73,7 +73,8 @@ for (const f of fs.existsSync(qDir) ? fs.readdirSync(qDir).filter((x) => x.endsW
   try {
     arr = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (e) {
-    err(file, `JSON 解析失败：${e.message}`);
+    // 限定范围运行时，别的写作者可能正在写这个文件，只提示不报错
+    (only ? warn : err)(file, `JSON 解析失败：${e.message}`);
     continue;
   }
   if (!Array.isArray(arr)) {
