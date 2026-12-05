@@ -3,9 +3,8 @@ id: inv.architecture
 title: 变频空调电控架构
 summary: 梳理变频外机“滤波—整流—PFC—直流母线—IPM逆变”五站强电链与开关电源、主控通讯弱电系统。
 level: 2
-prereqs: [fund.ac, inv.semiconductors]
+prereqs: [fund.ac]
 related: [inv.rectifier, inv.pfc, inv.dc-bus, inv.ipm, inv.eev, sens.unit-comm]
-questions: []
 tags: [变频空调, 交直交变频, 开关电源, 电控架构, 强弱电隔离]
 safety: high
 ---
@@ -49,7 +48,7 @@ safety: high
 - **第 2 站：预充电限流与桥式整流**。上电最初一两秒，空电容相当于短路，先经 PTC 热敏电阻或水泥电阻缓充，电压建起后由旁路继电器吸合接管大电流；整流桥把交流电翻折成单向脉动直流（详见 [[inv.rectifier]] 与 [[inv.dc-bus]]）。
 - **第 3 站：PFC 功率因数校正**。消除整流滤波造成的尖峰脉冲电流与高次谐波。带升压型有源 PFC 的单相外机，压缩机加载后会把母线电压从约 310V 主动抬升到约 380V DC（详见 [[inv.pfc]]）。
 - **第 4 站：直流母线（DC bus）与电解电容组**。连接整流/PFC 输出与逆变输入的正负主干道叫直流母线（标 `P/+` 与 `N/-`），并联的大容量铝电解电容组像水塔一样稳住高压直流（详见 [[inv.dc-bus]]）。
-- **第 5 站：IPM 模块与三相逆变**。内置 6 只 [[inv.semiconductors|IGBT]] 及驱动保护芯片的[[inv.ipm|IPM 模块]]，把直流母线斩波调制成三相变频变压电，经 U、V、W 驱动压缩机运转。
+- **第 5 站：IPM 模块与三相逆变**。内置 6 只 IGBT 及驱动保护芯片的[[inv.ipm|IPM 模块]]，把直流母线斩波调制成三相变频变压电，经 U、V、W 驱动压缩机运转。
 
 ### 弱电控制与供电核心：开关电源、主控与“热地”陷阱
 

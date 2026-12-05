@@ -5,7 +5,6 @@ summary: 读懂额定轴功率、效率、绝缘与IP等级；六桩头横连成
 level: 1
 prereqs: [fund.three-phase, motor.rotating-field, motor.slip]
 related: [motor.starting, motor.insulation, comp.overview, ctrl.thermal-relay]
-questions: []
 tags: [电机铭牌, 接线盒, 星形接法, 三角形接法, RLA, LRA]
 safety: low
 ---

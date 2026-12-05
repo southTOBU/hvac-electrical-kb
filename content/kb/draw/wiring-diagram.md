@@ -5,7 +5,6 @@ summary: 区分讲清逻辑的原理图、指导柜内走线的接线图与对�
 level: 2
 prereqs: [draw.symbols, draw.control-circuit]
 related: [draw.typical-circuits, draw.hvac-schematic, sens.signals, ts.method]
-questions: []
 tags: [电气原理图, 安装接线图, 端子排图, 线号管, 查线技巧]
 safety: low
 ---

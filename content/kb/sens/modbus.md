@@ -4,15 +4,14 @@ title: Modbus RTU 基础
 summary: 运行在RS-485上的主从轮询协议；对接须统一串口参数与站号，化解功能码、偏移差1与字序坑。
 level: 2
 prereqs: [sens.rs485]
-related: [bas.bacnet, bas.ddc, bas.plc, bas.chiller, bas.vrf, meter.energy-meter]
-questions: []
+related: [bas.bacnet, bas.ddc, bas.plc, bas.chiller, bas.vrf]
 tags: [Modbus, RTU, 主从轮询, 功能码, 寄存器地址, CRC校验]
 safety: low
 ---
 
 ## 一句话
 
-如果把 [[sens.rs485|RS-485 总线]] 比作铺进机房的“电话线”，**Modbus RTU** 就是双方约好怎么一问一答的“普通话语法”：小到配电柜里的[[meter.energy-meter|智能电能表]]和水泵变频器，大到螺杆冷水机组与多联机网关，搞定**串口四要素、功能码、`40001 → 0` 地址偏移差 1 和 32 位高低字序**，就能调通九成以上的现场串口集成。
+如果把 [[sens.rs485|RS-485 总线]] 比作铺进机房的“电话线”，**Modbus RTU** 就是双方约好怎么一问一答的“普通话语法”：小到配电柜里的智能电能表和水泵变频器，大到螺杆冷水机组与多联机网关，搞定**串口四要素、功能码、`40001 → 0` 地址偏移差 1 和 32 位高低字序**，就能调通九成以上的现场串口集成。
 
 ## 原理
 

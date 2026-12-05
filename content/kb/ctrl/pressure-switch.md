@@ -4,8 +4,7 @@ title: 高低压压力开关
 summary: 监测排气高压与吸气低压的安全开关，常闭触点串入控制链，超限即停机防爆管或缺氟空烧。
 level: 2
 prereqs: [ctrl.contactor, ctrl.relay]
-related: [ctrl.pilot-devices, sens.pressure-transducer, draw.hvac-schematic, ts.short-cycling, bas.chiller]
-questions: []
+related: [sens.pressure-transducer, draw.hvac-schematic, ts.short-cycling, bas.chiller]
 tags: [高压开关, 低压开关, 手动复位, 安全链, 回差, 冷媒压力]
 safety: high
 ---
@@ -18,7 +17,7 @@ safety: high
 
 ### 为什么有了电子压力传感器，还要焊机械压力开关
 
-徒弟，铜管上明明已经拧了三线制 [[sens.pressure-transducer|压力传感器]] 实时显示压力，为什么排气管上还非要并排焊一只**高压压力开关**？因为电子传感器依赖电脑板程序，万一单片机死机或继电器粘连，软件保护就失效了！机械压力开关由不锈钢膜片（或波纹管）直接顶动 [[ctrl.pilot-devices|微动开关]]，**不经过软件，常闭触点硬串在 [[ctrl.contactor|接触器]] 线圈或变频硬件封锁回路里**[^1][^2]，守住承压安全的物理底线。
+徒弟，铜管上明明已经拧了三线制 [[sens.pressure-transducer|压力传感器]] 实时显示压力，为什么排气管上还非要并排焊一只**高压压力开关**？因为电子传感器依赖电脑板程序，万一单片机死机或继电器粘连，软件保护就失效了！机械压力开关由不锈钢膜片（或波纹管）直接顶动 微动开关，**不经过软件，常闭触点硬串在 [[ctrl.contactor|接触器]] 线圈或变频硬件封锁回路里**[^1][^2]，守住承压安全的物理底线。
 
 ### 高压压力开关（HPS）：常闭、超压断开、商用多手动复位
 

@@ -1,0 +1,264 @@
+{
+  "id": "ts.high-head-pressure",
+  "title": "冷水机/商空冷凝高压跳机报警",
+  "summary": "区分风冷脏堵/风机故障、水冷冷却塔水温高 vs 铜管结垢趋近温差大、冷媒过充/不凝气与高压开关误报。",
+  "appliesTo": "风冷屋顶机/分体商用空调，及水冷螺杆/离心冷水机组",
+  "level": 2,
+  "kps": [
+    "bas.chiller",
+    "bas.pumps-towers",
+    "ctrl.pressure-switch",
+    "ref.sh-sc-matrix",
+    "comp.capacitors"
+  ],
+  "symptoms": "夏季午后或满负荷加载时，机组频繁报“High Pressure / HP”高压报警锁机停机，手动按压力开关红色复位按钮后能短暂开机，十几分钟后再次跳停。",
+  "safety": [
+    "水冷冷凝器清垢或拆压力表管前必须关闭对应隔离阀并做好防喷溅防护；严禁拿螺丝刀顶死或短接高压保护开关硬运行！",
+    "检查风冷冷凝风机电容或三相电机接线前，务必断电上锁挂牌（LOTO）并对电容放电验证 0V。"
+  ],
+  "faults": [
+    {
+      "id": "air-coil-fouled",
+      "title": "风冷冷凝器翅片脏堵或热风回流短路",
+      "likelihood": "high",
+      "explanation": "杨絮、油污或灰尘糊死风冷翅片，或者机组周围百叶窗遮挡导致排出热风被重新吸回（热岛短路），风量骤降使冷凝温度 SCT 被迫飙升至 60℃ 以上跳高压。",
+      "fix": "断电使用中性铝翅片清洗剂配合低压水枪顺翅片方向冲洗（严禁高压水枪冲倒翅片），拆除影响排风的遮挡百叶或加装导风罩。",
+      "kps": [
+        "bas.overview",
+        "ts.method"
+      ]
+    },
+    {
+      "id": "condenser-fan-fault",
+      "title": "风冷冷凝风机停转、电容失效或三相反转",
+      "likelihood": "high",
+      "explanation": "多风机机组中一台或多台冷凝风机电容失容、电机热保护跳脱、或维修后三相相序接反导致风扇倒吸吹风，换热风量腰斩立即高压保护。",
+      "fix": "断电测电容容量与风机绕组，核查三相风机转向（上吹或外吹），更换损坏风机/电容或对调任意两相线纠正转向。",
+      "kps": [
+        "comp.capacitors",
+        "motor.reversing",
+        "motor.single-phase-psc"
+      ]
+    },
+    {
+      "id": "water-condenser-scaled",
+      "title": "水冷冷凝器铜管内壁结水垢/生物粘泥（趋近温差大）",
+      "likelihood": "high",
+      "explanation": "冷却水进出水温本身并不高（甚至仅 30℃ 进 / 32℃ 出，温差极小 <2℃），但铜管内壁结满碳酸钙水垢把热量隔在冷媒侧，导致冷凝饱和温度 SCT 与冷却水出水温度之差（趋近温差 Approach）暴增至 8～15℃ 以上跳高压。",
+      "fix": "拆开冷凝器端盖用机械通炮刷洗铜管并配合化学除垢（酸洗后中和钝化），恢复冷却塔水质投药防垢。",
+      "kps": [
+        "bas.chiller",
+        "ref.heat-pt"
+      ]
+    },
+    {
+      "id": "cooling-water-low-flow",
+      "title": "冷却水塔风机未开或冷却水流量不足（水温高/温差大）",
+      "likelihood": "medium",
+      "explanation": "冷却塔风机皮带断/电机未启导致进水温度高达 38℃ 以上，或水泵过滤器半堵/阀门未全开导致冷却水流量暴跌、进出水温差拉大至 8～12℃，热量带不走触发高压。",
+      "fix": "上楼顶检查冷却塔风机运转与布水喷头，清理冷却水泵入口 Y 型过滤器并核对阀门开度，恢复额定 32/37℃ 工况。",
+      "kps": [
+        "bas.pumps-towers",
+        "bas.chiller"
+      ]
+    },
+    {
+      "id": "overcharge-or-ncg",
+      "title": "冷媒过充或系统残留空气等不凝性气体",
+      "likelihood": "medium",
+      "explanation": "之前维修未抽真空残存空气，或盲目多加冷媒淹没冷凝器有效换热面积，表现为过冷度 SC 极大（>12K）且停机凉透后静压远高于环境饱和压，通风与冷却水均正常照样高压跳停。",
+      "fix": "回收冷媒，对系统重新深度抽真空 <500 microns（或按标准定量放氟/充氟），复测 SC 恢复 4～8K。",
+      "kps": [
+        "craft.deep-vacuum",
+        "ref.sh-sc-matrix"
+      ]
+    },
+    {
+      "id": "hp-switch-drift",
+      "title": "高压压力开关设定漂移或误动作",
+      "likelihood": "low",
+      "explanation": "机械压力表实测系统真实排气压力完全处于正常范围内（如 1.7～1.9 MPa），远未到达停机红线，但高压开关触点却提前断开锁机。",
+      "fix": "核对高压开关波纹管设定值、回差与机械微动触点可靠性，更换漂移失效的高压开关（严禁短接屏蔽）。",
+      "kps": [
+        "ctrl.pressure-switch",
+        "ts.method"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-hp-gauge-verify",
+      "title": "挂高压压力表核对真实排气压力与开关切停点",
+      "instrument": "gauge",
+      "mode": "高压歧管压力表",
+      "live": true,
+      "how": "在压缩机排气检修阀挂上合格高压表，观察机组跳报警瞬间的真实高压表读数，并对比高压开关铭牌动作压力。",
+      "safety": "挂表戴护目镜与耐油防冻手套，防止排气高温冷媒喷溅烫伤。",
+      "cost": 2,
+      "normal": "高压处于对应冷媒正常冷凝窗口（如 R410A 约 2.4～2.9 MPa，R134a 约 0.9～1.2 MPa）且开关不断开",
+      "outcomes": {
+        "air-coil-fouled": "真实高压飙升越过高压开关设定值（如 R410A >3.8～4.1 MPa），开关正常动作保护",
+        "condenser-fan-fault": "开机 1～3 分钟内真实高压极速冲顶跳保护",
+        "water-condenser-scaled": "水冷机组真实冷凝压力飙升超限跳机",
+        "cooling-water-low-flow": "水冷机组真实冷凝压力随水温爬升超限跳机",
+        "overcharge-or-ncg": "真实高压飙升跳保护，同时高压表指针伴随高频抖动",
+        "hp-switch-drift": "真实高压表仅在正常中低区间（远低于设定上限），高压开关却提前断开报错！"
+      }
+    },
+    {
+      "id": "t-condenser-fan-visual",
+      "title": "巡视风冷冷凝风机运转转向及翅片脏堵与回风热短路",
+      "instrument": "visual",
+      "mode": "风冷系统外观与风向检查",
+      "live": true,
+      "how": "观察所有风冷冷凝风机是否全速同向吹风（拿纸片看是向外排风还是倒吸），检查翅片表面是否被灰尘油污糊严及四周是否有热风回流障碍。",
+      "safety": "严禁将手指或工具伸入风机防护网罩内部。",
+      "cost": 1,
+      "normal": "风冷风机全部全速正常排风、翅片透光干净；或本机为水冷式冷凝器",
+      "outcomes": {
+        "air-coil-fouled": "风冷翅片糊满棉絮油污不透风，或排风口被挡板堵死热风原地循环",
+        "condenser-fan-fault": "一台或多台冷凝风机静止不转、转速极慢无风力，或转向反转把热风倒吹进翅片"
+      }
+    },
+    {
+      "id": "t-fan-amps-cap",
+      "title": "钳测冷凝风机电流并断电查风机电容/转向",
+      "instrument": "clamp",
+      "mode": "钳形表 AC A + 断电电容档",
+      "live": true,
+      "how": "带电钳测风机各相电流对比铭牌；发现电流异常或停转时断电 LOTO 放电拆线实测风机电容微法值与绕组通断。",
+      "safety": "拆线测电容前必须彻底断电验电并对电容充分放电至 0V！",
+      "cost": 2,
+      "normal": "风机运行电流平衡且符合铭牌额定值，运行电容在标称 ±5% 内",
+      "outcomes": {
+        "condenser-fan-fault": "停转风机电流为 0A（热保护开）或处于低效堵转电流，电容失容开路或三相相序接反"
+      }
+    },
+    {
+      "id": "t-water-in-out-temp",
+      "title": "测水冷冷凝器冷却水进水与出水温度及温差",
+      "instrument": "other",
+      "mode": "插入式水银/数字温度计（或管道贴片热电偶）",
+      "live": true,
+      "how": "在冷水机水冷冷凝器冷却水进、出水管测温套管插入温度计，记录冷却水进机温度 T_in 与出机温度 T_out 及温差 ΔT。",
+      "safety": "拔插测温套管注意防热水溢出，远离旋转联轴器。",
+      "cost": 1,
+      "normal": "冷却水进机 ≤32℃，出机 ≤37℃，进出水温差 ΔT 约 4.5～5.5 ℃；或本机为风冷机组",
+      "outcomes": {
+        "water-condenser-scaled": "冷却水进水很凉（如 29℃），出水仅 30.5℃，进出水温差极小（< 2 ℃）——热量根本没传到水里！",
+        "cooling-water-low-flow": "冷却水进水已高达 37～40℃（冷却塔未散出热），或水差拉大到 8～12 ℃（水量严重不足）！"
+      }
+    },
+    {
+      "id": "t-water-approach",
+      "title": "计算水冷冷凝器趋近温差（Approach = SCT - 冷却水出水温度）",
+      "instrument": "other",
+      "mode": "热力学计算对比",
+      "live": true,
+      "how": "用高压表读数换算冷凝饱和温度 SCT，减去实测冷却水出水温度 T_out，得出冷凝器趋近温差 Approach。",
+      "safety": "同挂表测温安全规范。",
+      "cost": 2,
+      "normal": "干净水冷冷凝器满载趋近温差 Approach 应 ≤ 1.5～3.0 ℃",
+      "outcomes": {
+        "water-condenser-scaled": "SCT 已高达 46℃ 而冷却水出水才 31℃，趋近温差 Approach 暴增至 15 ℃（铁证结厚水垢）！",
+        "overcharge-or-ncg": "在风冷风量/水冷流量正常且冷却水清凉时，SCT 依然虚高导致计算 Approach 异常偏大"
+      }
+    },
+    {
+      "id": "t-subcool-check",
+      "title": "测冷凝器出口过冷度 SC 与停机平衡静压",
+      "instrument": "gauge",
+      "mode": "高压表 + 液管测温 + 停机静置对比",
+      "live": true,
+      "how": "运行测过冷度 SC = SCT - 液管温度；必要时停机充分散热 30 分钟后核对静态表压是否高于环温饱和压力。",
+      "safety": "佩戴护目镜防冷媒喷溅。",
+      "cost": 2,
+      "normal": "稳态 SC 在 4～8 K，停机凉透静压等于环境温度对应的冷媒饱和压力",
+      "outcomes": {
+        "overcharge-or-ncg": "稳态 SC 高达 13～20 K，或停机凉透后静压仍远高于环境饱和压（不凝性气体铁证）"
+      }
+    },
+    {
+      "id": "t-hp-switch-continuity",
+      "title": "断电测高压保护开关触点导通性与机械复位状态",
+      "instrument": "multimeter",
+      "mode": "万用表通断/欧姆档",
+      "live": false,
+      "how": "在安全压下断电上锁，拆开高压开关控制接线柱一端，测常温常态下两端子电阻。",
+      "safety": "",
+      "cost": 2,
+      "normal": "常闭安全触点导通电阻 < 0.5 Ω（按下复位钮后保持稳固导通）",
+      "outcomes": {
+        "hp-switch-drift": "在真实系统压力处于安全范围下，高压开关触点依然接触不良呈数百欧或反复自行跳开"
+      }
+    }
+  ],
+  "tree": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "test": "t-hp-gauge-verify",
+        "why": "报高压第一步先挂真实机械表！先核实是“系统真高压”还是“高压开关自己在误报/漂移”。",
+        "branches": [
+          { "when": "真实高压正常且平稳，高压开关却断开报警", "next": "n6" },
+          { "when": "风冷机组真实高压冲顶跳机", "next": "n2" },
+          { "when": "水冷机组真实高压冲顶跳机", "next": "n3" }
+        ]
+      },
+      "n2": {
+        "test": "t-condenser-fan-visual",
+        "why": "风冷真高压首选五官目视：一秒分辨是“风扇没转/反转”还是“翅片被糊死/热风回流”。",
+        "branches": [
+          { "when": "冷凝风机停转、转速低或反转吹风", "next": "n7" },
+          { "when": "翅片被柳絮油污糊满或排风口严重遮挡热回流", "next": "f:air-coil-fouled" },
+          { "when": "所有风机全速正转且翅片洁净透风", "next": "n5" }
+        ]
+      },
+      "n3": {
+        "test": "t-water-in-out-temp",
+        "why": "水冷真高压严禁用眼睛猜水！测冷却水进出水温度与温差 ΔT：水很凉温差极小是结垢传不出来，水很烫或温差太大是冷却塔/水流量坏了。",
+        "branches": [
+          { "when": "冷却水进机温度正常偏凉且进出温差极小（< 2 ℃）", "next": "n4" },
+          { "when": "冷却水进机温度极高（>36℃）或进出温差极大（>8℃）", "next": "f:cooling-water-low-flow" },
+          { "when": "冷却水进出温度（约32/37℃）与流量均完全标准", "next": "n5" }
+        ]
+      },
+      "n4": {
+        "test": "t-water-approach",
+        "why": "算趋近温差（SCT - 冷却水出水温度），如果趋近温差高达 8～15 ℃ 即可铁证水冷铜管结垢，否则继续查冷媒过充/空气。",
+        "branches": [
+          { "when": "趋近温差 Approach 暴增至 8～15 ℃ 以上", "next": "f:water-condenser-scaled" },
+          { "when": "趋近温差虽高但已排除水垢怀疑不凝性气体", "next": "n5" }
+        ]
+      },
+      "n5": {
+        "test": "t-subcool-check",
+        "why": "风冷与水冷散热端均满分仍真高压，唯一元凶就是冷媒侧过充或混入空气不凝性气体。",
+        "branches": [
+          { "when": "SC 极大（>12K）或停机平衡静压远高于环温饱和压", "next": "f:overcharge-or-ncg" },
+          { "when": "冷媒侧正常实为翅片微脏散热临界", "next": "f:air-coil-fouled" }
+        ]
+      },
+      "n6": {
+        "test": "t-hp-switch-continuity",
+        "why": "真压力正常却报警，断电测开关触点确定是高压开关自身漂移/烧蚀。",
+        "branches": [
+          { "when": "常温低压下触点高阻或自行跳脱", "next": "f:hp-switch-drift" },
+          { "when": "触点正常需复测运行高压峰值", "next": "n5" }
+        ]
+      },
+      "n7": {
+        "test": "t-fan-amps-cap",
+        "why": "确认停转风机的电容与电流情况，排除电气驱动问题并落地处理。",
+        "branches": [
+          { "when": "电容失容、电机跳保护或确认缺/反相", "next": "f:condenser-fan-fault" },
+          { "when": "风机实际正常但外部翅片彻底堵死致闷风", "next": "f:air-coil-fouled" }
+        ]
+      }
+    }
+  },
+  "sources": [
+    "GB/T 18430.1《蒸气压缩循环冷水（热泵）机组》安全保护与冷凝工况规程",
+    "开利（Carrier）/ 约克（York）水冷螺杆冷水机组趋近温差（Approach）维护指南"
+  ]
+}

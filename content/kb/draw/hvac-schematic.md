@@ -5,7 +5,6 @@ summary: 掌握“先电源、再保护、后控制、终负载”四步读图�
 level: 2
 prereqs: [comp.csr, ctrl.thermostat, ctrl.pressure-switch, draw.control-circuit]
 related: [draw.symbols, draw.typical-circuits, draw.wiring-diagram, bas.chiller, ts.method]
-questions: []
 tags: [空调电路图, 读图顺序, 分体机原理图, 商用机组控制图, 串联安全链]
 safety: low
 ---

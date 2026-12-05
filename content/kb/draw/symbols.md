@@ -3,9 +3,8 @@ id: draw.symbols
 title: 电气图形符号与文字符号
 summary: 读懂 GB/T 4728 图形符号与新旧文字符号对照，死守“所有触点一律按未受激励常态绘制”的读图铁律。
 level: 1
-prereqs: [ctrl.contactor, ctrl.pilot-devices, prot.breaker]
+prereqs: [ctrl.contactor, prot.breaker]
 related: [draw.control-circuit, draw.typical-circuits, draw.wiring-diagram, draw.hvac-schematic]
-questions: []
 tags: [图形符号, 文字符号, 常开常闭, 未受激励态, 读图基础]
 safety: none
 ---

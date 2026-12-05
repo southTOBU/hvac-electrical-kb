@@ -1,0 +1,913 @@
+export interface SpokenDrill {
+  id: string;
+  category: 'mind' | 'chiller' | 'coldchain' | 'craft' | 'electrical' | 'nz-english';
+  track: 'cn-2027' | 'nz-2028' | 'both';
+  priority: 'S' | 'A';
+  title: string;
+  scenario: string;
+  clues: string[];
+  masterSteps: string[];
+  cnSpoken20s: string;
+  enFieldPhrase: string;
+  linkedKp: string;
+  linkedTs?: string;
+}
+
+export const SPOKEN_DRILLS: SpokenDrill[] = [
+  // =========================================================================
+  // 1. MIND (6 drills) — Field Triage Mindset & Decision Gates
+  // =========================================================================
+  {
+    id: 'mind-01',
+    category: 'mind',
+    track: 'both',
+    priority: 'S',
+    title: '进机房前 30 秒五感盲判（不急着掏表）',
+    scenario:
+      '客户电话说“冷机停了库温在涨”。你刚推开机房门，工具包还没放下，面试官问：“前 30 秒你先看什么、听什么、摸什么？”',
+    clues: [
+      '空气里有焦糊味或淡淡冷媒甜味/冷冻油味，地面水泵底座一圈水渍',
+      '主电柜面板报警灯亮红灯，水泵声音发尖（像吸空气蚀）',
+      '蒸发器出水管不凉，吸气管完全结霜或干热无冷凝水',
+    ],
+    masterSteps: [
+      '0成本五感扫场：闻焦味/油味、看地面积水与油迹、听水泵气蚀或接触器哒哒异响',
+      '站在控制器屏前拍下当前报警代码和历史记录（History），先别碰 Reset',
+      '手背试摸液管、吸气管、水泵进出口温差，确定先查电、水还是冷媒',
+    ],
+    cnSpoken20s:
+      '进机房我前 30 秒不急着拧表阀，先用五感扫一遍：闻有没有电机焦味或冷媒油味，看地上有没有漏水漏油，听水泵是不是气蚀吸空、接触器有没有拉弧声，再去拍控制器故障历史。三十秒能把故障先砍掉七成范围。',
+    enFieldPhrase:
+      'Before hooking up gauges, I run a 30-second sensory sweep: smell for burnt windings or oil, check the floor for water or oil leaks, listen for pump cavitation or contactor chatter, and photograph the alarm log before touching Reset.',
+    linkedKp: 'mind.five-senses-30s',
+  },
+  {
+    id: 'mind-02',
+    category: 'mind',
+    track: 'both',
+    priority: 'S',
+    title: '高压跳机一刀切：电 / 水风 / 冷媒三界归因',
+    scenario:
+      '400 kW 水冷螺杆机午后高温时段报高压停机。现场维修工刚把水泵停了准备放冷媒，你如何一刀切开故障界限？',
+    clues: [
+      '冷却水进出水温差 ΔT 仅 1.8 K（正常 4–5 K），且冷却塔风机跳了 1 台',
+      '高压侧饱和冷凝温度 CT = 49 °C，冷却水出水温度仅 36 °C（Approach 达 13 K）',
+      '停机静置后冷媒压力与环境温度不对应，或开机瞬间高压直线飙升',
+    ],
+    masterSteps: [
+      '先切“水/风界”：测冷却水进出水温差 ΔT、塔风机电流与水泵压差，排除外围散热不足',
+      '再切“传热与不凝性界”：算冷凝端差 Approach（> 3 K 查结垢或空气），别盲目放氟',
+      '最后切“电与保护界”：校对机械高压开关动作值与压力传感器读数是否一致',
+    ],
+    cnSpoken20s:
+      '报高压我绝对不先放氟，而是按“水风—传热—冷媒—电气”三界一刀切。先看冷却水进出水温差和塔风机转没转，再算冷凝端差判断是不是换热器结垢或混了空气，最后才核对机械高压开关和充注量，避免放错冷媒越修越糟。',
+    enFieldPhrase:
+      'On a high-head trip, I never vent refrigerant first. I isolate the heat-rejection loop (condenser water delta-T and tower fans), check condenser approach for fouling or non-condensables, and verify the HP cutout calibration against a physical gauge.',
+    linkedKp: 'mind.three-realms-cut',
+  },
+  {
+    id: 'mind-03',
+    category: 'mind',
+    track: 'both',
+    priority: 'S',
+    title: '24V 控制串联链不吸合：二分折半定位法',
+    scenario:
+      '商用风冷热泵上电后压缩机接触器不吸合，控制链串联了相序保护、水流开关、高低压开关、热过载和防冻温控共 6 个节点。',
+    clues: [
+      '主控板运行指示灯亮，但 KM1 线圈两端测得 0 V',
+      '控制变压器输出端测得稳定 24 VAC',
+      '全链共 6 个干接点串联，逐个短接既危险又慢',
+    ],
+    masterSteps: [
+      '确认参考零位（24V COM），把黑表笔固定在公共端不再挪动',
+      '直接测链条正中第 3 个保护节点输出端：有 24V 说明前半段全好，故障在后 3 个；无 24V 故障在前 3 个',
+      '再对半测 1 次即可锁死唯一断开节点，严禁带电短接强启',
+    ],
+    cnSpoken20s:
+      '控制链串了五六个保护开关不吸合，我不用一个个挨着扒线，直接用二分折半法。黑表笔固定压在 24V 公共端，红表笔先点链条正中间那个开关：有电就往后半段查，没电就往前查，三步之内必定位到是水流还是高压开关断开了。',
+    enFieldPhrase:
+      'For a dead 24V safety chain, I lock my common lead on 24V COM and use half-split voltage checks at the midpoint of the series interlocks—two or three probes isolate the exact open switch without unsafe jumpering.',
+    linkedKp: 'mind.half-split-search',
+    linkedTs: 'ts.no-power',
+  },
+  {
+    id: 'mind-04',
+    category: 'mind',
+    track: 'both',
+    priority: 'A',
+    title: '怀疑传感器飘移？双表三点交叉互证',
+    scenario:
+      '冷库屏显库温 +2.0 °C 但冷风机早已不吹风且盘管结厚冰；或者高压传感器报 24 bar 但摸排气管并不烫手。',
+    clues: [
+      '控制器显示吸气饱和温度 -18 °C，但蒸发器回气管只挂微霜',
+      '电子测温枪测套管外壁与控制器 NTC 显示相差 6.5 K',
+      '停机平衡半小时后，高低压传感器读数互相差了 1.8 bar',
+    ],
+    masterSteps: [
+      '停机热平衡法：系统停机足够久后，对比所有压力/温度传感器与当前环境饱和 P-T 值',
+      '物理交叉验证：用机械歧管表对压力变送器，用贴壁热电偶对 NTC 阻值查表',
+      '确认飘移才换探头，并同步核查端子氧化或屏蔽层接地干扰导致的虚高/虚低',
+    ],
+    cnSpoken20s:
+      '怀疑传感器假报警时，我一定做物理交叉互证，绝不盲信屏幕数。停机等压力温度平衡，拿机械压力表对照压力变送器，拿贴壁测温探头对照 NTC 阻值表；如果真温度和屏显对不上，先查接线端子氧化受潮再换探头。',
+    enFieldPhrase:
+      'I never trust a single controller reading blindly. I cross-verify transducers against calibrated manifold gauges and NTC probes against a contact thermometer plus resistance table, especially during standstill pressure-temperature equilibrium.',
+    linkedKp: 'mind.cross-verify',
+  },
+  {
+    id: 'mind-05',
+    category: 'mind',
+    track: 'both',
+    priority: 'S',
+    title: '压缩机抱轴/变频炸模块：先抓“凶手”再换“受害者”',
+    scenario:
+      '客户前两周刚找人换过一台 15 HP 涡旋压缩机（或大金 VRV 变频 IPM 板），今天新机又烧了，老板让你直接报价再换一台。',
+    clues: [
+      '旧机油样发黑有焦酸味，系统干燥过滤器从来没换过',
+      '吸气管过热度仅 1.5 K（长期回液稀释冷冻油）或接触器触点烧粘单相运行',
+      '变频模块 U/V/W 击穿，但直流母线电容鼓包或室外散热片被油污堵死',
+    ],
+    masterSteps: [
+      '先定性：死掉的压缩机/IPM 只是“受害者”，必须找出“凶手”（回液、缺相、堵脏、酸化、散热差）',
+      '做全套前置尸检：测油酸度、查接触器触点与三相电流平衡、查直流母线纹波与风机风道',
+      '不彻底清系统（酸洗/换吸气过滤芯/修好 EEV 过热度）绝不挂新压机通电',
+    ],
+    cnSpoken20s:
+      '压机或变频模块短期内连烧两次，压机只是受害者，凶手一定还留在系统里。换新机前我必先查死因：测冷冻油有没有酸化、查接触器有没有粘连缺相、查过热度是不是长期回液、查直流母线和散热风道。找不到凶手绝不上新压机。',
+    enFieldPhrase:
+      'A burned compressor or blown IPM board is the victim, not the root cause. Before fitting a replacement, I hunt the killer—acidic oil, liquid floodback, pitted contactors causing single-phasing, or blocked condenser airflow.',
+    linkedKp: 'mind.murderer-vs-victim',
+    linkedTs: 'ts.inverter-protect',
+  },
+  {
+    id: 'mind-06',
+    category: 'mind',
+    track: 'both',
+    priority: 'S',
+    title: '不可逆代价门禁：复位、放氟、动火前的三道刹车',
+    scenario:
+      '机房里冷机报防冻保护（10001）或油压差报警（10067），业主保安催着你“先按一下复位试试能不能顶过去”。',
+    clues: [
+      '冷机刚经历 3 次低油压跳机，最后一次复位后电机电流飙高',
+      '蒸发器出水温度传感器显示 1.2 °C，水泵压差开关疑似卡死',
+      '现场维修工随手准备把 R410A 当 R22 直接排空或未验漏直接割管',
+    ],
+    masterSteps: [
+      '守住不可逆门禁：防冻/油压差/压缩机过流报警绝对禁止盲目点 Reset（强启一次=冻裂筒体或拉缸）',
+      '排放/补氟前必须先确认“真缺氟还是假低压”（水流量/脏堵/风扇），并准备回收机与电子秤',
+      '动火焊接前必须确认系统泄压至零、吹扫氮气、移除周围油污与易燃保温材料',
+    ],
+    cnSpoken20s:
+      '现场最怕的就是“随手点复位”和“瞎放氟”。遇到防冻、油压差、电机过流这种保命报警，按一下复位可能直接把蒸发器冻炸或把螺杆转子咬死；必须先看故障历史、核对水流和油位，代价越不可逆的动作，动手前越要停十秒复核。',
+    enFieldPhrase:
+      'I enforce an irreversible-action gate: never hit Reset on freeze protection, low oil differential, or locked-rotor trips. One blind restart can burst an evaporator barrel or seize screw rotors—verify flow, oil level, and fault history first.',
+    linkedKp: 'mind.cost-irreversible-gate',
+  },
+
+  // =========================================================================
+  // 2. CHILLER (6 drills) — Commercial Screw / Centrifugal / VRF / Hydronics
+  // =========================================================================
+  {
+    id: 'chiller-01',
+    category: 'chiller',
+    track: 'both',
+    priority: 'S',
+    title: '蒸发器小温差（Approach）飙到 5.5 K 怎么切',
+    scenario:
+      '满液式水冷螺杆机运行在 80% 负荷，冷冻水出水 7.0 °C，但蒸发饱和温度跌到 1.5 °C（Approach = 5.5 K，正常 1–2 K），濒临防冻报警。',
+    clues: [
+      '冷冻水进出水温差 4.8 K（水流量基本正常）',
+      '油分离器视镜油位偏低，蒸发器筒体底部手感偏温',
+      '冷凝器液位偏低，节流后进蒸发器气泡声明显',
+    ],
+    masterSteps: [
+      '先算 Approach = 出水温度 - 蒸发饱和温度（7.0 - 1.5 = 5.5 K），确认换热效率严重劣化',
+      '区分三大元凶：水侧铜管结垢/黏泥、蒸发器积油（未及时回油）、冷媒充注不足',
+      '先查回油电磁阀与引射器温差判断积油，再结合过冷度看缺氟，水侧压降偏高则安排通炮清洗',
+    ],
+    cnSpoken20s:
+      '蒸发器端差 Approach 飙到 5.5 K，说明热换不过来了。我先看冷冻水进出水温差排掉水泵流量问题，然后重点切三个方向：一看回油引射管温差排掉蒸发器积油，二看冷凝器过冷度和视镜排掉缺氟，三看水侧压降判断是不是铜管结垢该通炮了。',
+    enFieldPhrase:
+      'An evaporator approach jumping to 5.5 K (LWT 7.0°C minus SST 1.5°C) flags severe heat-transfer loss. With water delta-T normal, I split between three culprits: oil logging in the flooded barrel, low refrigerant charge, or waterside tube fouling.',
+    linkedKp: 'chiller.approach-temp',
+  },
+  {
+    id: 'chiller-02',
+    category: 'chiller',
+    track: 'both',
+    priority: 'S',
+    title: '水泵明明在转，冷机却报水流开关故障（10091）',
+    scenario:
+      '开利 30XA 开机后水泵已启动 20 秒，面板跳出 10091 水流开关故障停机。物业电工想把靶流开关两根线直接短接应急。',
+    clues: [
+      '水泵电机电流比铭牌额定电流低 35%，出水管压力表指针剧烈抖动',
+      'Y 型过滤器前后压差高达 120 kPa，且水泵出口有嘶嘶空气声',
+      '靶流片拆下后发现机械铰链被水垢卡在半开位，或水泵反转',
+    ],
+    masterSteps: [
+      '严禁短接水流开关！先看水泵电流和进出口压力表压差（压差为零=气塞/反转/叶轮脱扣，压差过大=过滤器堵）',
+      '对高点排气阀排气、拆洗 Y 型过滤器滤网，核对水泵三相相序是否反转',
+      '水力确认真循环后，再用万用表通断档校验靶流开关或电子热导式流量开关动作阈值',
+    ],
+    cnSpoken20s:
+      '水泵在转还报水流故障，第一死规矩是绝对不能短接水流开关，不然水真断了直接冻炸蒸发器。我先看水泵电流和进出口压差：电流小、压差低多半是管路气塞或水泵反转；水泵憋压差大就去洗 Y 型过滤器；水路正常再测靶流片是不是卡垢或微动开关坏了。',
+    enFieldPhrase:
+      'Never jumper a flow switch when a pump is running. Check pump amps and strainer delta-P first: low amps and no pressure rise mean airlock or reverse rotation; high delta-P means a choked Y-strainer. Only test the paddle or thermal flow switch once real flow is proven.',
+    linkedKp: 'chiller.hydronics-flow',
+  },
+  {
+    id: 'chiller-03',
+    category: 'chiller',
+    track: 'both',
+    priority: 'S',
+    title: '螺杆机滑阀加载卡死与低油压差（10067）联查',
+    scenario:
+      '半封闭双螺杆冷机开机能启动，但负荷一直停在 25% 上不去，几分钟后报低油压差报警（10067）停机。',
+    clues: [
+      '油压比排气压力仅高 0.4 bar（或净油压差 < 1.0 bar），油过滤器前后压差偏大',
+      '加载电磁阀线圈测得 24V 供电正常且有吸合声，但油压推动滑阀没反应',
+      '油加热器停机期间未通电，油箱摸上去冰凉且视镜大量起泡沫',
+    ],
+    masterSteps: [
+      '先看加载前提：双螺杆滑阀靠高压油压差驱动，油压差不够时滑阀必然卡在最小负荷位',
+      '检查油过滤器压差与堵塞情况（10070/10084），核查油路截止阀和电磁阀芯是否发卡',
+      '检查油分离器油位与油温：排除停机曲轴箱加热器失效导致冷媒稀释冷冻油起泡失压',
+    ],
+    cnSpoken20s:
+      '螺杆机滑阀上不去还伴随低油压差，记住这两件事往往是一个根：双螺杆滑阀是靠油压差推着走的。我先查油滤芯是不是堵了、油压差有没有建立到 1 bar 以上，再看油加热器坏没坏导致冷媒稀释油品起泡，最后才测加载电磁阀线圈和阀芯。',
+    enFieldPhrase:
+      'On a screw chiller, capacity slide-valve stall and low oil delta-P (10067) share one hydraulics root: the slide valve needs positive oil pressure differential to load. Check oil filter dP, sump oil level/heating (refrigerant dilution), and then the loading solenoid coil.',
+    linkedKp: 'chiller.screw-capacity-oil',
+  },
+  {
+    id: 'chiller-04',
+    category: 'chiller',
+    track: 'both',
+    priority: 'S',
+    title: '开利 30XA 报 10001 防冻与 1110 星三角故障处置',
+    scenario:
+      '面试官拿出开利 30XA TouchPilot 报警单：先后出现过 10001（Evaporator frost protection）和 1110（星三角切换电流异常），你怎么排查？',
+    clues: [
+      '10001 为 Manual Reset 关键停机报警，触发点在出水/吸气接近冰点',
+      '1110 发生在星形（KM-X1+KM-X3）切三角形（KM-X1+KM-X2）的瞬间',
+      '电柜内 KM-X2 主接触器触点烧黑发麻，切换时间继电器参数曾被误改',
+    ],
+    masterSteps: [
+      '处理 10001：先测冷冻水真实温度、流速与乙二醇浓度，严防冰堵冻裂，查 15002 出水探头与防冻电加热反馈',
+      '处理 1110：断电 LOTO 后开箱检查星角接触器触点粘连/烧蚀、机械互锁卡滞及三相母排压接',
+      '查星三角切换延时（约 4–6 秒）是否过短导致带高转差硬切电流尖峰，排查完毕才手动复位',
+    ],
+    cnSpoken20s:
+      '遇到开利 10001 防冻报警我绝不直接按复位，先确认冷冻水泵流量、真实出水温、防冻浓度和探头漂移，保住板换不冻裂；至于 1110 星三角切换电流故障，重点断电检查三角形接触器触点烧蚀、互锁卡滞和星切角延时是不是太短，修好再复位。',
+    enFieldPhrase:
+      'For Carrier 10001 freeze trip, verify real water flow, LWT sensor accuracy, and glycol mix before any manual reset. For 1110 star-delta transition fault, isolate power and inspect the delta contactor contacts, mechanical interlock, and star-to-delta transition timing.',
+    linkedKp: 'chiller.oem-alarms',
+  },
+  {
+    id: 'chiller-05',
+    category: 'chiller',
+    track: 'both',
+    priority: 'A',
+    title: '大金 VRV 报 U4 通讯故障与 E3 高压保护排故',
+    scenario:
+      '写字楼大金 VRV 下午同时报 U4（内外机通讯中断）和一台外机报 E3（高压保护停机）。',
+    clues: [
+      'F1/F2 通讯线电压在室内机末端测得仅 4–6 VDC 剧烈跳变（正常约 16 VDC 脉动）',
+      '部分室内机装修时被拉闸断电，或屏蔽线接地接在强电零线上',
+      '外机百叶风道被杂物半挡，且截止阀维修后怀疑未完全拧开',
+    ],
+    masterSteps: [
+      '切 U4 通讯：断开内外机 F1/F2 端子，采用二分法分段测线路通断与对地绝缘，查室内机掉电或强电干扰',
+      '切 E3 高压：上机前先看高压开关是否自锁、外机风机转速是否正常、冷凝器翅片及出风口是否回风短路',
+      '核对高低压截止阀全开状态，排查系统冷媒过量或某台内机 EEV 关死导致回气/液路憋压',
+    ],
+    cnSpoken20s:
+      '大金报 U4 我先断电把 F1/F2 通讯线从外机拆下来二分法分段量通断和屏蔽干扰，重点看是不是有内机被装修拉闸断电；报 E3 高压就先看外风机转没转、翅片脏不脏、有没有热风回流，再查高压开关和检修阀有没有全开。',
+    enFieldPhrase:
+      'On Daikin U4 comms loss, disconnect F1/F2 at the outdoor board and half-split the daisy chain for open circuits, dead indoor boards, or induced noise. On E3 high pressure, check condenser airflow recirculation, outdoor fan speed, service valve position, and HP switch continuity.',
+    linkedKp: 'chiller.vrf-diagnostics',
+    linkedTs: 'ts.comm-error',
+  },
+  {
+    id: 'chiller-06',
+    category: 'chiller',
+    track: 'both',
+    priority: 'A',
+    title: '冷却塔逼近度恶化与 BAS 群控冷机频跳高压',
+    scenario:
+      '梅雨季湿热天气，BAS 系统控制两台 500 RT 离心机自动加机时，冷凝温度飙到 43 °C 频跳高压，但冷却塔风机全开。',
+    clues: [
+      '湿球温度 27.5 °C，冷却塔出塔水温却高达 34.5 °C（塔逼近度 7 K，正常 3–4 K）',
+      '冷却塔配水喷头堵塞一半，填料大片钙化塌陷，且两台塔之间平衡管阀门未开',
+      'BAS 设定冷凝水泵变频按固定压差运行，未联动湿球温度重置（Wet-Bulb Reset）',
+    ],
+    masterSteps: [
+      '测冷却塔“三温”：湿球温度、进塔水温、出塔水温，算塔逼近度（出塔 - 湿球 > 5 K 直接定性塔效率崩溃）',
+      '现场查配水喷头堵死、填料结垢塌陷、风机皮带打滑反转及两塔均流平衡阀开度',
+      '在 BAS 侧核对冷却水旁通三通阀是否串水（漏开），并修正冷却水泵与塔风机的联锁加减机策略',
+    ],
+    cnSpoken20s:
+      '高温高湿天群控老跳高压，别光盯着冷机看，先去冷却塔量湿球温度和出塔水温的逼近度。逼近度超 5 度说明塔自身散热废了：看喷头堵没堵、填料塌没塌、皮带松没松，顺带看 BAS 的冷却旁通阀是不是内漏串水把热水又送回冷机了。',
+    enFieldPhrase:
+      'When BAS-staged chillers trip on high head in humid weather, measure wet-bulb versus tower leaving water temp first. A tower approach over 5 K points to clogged spray nozzles, fouled fill, slipping fan belts, or a leaking condenser bypass valve.',
+    linkedKp: 'bas.chiller',
+  },
+
+  // =========================================================================
+  // 3. COLDCHAIN (6 drills) — Pumpdown / Defrost / Racks / SH-SC / CO2 / Playbook
+  // =========================================================================
+  {
+    id: 'coldchain-01',
+    category: 'coldchain',
+    track: 'both',
+    priority: 'S',
+    title: '冷库不停机抽空（Pumpdown）或半分钟反复启停',
+    scenario:
+      '中型 -18 °C 冷冻库到达设定温度后，供液电磁阀已断电关闭，但压缩机吸气压力掉到 0.8 bar 后又迅速回升，每隔 40 秒启停一次。',
+    clues: [
+      '供液电磁阀线圈已无 220V 供电，但阀门出口管段依然结霜且有轻微嘶嘶漏液声',
+      '低压压力开关断开后，吸气压力在 15 秒内从 0.5 bar 弹回 2.2 bar',
+      '压缩机排气管发烫，吸气阀片疑有轻微回串或电磁阀阀芯卡杂物',
+    ],
+    masterSteps: [
+      '区分“前端漏（电磁阀内漏）”与“后端漏（压机阀片/油分单向阀串气）”：断电关吸气角阀看哪侧压力回升',
+      '听诊与测温：关掉供液电磁阀供电后，若阀后到膨胀阀段仍持续结霜嘶响，90% 是电磁阀膜片/阀座卡杂质内漏',
+      '严禁调高低压开关下限死撑，更换电磁阀修包或清洗阀芯，保护压缩机免于高频热烧毁',
+    ],
+    cnSpoken20s:
+      'Pumpdown 冷库关了电磁阀还反复短周期启停，只有两个可能：要么前面供液电磁阀关不严内漏，要么后面压机排气阀片串气。我先断电听电磁阀后还有没有嘶嘶声、管子凉不凉，再配合半关吸气阀一掐就分出来，绝不瞎调低压开关硬顶。',
+    enFieldPhrase:
+      'Short-cycling during pumpdown means pressure is leaking back into the evaporator. With the liquid solenoid de-energized, listen and feel downstream for bypassing liquid, or front-seat the suction service valve briefly to split a leaking solenoid from leaking compressor reed valves.',
+    linkedKp: 'coldchain.pumpdown-cycle',
+    linkedTs: 'ts.short-cycling',
+  },
+  {
+    id: 'coldchain-02',
+    category: 'coldchain',
+    track: 'both',
+    priority: 'S',
+    title: '冷风机冻成冰墙：化霜四步时序与终止探头排查',
+    scenario:
+      '超市步入式冷库库温升到 -6 °C，打开库门发现冷风机翅片冻成一块实心冰墙，扇叶快刮到冰了。',
+    clues: [
+      '控制器显示目前处于正常制冷，但化霜指示灯一天内闪过两次每次仅 2 分钟就退出了',
+      '电加热化霜管三相电流测得其中一相为 0 A，排水管底部冻死成冰柱',
+      '化霜终止探头（P2）挂在电热管正上方而不是最难化冰的回弯末端',
+    ],
+    masterSteps: [
+      '先人工除冰（温水/热风禁敲翅片），恢复风道后再查为何结冰：查化霜四步时序（停液抽空→加热→滴水→风机延时）',
+      '手动强制进一次化霜：钳流表测每组化霜电热管电流（找出断丝相），查排水管伴热带与存水弯',
+      '核查 P2 化霜终止探头位置与阻值漂移（防“假到达 +10 °C”提前退出化霜）以及滴水/风机延时参数',
+    ],
+    cnSpoken20s:
+      '冷风机冻成冰墙，我先拿温水化冰保风机，绝不拿锤子敲翅片。然后手动强进一次化霜，按时序查四件事：钳表量化霜电热管有没有断相、排水伴热带通不通、P2 终止探头是不是装偏或飘移导致两分钟就假结束，以及滴水延时够不够。',
+    enFieldPhrase:
+      'An iced-up evaporator is usually a defrost-sequence failure, never chip ice off the fins. Force a manual defrost and check heater amps across all phases, drain-line heat trace, defrost termination probe placement/calibration, and fan-delay settings.',
+    linkedKp: 'coldchain.defrost-sequence',
+  },
+  {
+    id: 'coldchain-03',
+    category: 'coldchain',
+    track: 'nz-2028',
+    priority: 'S',
+    title: '超市并联机组（Rack）吸气拉不下来与回油不均',
+    scenario:
+      '超市低温并联螺杆/活塞机架 3 台压机全开，但总吸气压力仍卡在 2.8 bar（偏高），且 2 号压机频繁报油位开关报警（TraxOil）。',
+    clues: [
+      '3 台压机吸气总管并联，2 号机油视镜空空如也，1 号机油位却满过视镜上沿',
+      '油分离器回油浮球阀微温不热，电子油位平衡器红灯闪烁延时锁定',
+      '总吸气过滤器前后压差达 0.45 bar，且有 1 台冷柜 EEV 卡在全开位回液',
+    ],
+    masterSteps: [
+      '先保压机不断油：核查油分回油总管压差与 2 号机电子油位控制器（电磁阀动作与储油器压力阀）',
+      '查总吸气过滤器脏堵压降及某条分支冷柜回液（测各支路吸气过热度，揪出全开回液冷柜）',
+      '检查吸气总管汇流坡度与各压机加载级数均衡，防止单机长期空载/满载导致油池偏流',
+    ],
+    cnSpoken20s:
+      '并联机架最怕“旱的旱死、涝的涝死”——一台满油一台报低油位。我先测总油压差和电子油位控制器的电磁阀通没通，再摸各冷柜支路回气管过热度，排查是不是某台柜子 EEV 卡大把油冲跑了，同时顺便量一下总吸气滤网压降。',
+    enFieldPhrase:
+      'On a parallel rack with uneven oil levels and high suction pressure, check the oil separator return, reservoir differential valve, and TraxOil level solenoids first to save the starved compressor, then check suction filter dP and individual case superheats for floodback.',
+    linkedKp: 'coldchain.parallel-racks',
+  },
+  {
+    id: 'coldchain-04',
+    category: 'coldchain',
+    track: 'both',
+    priority: 'S',
+    title: '过热度（SH）与过冷度（SC）四象限盲判实战',
+    scenario:
+      '面试官直接出数值考你：冷库 R404A 系统测得吸气过热度 SH = 18 K（正常 5–8 K），同时液管过冷度 SC = 1.5 K（正常 4–7 K），请问怎么判？',
+    clues: [
+      '吸气过热度高达 18 K，压缩机排气温度飙到 108 °C，蒸发器仅前半段结霜',
+      '膨胀阀前视镜连续翻涌大量气泡，液管温度接近冷凝饱和温度（SC 仅 1.5 K）',
+      '液管干燥过滤器前后测温枪未见明显温差',
+    ],
+    masterSteps: [
+      '立刻对照 SH/SC 四象限：SH 极高 + SC 极低 = 典型系统冷媒不足（Undercharge）或前段严重漏氟',
+      '区别于“冰堵/脏堵/TXV 开度小”：后者是 SH 极高但 SC 正常甚至偏高（冷媒全憋在冷凝器和储液器里）',
+      '动作顺序：先查漏补漏（查阀杆、喇叭口、焊缝），抽真空称重加注，严禁边漏边盲目加氟',
+    ],
+    cnSpoken20s:
+      '过热度 18 K 加上过冷度只有 1.5 K，在四象限里一秒定性就是“真缺氟”。如果是膨胀阀堵或感温包失灵，过热度也高但冷凝器憋着液体、过冷度会偏高；而现在过冷度都掉没了、视镜全是气泡，说明系统漏了，必须先检漏堵漏再定量充注。',
+    enFieldPhrase:
+      'High superheat (18 K) paired with near-zero subcooling (1.5 K) is a textbook undercharge—starving both the evaporator and the liquid seal. By contrast, a restricted TXV or clogged drier gives high superheat with normal-to-high subcooling. Leak-check before charging.',
+    linkedKp: 'ref.sh-sc-matrix',
+  },
+  {
+    id: 'coldchain-05',
+    category: 'coldchain',
+    track: 'nz-2028',
+    priority: 'S',
+    title: '新西兰跨临界 CO2（R744）Booster：高压阀与闪发罐逻辑',
+    scenario:
+      '在奥克兰超市做维保，夏日下午环境 28 °C，CO2 跨临界 Booster 机架进入跨临界运行，中压闪发罐（Flash Tank）压力飙升且高压阀报警。',
+    clues: [
+      'CO2 临界点为 31.1 °C / 73.8 bar，气体冷却器（Gas Cooler）出口温度达 34 °C',
+      '高压控制阀（HPV）后进入闪发罐，设计中压约 35–40 bar，但当前闪发罐飙到 48 bar',
+      '旁通气阀（Bypass Valve / FGPV）开度长期在 95% 以上，气体冷却器翅片灰尘厚重',
+    ],
+    masterSteps: [
+      '先守高压安全红线：CO2 跨临界高压可达 90–110 bar，严禁使用常规氟利昂表阀，确认表具与安全阀量程达标',
+      '先切外部散热：清洗 Gas Cooler 翅片并查风机变频，降低出口温度 Tgc 是压低最优高压与闪发蒸气量的第一杠杆',
+      '再查双阀联动：核对 HPV 按 Tgc 曲线寻优压力是否卡滞，以及 FGPV（闪发气体旁通阀）背压设定与阀芯响应',
+    ],
+    cnSpoken20s:
+      'NZ 超市 CO2 Booster 跨临界运行，气体冷却器出口温度一高，最佳高压和闪发蒸气量就直线往上飙。我先用专用 CO2 高压表看 Gas Cooler 出口温度和风机翅片，清洗散热把 Tgc 降下来，再核对高压阀 HPV 曲线和闪发罐旁通阀 FGPV 有没有卡在全开位。',
+    enFieldPhrase:
+      'Above 31.1°C critical point, the R744 rack runs transcritical at 80–105 bar—always use CO2-rated gauges. First inspect and clean the gas cooler to lower outlet temperature (Tgc), which directly slashes flash gas; then verify the HPV optimization curve and flash-gas bypass valve (FGPV).',
+    linkedKp: 'coldchain.co2-booster-nz',
+  },
+  {
+    id: 'coldchain-06',
+    category: 'coldchain',
+    track: 'cn-2027',
+    priority: 'S',
+    title: '宁波春招面官灵魂追问：半夜冷库库温飙升怎么保货排故？',
+    scenario:
+      '凌晨 2 点值班接到报警：冷链物流中心 -20 °C 冷库库温已涨到 -8 °C，库里存了 300 万海鲜冻品，面试官问你的黄金 30 分钟怎么打？',
+    clues: [
+      '库温持续上升，压机停机保护或某组风机结冰停转',
+      '业主最关心的不是你理论多深，而是“货保不保得住、多久恢复制冷”',
+      '现场可能有备用机组、邻近空库可倒库，或单纯是控制保护/化霜卡死',
+    ],
+    masterSteps: [
+      '第 1 分钟通知库管锁门保温并评估蓄冷时间，必要时启动备用机或准备干冰/倒库方案（保货第一优先级）',
+      '第 5 分钟五感进机房：先拍报警代码与高低压/电流，判断是可快速恢复的外部故障（水泵/风机/电源/化霜超时）还是硬损',
+      '若主压机真烧毁无法 1 小时恢复，立即果断上报协调倒库或应急冷源，绝不盲目硬拖把 300 万货捂化',
+    ],
+    cnSpoken20s:
+      '半夜三百万海鲜冷库高温报警，核心原则叫“先保货、再抢修”。第一时间通知锁死库门减少冷量流失、查备用库位；同时 5 分钟内冲进机房拍报警码测压力电流，要是化霜卡死或风机跳闸 20 分钟能抢回来；要是压机真抱轴了立刻果断报备倒库，绝不硬拖毁货。',
+    enFieldPhrase:
+      'In a midnight coldroom breakdown with high-value stock, cargo preservation comes first: lock the doors to hold thermal mass, evaluate backup units or cross-docking, and execute a 5-minute machine-room triage to distinguish a quick electrical/defrost fix from a hard mechanical failure.',
+    linkedKp: 'coldchain.field-interview-playbook',
+  },
+
+  // =========================================================================
+  // 4. CRAFT (6 drills) — Nitrogen Brazing / Vacuum / Charging / Non-Condensables
+  // =========================================================================
+  {
+    id: 'craft-01',
+    category: 'craft',
+    track: 'both',
+    priority: 'S',
+    title: '铜管充氮焊接（OFN Brazing）：为什么不吹氮必堵 EEV？',
+    scenario:
+      '更换电子膨胀阀（EEV）或压缩机吸排气管焊接时，学徒觉得焊两下很快，懒得接氮气瓶，说焊完抽真空不就行了吗？',
+    clues: [
+      '铜管加热到 700 °C 以上与空气中氧气反应生成黑色氧化铜（CuO）鳞片',
+      '氧化皮一旦剥落，随 POE 冷冻油冲进 EEV 针阀微孔、油滤网和毛细管',
+      '大口径焊口需包湿布保护附近 EEV 阀体、四通阀尼龙滑块及传感器焊点',
+    ],
+    masterSteps: [
+      '先泄压至零再接减压阀通入高纯无氧氮气（OFN），微压流速控制在 0.02–0.05 MPa（手感有微风吹拂，不憋高正压免吹穿熔池）',
+      '给 EEV/四通阀/单向阀裹湿抹布降温（或拆掉电磁线圈），用银焊条快焊成型避免反复过烧',
+      '焊完继续保氮冷却至手温再撤氮气，保证管道内壁光亮如新零氧化皮',
+    ],
+    cnSpoken20s:
+      '不充氮气烧焊绝对是冷机大忌：铜管烧红遇到空气就会在内壁爆出一层黑氧化铜皮，开机后随着 POE 油全堵死在电子膨胀阀和油滤网里。必须拿减压阀通 0.02 到 0.05 兆帕微流氮气排净空气，阀门包好湿布，焊完等冷透了再拔氮气管。',
+    enFieldPhrase:
+      'Brazing without an OFN (oxygen-free nitrogen) purge creates flaky black copper oxide inside the pipe, which clogs EEV orifices and oil filters. Always purge at a gentle 20–50 kPa flow, wrap valve bodies in wet rags, and keep nitrogen flowing until the joint cools.',
+    linkedKp: 'craft.nitrogen-brazing',
+  },
+  {
+    id: 'craft-02',
+    category: 'craft',
+    track: 'both',
+    priority: 'S',
+    title: '深度抽真空与衰减保压：为什么普通压力表 -0.1 MPa 不可信？',
+    scenario:
+      '修完漏点后，维修工抽了 20 分钟真空，指着普通机械歧管表“已经到 -0.1 MPa（-76 cmHg）底部了，可以加氟了”，你怎么反驳？',
+    clues: [
+      '普通机械压力表在 -0.1 MPa 附近刻度极粗，1000 Pa（~7500 微米）和 50 Pa（~375 微米）指针肉眼完全没区别',
+      'POE 冷冻油极易吸湿，残留水分在微米级真空下未沸腾排净会直接水解酸化烧毁电机漆包线',
+      '电子真空计（Micron Gauge）必须接在远离真空泵的系统侧口，而非泵口',
+    ],
+    masterSteps: [
+      '换粗短真空管（拆掉气门芯用芯拆工具），直接接电子微米真空计，抽至 ≤ 500 microns（R410A/CO2/POE 推荐 < 300–500 µm）',
+      '关断隔离阀停泵做 15 分钟真空衰减测试（Decay Test）：稳在 500–800 µm 内不动才算合格',
+      '区分回升曲线：缓慢爬升并停在某平台 = 残留水分蒸发（继续抽）；直线飙回大气压 = 还有真漏点',
+    ],
+    cnSpoken20s:
+      '只看机械表负 0.1 兆帕加氟就是糊弄人，指针到底时系统里可能还有几千微米水汽，POE 油一吸水就酸化烧电机。必须拿微米真空计抽到 500 微米以下，关阀静置 15 分钟做衰减测试：压力直线往上跑是漏了，缓缓爬升停住是还有水汽，继续抽。',
+    enFieldPhrase:
+      'A mechanical gauge bottomed at -0.1 MPa tells you nothing below ~10,000 microns. Pull down with a micron gauge to below 500 microns, isolate the pump, and run a 15-minute decay test: a steady plateau indicates moisture outgassing, while a continuous rise proves a leak.',
+    linkedKp: 'craft.deep-vacuum',
+  },
+  {
+    id: 'craft-03',
+    category: 'craft',
+    track: 'both',
+    priority: 'S',
+    title: 'R410A / R404A 混合冷媒为什么必须液态加注与定量回收？',
+    scenario:
+      '空调换完主板和四通阀，学徒直接把 R410A 钢瓶正立着从低压吸气口加气态冷媒；另一边有人图省事把旧 R404A 直接放空大气。',
+    clues: [
+      'R410A（R32/R125）和 R404A 均为非/近共沸混合冷媒，气相和液相组分比例不同',
+      '气态加注会导致钢瓶和系统内轻重组分分馏失衡，换热量下降、排气飙高',
+      '直接液态猛灌吸气口会引起压缩机液击（Liquid Slugging），需通过毛细管节流或称重法慢加',
+    ],
+    masterSteps: [
+      '回收旧冷媒：使用带油分离/保护的回收机抽入专用回收钢瓶（绝对不超过钢瓶 80% 液位上限，防高温爆瓶）',
+      '加注新冷媒：倒置钢瓶（或用液相阀）放电子秤上，先趁真空从高压液管侧灌入大部分额定重量',
+      '需在吸气侧补加剩余量时，必须用节流阀/加液节流器慢速雾化进气，看电子秤和过冷度收尾',
+    ],
+    cnSpoken20s:
+      'R410A 和 R404A 都是混合冷媒，正立加气会导致组分分馏，冷媒配比废掉、系统跑不满负荷。必须倒置钢瓶液态称重加注：先趁真空从高压液管灌入大头，剩下的在低压侧用节流阀雾化慢加，防止液击压机；旧冷媒必须回收进瓶且不超 80% 容积。',
+    enFieldPhrase:
+      'Blended refrigerants like R410A and R404A must be liquid-charged by weight on a scale to prevent fractionation. Pull most of the charge into the high side under deep vacuum, then meter the remainder slowly through a throttling valve on the suction side to avoid liquid slugging. Never exceed 80% cylinder fill during recovery.',
+    linkedKp: 'craft.recovery-charging',
+  },
+  {
+    id: 'craft-04',
+    category: 'craft',
+    track: 'both',
+    priority: 'A',
+    title: '怀疑系统混入空气（不凝性气体）：停机静置 P-T 比对法',
+    scenario:
+      '一台刚被“路边游击队”加过氟的冷机，开机高压飙到 26 bar 跳机，出风/出水并不冷，冷凝器液管摸上去居然还挺凉（过冷度看着不小）。',
+    clues: [
+      '高压压力剧烈抖动且极高，但压缩机电流与排气温度反而有异常波动',
+      '液管过冷度高达 12 K，看似“加多了”，但蒸发器明显供液不足或高压表针抖动',
+      '系统停机静置 2 小时与机房室温完全热平衡后，高压表读数远高于当前室温对应的饱和压力',
+    ],
+    masterSteps: [
+      '核心铁证：系统停机并与环境温度充分平衡后，读高压表压力换算饱和温度，若比真实室温高出 ≥ 2 K，必有不凝性气体',
+      '切勿“边运行边从冷凝器顶部放气”糊弄，混合冷媒（R410A/R407C）一放就失衡',
+      '标准根治工艺：整机回收报废旧冷媒，更换干燥过滤器，深度抽真空至 < 500 µm 后按铭牌重新称重加注',
+    ],
+    cnSpoken20s:
+      '高压高、表针抖、过冷度假偏高，高度怀疑抽真空没做好混进了空气。怎么一锤定音？停机晾透两小时等冷机和机房同温，对比高压表对应的饱和温度和实际室温，只要高出 2 度以上，100% 是不凝性气体。混合冷媒不能顶放排空，必须全部回收抽深真空重加。',
+    enFieldPhrase:
+      'High head pressure with fluttering needles and artificially high subcooling screams non-condensables. Let the unit sit off until it equalizes to ambient temp; if gauge saturation temp sits more than 2 K above ambient, air is trapped inside. Recover, evacuate below 500 microns, and recharge virgin refrigerant.',
+    linkedKp: 'ref.non-condensables',
+  },
+  {
+    id: 'craft-05',
+    category: 'craft',
+    track: 'both',
+    priority: 'A',
+    title: '压机烧毁后（Burnout）酸度测试与系统清污工艺',
+    scenario:
+      '半封闭活塞压缩机电机绕组烧毁接地，客户要求你换台新压机上去，明天早上必须投运。',
+    clues: [
+      '放出的冷冻油呈深褐色或墨黑色，带刺鼻焦酸味，铜管内壁附着碳化油泥',
+      '常规维修工只换压缩机不换干燥过滤器，或只用单向液管干燥过滤器应付',
+      '若残留酸分不清除，新压机运行不到 1 个月绝缘漆会被再次腐蚀击穿',
+    ],
+    masterSteps: [
+      '先用酸度试纸测旧油：只要呈酸性，必须执行 Burnout 清洗流程（禁用四氯化碳等违禁溶剂，用专用冲洗剂 + OFN 吹扫）',
+      '液管换大号除酸型干燥过滤器（Burnout Drier），并在吸气管临时加装带测压嘴的吸气除酸过滤器（Suction Line Filter-Drier）',
+      '运行 48–72 小时后测吸气过滤器前后压差和油酸度，复检合格后拆掉临时吸气滤芯并更换正式液管滤芯',
+    ],
+    cnSpoken20s:
+      '电机烧毁过的系统内部全是酸性油泥，直接挂新压机相当于让新电机泡在硫酸里。必须测油酸度，酸性超标就要分段吹洗管路，液管和吸气管都得装除酸干燥过滤芯，跑满 48 小时复测油酸合格、确认压差不过大再撤掉临时吸气滤芯。',
+    enFieldPhrase:
+      'After a motor burnout, acid and carbon sludge stay in the pipework. Acid-test the oil, flush lines properly, install burnout-rated liquid and suction-line filter-driers, and re-test oil acidity plus suction dP after 48–72 hours of runtime before removing the temporary suction drier.',
+    linkedKp: 'mind.murderer-vs-victim',
+  },
+  {
+    id: 'craft-06',
+    category: 'craft',
+    track: 'nz-2028',
+    priority: 'A',
+    title: '氮气正压检漏（OFN Pressure Test）安全上限与温补判读',
+    scenario:
+      '大型风冷冷机更换板式换热器后准备做氮气保压检漏，现场只有高压钢瓶（150 bar），学徒准备直接开瓶往系统里冲到 40 bar。',
+    clues: [
+      '钢瓶内高压氮气若不装高压减压阀直连系统，会瞬间炸裂蒸发器/压力表',
+      '设备铭牌标明：高压侧设计压力 42 bar，但低压侧（蒸发器）最大允许压力仅 28 bar',
+      '中午打压 28 bar，到半夜机房降温 12 °C 后压力表掉到了 26.8 bar',
+    ],
+    masterSteps: [
+      '安全第一：必须装氮气专用减压阀与安全泄压阀，打压上限严守“低压侧铭牌最大允许工作压力（PS Low）”或做高低压分段隔离保压',
+      '分级升压：先升 3–5 bar 肥皂水初检大漏（听声/查焊口），再逐步升至额定试压值保压 24 小时',
+      '温度补偿判读：按理想气体状态方程约 1 °C 对应 ~0.35% 绝对压力变化（或 ΔP/T），扣除昼夜温差才下“微漏”结论',
+    ],
+    cnSpoken20s:
+      '打氮气检漏有两条铁律：第一必须带减压阀，按铭牌“低压侧最大允许压力”打压或者高低压分段隔离打，严禁拿钢瓶直冲；第二保压 24 小时掉了一点压先别急着割管，先算昼夜温差引起的压力热胀冷缩，扣除温差再定是不是微漏。',
+    enFieldPhrase:
+      'Never pressure-test without a proper OFN regulator. Respect the low-side maximum working pressure (PS) or isolate high and low sides separately, step pressure up gradually to soap-test big leaks first, and apply temperature compensation over the 24-hour standing test before calling a micro-leak.',
+    linkedKp: 'craft.deep-vacuum',
+  },
+
+  // =========================================================================
+  // 5. ELECTRICAL (6 drills) — LOTO / Megger / CSR / Contactor / IPM / MEN
+  // =========================================================================
+  {
+    id: 'electrical-01',
+    category: 'electrical',
+    track: 'both',
+    priority: 'S',
+    title: '一合闸就跳空开/RCD：兆欧表（Megger）隔离接地定位',
+    scenario:
+      '冷库压缩机空开一合闸就“啪”地跳闸（或前端 30 mA RCD 漏保秒跳），钳工想先拿万用表电阻档量一下对地通不通就强合。',
+    clues: [
+      '普通万用表用 3–9 V 电池量对地阻值显示 OL（无穷大），一送 400 V 交流就击穿',
+      '压机绕组可能绝缘受潮、电热管外皮破损，或接线盒里进冷凝水导致对地拉弧',
+      '前端连接着变频器或电子温控板，直接打 1000 V 高压摇表会把弱电板打穿',
+    ],
+    masterSteps: [
+      '严格执行 LOTO 断电验电，先拆除压缩机接线柱铜片/变频器输出端子及敏感电子板连线（保护电子器件不被高压烧穿）',
+      '用兆欧表（Megger）打 500 VDC（400V 设备常用 500V/1000V 档）分别测电缆对地与压机绕组对地绝缘电阻（正常应 > 2 MΩ，新机常 > 50–100 MΩ）',
+      '定位是压机绕组接地、化霜加热管漏电，还是穿线管进水导致电缆破皮，绝不盲目更换更大空开',
+    ],
+    cnSpoken20s:
+      '一合闸就跳闸，用普通万用表 9 伏电池根本量不出高压击穿。我先断电挂牌验电，把压机线从变频器或接触器上拆脱，再用兆欧表打 500 伏测电缆和压缩机绕组对地绝缘。记住绝不能连着变频器或电路板直接摇表，会瞬间把弱电模块击穿。',
+    enFieldPhrase:
+      'A standard multimeter’s 9V battery won’t catch high-voltage insulation breakdown. Apply LOTO, isolate the motor leads and disconnect any VSD or electronic PCBs, then Megger at 500V DC to earth—separating a grounded compressor winding or defrost element from damaged field cabling.',
+    linkedKp: 'meter.megger',
+    linkedTs: 'ts.trip-on-power',
+  },
+  {
+    id: 'electrical-02',
+    category: 'electrical',
+    track: 'both',
+    priority: 'S',
+    title: '单相压缩机嗡嗡响不转、热保护跳：CSR 启动与绕组实测',
+    scenario:
+      '商超冷柜单相压缩机每次启动都只听到低沉“嗡——”一声持续 4 秒，紧接着“咔哒”热过载保护断开，过两分钟又重复。',
+    clues: [
+      '钳流表在嗡响 4 秒内测得堵转电流 LRA 高达额定电流的 4–5 倍',
+      '绕组贴壁热过载保护器（Klixon）烫手，刚脱开时 C-S-R 某两脚开路',
+      '运行/启动电容外壳微鼓，电容量实测掉到标称值的 35%',
+    ],
+    masterSteps: [
+      'LOTO 断电并对所有电容做电阻安全放电，测压缩机表面温度（过热时内部内置保护器可能断开，需先冷却再测）',
+      '拆线测三脚阻值校验欧姆定律铁律：R(S-R) = R(C-S) + R(C-R)，且主绕组 C-R 阻值小于副绕组 C-S',
+      '用电容表测启动/运行电容实际 µF 容量及 ESR，查电压式启动继电器（Potential Relay）触点是否烧死',
+    ],
+    cnSpoken20s:
+      '单相压机嗡嗡响几秒就热保护跳，典型是启动力矩不够憋在堵转电流。我断电先把电容放掉电，拆掉接线量 C/S/R 三脚阻值，先核对 S 到 R 是不是等于 C-S 加 C-R、有没有断相或匝间短路；再测启动和运行电容实际微法容量够不够，最后查启动继电器触点粘没粘死。',
+    enFieldPhrase:
+      'A humming single-phase compressor tripping on Klixon overload is locked-rotor stalling. Isolate, discharge capacitors safely, cool the dome if needed, verify winding math R(S-R) = R(C-S) + R(C-R), and test run/start capacitors (µF) plus potential relay contacts.',
+    linkedKp: 'comp.csr',
+    linkedTs: 'ts.compressor-hum',
+  },
+  {
+    id: 'electrical-03',
+    category: 'electrical',
+    track: 'both',
+    priority: 'S',
+    title: '接触器“哒哒哒”剧烈抖动（Chatter）：压降与自保排查',
+    scenario:
+      '机组控制柜里压缩机交流接触器每隔 0.5 秒就“哒哒哒”剧烈吸合弹开，灯光跟着微闪，再不处理主触点就要焊死了。',
+    clues: [
+      '直接测控制变压器空载输出 24.5 VAC，但接触器吸合瞬间线圈两端电压暴跌到 15 VAC',
+      '或者高压/低压开关临界抖动（压力正好卡在回差边缘来回通断）',
+      '接触器磁芯端面有锈蚀油污，或自锁辅助常开触点（NO）接触电阻极大',
+    ],
+    masterSteps: [
+      '立即拉闸停机防止主触点拉弧焊死导致缺相烧机',
+      '动态带载测压降：把表笔搭在接触器 A1-A2 线圈端看吸合瞬间电压是否跌破 85% 额定值（查控制变压器容量不足、端子松动压降）',
+      '排查上游串联微动开关（压力开关/流开/温控）是否临界抖动，最后拆检线圈铁芯污垢与自锁辅助触点',
+    ],
+    cnSpoken20s:
+      '接触器哒哒哒抖动必须马上拉闸，再抖几秒主触点就焊死缺相烧压机了。原因就两头：要么控制电源带载压降太大，空载 24 伏一吸合掉到 15 伏（查端子松动或变压器过载）；要么上游压力开关或辅助自锁触点接触不良临界通断，带载测 A1-A2 两端电压一测便知。',
+    enFieldPhrase:
+      'Shut down contactor chatter immediately before the main contacts weld and single-phase the compressor. Measure A1–A2 coil voltage under load for supply sag/loose terminals, check upstream pressure/flow switches for borderline hunting, and inspect the shading coil and holding NO auxiliary contact.',
+    linkedKp: 'ctrl.contactor',
+    linkedTs: 'ts.contactor-chatter',
+  },
+  {
+    id: 'electrical-04',
+    category: 'electrical',
+    track: 'both',
+    priority: 'S',
+    title: '变频外机报 IPM 过流 / 直流母线欠压：盲换板必炸',
+    scenario:
+      '变频多联机或变频冷库机组刚开机升频就报 IPM 过流（如大金 L5 / 模块保护），售后直接寄了块新变频主板来让你换上。',
+    clues: [
+      '上块板已经炸了，IGBT/IPM 模块烧出裂纹，但压缩机还没拆下来测',
+      '直流母线 P-N 电容在断电 10 分钟后仍可能残留 300–540 VDC 高压',
+      '三相压缩机 U/V/W 相间电阻看着接近，但有一相对地摇表绝缘仅 0.2 MΩ',
+    ],
+    masterSteps: [
+      '安全第一：断电后必须等待并实测直流母线 P(+)-N(-) 电压降至 < 20 VDC（电容放电完毕）才能动手拆线',
+      '拔掉压缩机 U/V/W 插头，用万用表二极管档测旧 IPM 六个桥臂（P→U/V/W 与 U/V/W→N）正反向压降（应约 0.3–0.6V 平衡，击穿则短路/开路）',
+      '严禁不测压机直接上新板！必须用毫欧表/万用表查压机三相平衡 + 500V 摇表查压机对地绝缘，确认外风机/电抗器/整流桥均无短路再送电',
+    ],
+    cnSpoken20s:
+      '变频机炸模块绝对不能拿来新板直接插上送电。第一先断电等直流母线放电到安全电压以下；第二拔掉压机 U/V/W 线，先拿二极管档量旧模块六个桥臂击穿没；第三最关键，拿兆欧表摇压缩机对地绝缘和三相平衡，同时查整流桥和散热风扇，压机漏电不除换十块板照样炸。',
+    enFieldPhrase:
+      'Never plug in a new inverter PCB before isolating the compressor. Wait and verify DC bus P–N capacitors are discharged, diode-check the six IPM bridge legs with U/V/W unplugged, and Megger the compressor windings to earth plus check the bridge rectifier and PFC reactor before powering up.',
+    linkedKp: 'inv.ipm',
+    linkedTs: 'ts.inverter-protect',
+  },
+  {
+    id: 'electrical-05',
+    category: 'electrical',
+    track: 'nz-2028',
+    priority: 'S',
+    title: '新西兰 MEN 接地制式下的 RCD 跳闸与 N-E 混接排查',
+    scenario:
+      '在惠灵顿商用厨房装一台新冷柜，刚插上电源插座（甚至冷柜开关还没开），配电箱 30 mA RCBO/RCD 就秒跳。',
+    clues: [
+      'NZ 采用 MEN（Multiple Earthed Neutral）接地制式，总配电箱处 N 与 E 仅允许一点相连',
+      '只要负载侧任何地方零线（Neutral）和地线（Earth）误触或混接，即便设备没开机也会造成分流跳 RCD',
+      '设备接上普通非 RCD 测试插排能转，一进带 RCD 回路就跳',
+    ],
+    masterSteps: [
+      '区分故障类型：设备一插上不开机就跳 = 极可能是负载侧 N-E 短接/混接（或电源线 N-E 接错）；开机运行某步才跳 = 加热管/电机受潮漏电',
+      'LOTO 拔下插头，用万用表测插头 N-E 之间电阻（应为无穷大，若导通即为 N-E 故障），并用 500V 摇表测 L+N 并联对 E 绝缘',
+      '切记新西兰合规红线：永远不允许为了“不跳闸”拆掉 RCD 或把设备地线拔掉，找出 N-E 跨接点或破损发热丝根除',
+    ],
+    cnSpoken20s:
+      '新西兰 MEN 配电系统下，设备还没开机一插上就秒跳 RCD，八成是设备或插座里把零线 N 和地线 E 混接了，造成零线电流走地线分流；要是开化霜或开压机才跳，才是电热丝或电机受潮漏电。拔电先量 N-E 通断再用 500V 摇表，绝对不能绕过 RCD 接线。',
+    enFieldPhrase:
+      'Under NZ’s MEN earthing system, an immediate RCD trip before the unit even starts usually points to a downstream Neutral-to-Earth fault, whereas tripping mid-cycle indicates moisture or insulation breakdown in a heater or motor. Unplug, test N–E continuity and 500V IR, and never bypass an RCD.',
+    linkedKp: 'safe.earthing-systems',
+    linkedTs: 'ts.trip-on-power',
+  },
+  {
+    id: 'electrical-06',
+    category: 'electrical',
+    track: 'both',
+    priority: 'A',
+    title: '控制原理图实战：分清“自锁、互锁、安全链”与短接禁忌',
+    scenario:
+      '面试官递给你一张两台冷机冷却水泵“一备一用”星三角控制图纸，让你指出自锁与互锁触点位置，并问现场能不能短接热继电器调试。',
+    clues: [
+      '图纸中启动按钮 SB2 并联了 KM1 的常开（NO）辅助触点，停止 SB1 与热继 FR 常闭（NC）串联在最前端',
+      '1# 泵与 2# 泵控制支路相互串入了对方的常闭（NC）辅助触点（电气互锁）；星形与三角形接触器则有机械+电气双互锁',
+      '安全链包含 FR 常闭、水流开关及高低压保护，全部属于串联常闭干接点',
+    ],
+    masterSteps: [
+      '三秒拆图法：先找“串联在主干道上的常闭开关”（停止、急停、热过载、安全链），再找“并联在启动按钮上的常开”（自锁保持），最后看交叉串联的常闭（互锁防同时吸合短路）',
+      '解释双互锁意义：星形 KM-Y 和三角形 KM-Δ 必须电气+机械双互锁，防止电弧未灭时同步吸合造成 400V 相间大短路',
+      '严守调试安全底线：任何时候禁止用短接线长时间跨接 FR 热过载或高压/防冻保护，临时诊断短接必须人守在旁且收工前清零复原',
+    ],
+    cnSpoken20s:
+      '看控制原理图我就抓三个结构：串联在干路的全是停机和安全链（急停、热继、压力保护），并联在启动按钮旁边的常开触点是自锁，两条支路交叉串对方的常闭触点是互锁。星三角必须有机械加电气双互锁防短路，而且绝对禁止短接热继或安全开关交机离开。',
+    enFieldPhrase:
+      'I read control schematics in three layers: series NC interlocks form the safety chain (E-stop, thermal overload, pressure cutouts), parallel NO auxiliary contacts provide latching, and cross-wired NC contacts enforce electrical interlocking. Never leave diagnostic jumpers across any safety device.',
+    linkedKp: 'draw.control-circuit',
+  },
+
+  // =========================================================================
+  // 6. NZ-ENGLISH (6 drills) — NZ EST Safety, Site Comms & Trade Interviews
+  // =========================================================================
+  {
+    id: 'nz-english-01',
+    category: 'nz-english',
+    track: 'nz-2028',
+    priority: 'S',
+    title: 'NZ EST 持证安全必考：LOTO 与 Test-Before-Touch 标准口述',
+    scenario:
+      '新西兰服务经理面试考你 EST（Electrical Service Technician）合规：“Walk me through your exact isolation and Lockout-Tagout procedure before opening a 400V chiller panel.”',
+    clues: [
+      'NZ/AS 4836 & Electricity (Safety) Regulations 2010 强调 Prove-Test-Prove（验电笔三步校验）',
+      '必须使用个人独立挂锁（Personal Lock）与 Danger Tag，禁止借用他人钥匙或只贴胶带',
+      '不仅要验相间 L1-L2-L3，还要验各相对地（L-E）及中性线（N-E），防止回馈电或控制回路残留 230V/24V',
+    ],
+    masterSteps: [
+      'Step 1 Isolate & Lock: 断开主隔离开关（Main Isolator），挂上个人挂锁与 Danger Tag 并拍照留痕',
+      'Step 2 Prove-Test-Prove: 先用合格 CAT III/IV 电压测试仪在已知带电电源（或校验源）上自检正常 → 测目标回路 L1/L2/L3 对彼此及对地均为 0V → 再回已知带电电源复验测试仪仍正常',
+      'Step 3 Check Residual Hazards: 检查直流母线电容放电与独立外部控制电源（BMS/UPS 异源 230V/24V）是否已同步隔离',
+    ],
+    cnSpoken20s:
+      '新西兰 EST 对断电安全考得极死，核心口诀叫 Prove-Test-Prove 加上个人挂锁。先拉主隔离开关、上自己的锁和 Danger Tag；然后拿 CAT III 以上验电笔先去已知电源测一次确认表是好的，再去量目标回路三相和相对地全为 0V，最后回已知电源再复验一次验电笔没坏，同时查有没有外接独立 24V/230V 异源电。',
+    enFieldPhrase:
+      '“Before touching any 400V panel, I switch off the main isolator, apply my personal lock and Danger Tag, and run a strict Prove-Test-Prove check with a CAT III voltage tester across all phases to phase and phase to earth—plus verify no foreign BMS control supply or live DC bus remains.”',
+    linkedKp: 'safe.loto',
+  },
+  {
+    id: 'nz-english-02',
+    category: 'nz-english',
+    track: 'nz-2028',
+    priority: 'S',
+    title: 'NZ 超市现场汇报：向 Store Manager 解释 Pumpdown 故障与保货',
+    scenario:
+      '你在 Countdown / Woolworths 超市处理冷柜高温报警，Store Manager 走过来焦急地问：“Is it fixed? Do we need to pull the meat out of the case?”',
+    clues: [
+      '你刚查出是供液电磁阀内漏（Liquid Line Solenoid passing）导致 Pumpdown 失败，且冷柜局部结霜',
+      '你需要清晰告诉店长：当前真实库温、是否需要马上转移货物、配件更换需要多长时间',
+      '沟通要求：用平实、可信的工程英语，不要堆砌晦涩缩写让客户慌张',
+    ],
+    masterSteps: [
+      '先稳住货品安全结论：明确告知当前冷柜核心产品温度是否在安全线内，是否需要临时拉帘/转柜',
+      '用一句话讲清病因：供液电磁阀关不严内漏导致机组频繁停机，不是压缩机彻底报废',
+      '给出明确时间表与下一动作：抽空回收局部冷媒、更换电磁阀修包、抽真空试漏后预计 X 小时恢复拉温',
+    ],
+    cnSpoken20s:
+      '跟新西兰超市店长汇报千万别说一堆专业黑话，他只关心三件事：货用不用搬、到底什么坏了、几点能修好。开场直接给结论：货先不用搬（或先搬哪几层），问题是供液电磁阀关不严导致抽空保护，压机本身是好的，我换个阀芯抽真空大概两个小时恢复正常制冷。',
+    enFieldPhrase:
+      '“The compressor itself is fine—the liquid-line solenoid valve is passing, which stops the case from pumping down properly and causes short-cycling. Product core temp is still safe for now, so keep the night blinds pulled; I’ll isolate this circuit, rebuild the solenoid, evacuate, and have it pulling down again within two hours.”',
+    linkedKp: 'coldchain.pumpdown-cycle',
+  },
+  {
+    id: 'nz-english-03',
+    category: 'nz-english',
+    track: 'nz-2028',
+    priority: 'S',
+    title: 'NZ 商用面试高频题：英语解释 Superheat, Subcooling & Approach',
+    scenario:
+      '新西兰商用空调主管在技术面问你：“How do you use superheat, subcooling, and approach temperature together when commissioning or troubleshooting a chiller?”',
+    clues: [
+      '面试官看重你能不能把三个热力学参数串成“供液足不足、储液够不够、换热脏不脏”的闭环',
+      '需要准确使用饱和温度（Saturation Temp）、过热度（SH）、过冷度（SC）和端差（Approach）术语',
+      '标准水冷冷机健康范围：SH 5–8 K、SC 4–7 K、蒸发器/冷凝器 Approach 1–3 K',
+    ],
+    masterSteps: [
+      '定义 Superheat（吸气温度减蒸发饱和温度）：衡量蒸发器内部液态冷媒是否用尽且保护压机不回液',
+      '定义 Subcooling（冷凝饱和温度减液管温度）：衡量冷凝器出口液封是否饱满、判断系统缺氟还是过充',
+      '定义 Approach（水冷出水温度与饱和冷媒温差）：剥离冷媒充注问题，专门捕捉水侧结垢、水量不足或蒸发器积油',
+    ],
+    cnSpoken20s:
+      '新西兰技术面非常喜欢问这三个温差的联动逻辑。我用三句短平快英语概括：Superheat 看蒸发器吃没吃饱、保不保压机不回液；Subcooling 看冷凝器液封够不够、定缺氟还是过充；Approach 看水跟冷媒之间的换热壁垒，专门抓水侧结垢和蒸发器积油。',
+    enFieldPhrase:
+      '“Superheat tells me if the evaporator is starved or flooding back to the compressor; subcooling tells me if we have a solid liquid seal at the condenser outlet or an under/overcharge; and approach temperature isolates heat-transfer efficiency—catching tube fouling, poor water flow, or oil logging.”',
+    linkedKp: 'chiller.approach-temp',
+  },
+  {
+    id: 'nz-english-04',
+    category: 'nz-english',
+    track: 'nz-2028',
+    priority: 'A',
+    title: 'NZ 焊接与真空规范：口述 OFN Purge, Micron Gauge 与 Decay Test',
+    scenario:
+      '奥克兰暖通公司对新招技师的工艺审核：让你用英语描述更换压缩机时的焊接与抽真空验收标准（Quality Standard）。',
+    clues: [
+      'NZ 行业对制冷剂泄漏（F-Gas / Synthetic Greenhouse Gas）合规查得很严，强调一次做好不返工',
+      '高频英文术语：OFN purge, silver solder, pressure decay test, micron gauge, deep vacuum, non-condensables',
+      '避免中式直译“use nitrogen to blow pipe”或“vacuum negative 0.1”，要用标准行话',
+    ],
+    masterSteps: [
+      '焊接规范：Purge with Oxygen-Free Nitrogen (OFN) at low pressure during brazing to prevent internal copper oxide scale',
+      '正压试漏：Conduct a temperature-compensated OFN standing pressure test before pulling vacuum',
+      '深度抽真空：Evacuate with a calibrated micron gauge below 500 microns and pass a 15-minute isolation decay test prior to weighing in refrigerant',
+    ],
+    cnSpoken20s:
+      '讲焊接和抽真空工艺时，尽量用纯正的 NZ 行业词：氮气吹扫叫 OFN purge，压力检漏叫 standing pressure decay test，微米计抽到 500 以下叫 pull down below 500 microns and pass an isolation decay test。这几个词一出口，对面工头就知道你是干过一线大项目的老手。',
+    enFieldPhrase:
+      '“I always braze under a continuous low-pressure OFN purge to stop copper oxide flaking, run a temperature-compensated standing pressure test, then pull a deep vacuum below 500 microns and verify a 15-minute isolation decay test before weighing in the charge.”',
+    linkedKp: 'craft.nitrogen-brazing',
+  },
+  {
+    id: 'nz-english-05',
+    category: 'nz-english',
+    track: 'nz-2028',
+    priority: 'A',
+    title: 'NZ CO2 跨临界排故沟通：向高级技师汇报 Flash Tank 与 HPV 状态',
+    scenario:
+      '你在惠灵顿超市夜班配合 Senior Fridgey（资深制冷师）排查 R744 Booster 报警，需要打电话向他简短精准汇报现场数据。',
+    clues: [
+      '现场处于跨临界状态，Gas Cooler 出口温度 33 °C，高压 85 bar，Flash Tank 42 bar 偏高',
+      '需要清晰区分 MT（中温冷藏）与 LT（低温冷冻）两级吸气压力和旁通阀开度',
+      '电话沟通要直接报关键数字和阀门状态，节省双方时间',
+    ],
+    masterSteps: [
+      '先报系统安全状态与环境/Gas Cooler 工况：Ambient 26 °C, Gas Cooler outlet Tgc 33 °C, High-side sitting at 85 bar',
+      '再报核心节点：Flash tank pressure is creeping up to 42 bar, with the flash-gas bypass valve (FGPV) sitting at 95% open',
+      '报出已确认与待查动作：MT/LT suction pressures are holding, gas cooler fans are running at 100%, suspecting HPV hunting or choked gas cooler coils',
+    ],
+    cnSpoken20s:
+      '跟新西兰 Senior 电话报 CO2 故障一定要把关键数一口气报齐：环境温多少、Gas Cooler 出口温度 Tgc 多少、高压多少 bar、闪发罐多少 bar、FGPV 旁通阀开度百分之多少，最后说自己排除了风机和液位、怀疑点在哪里，高效又专业。',
+    enFieldPhrase:
+      '“Heads up on the R744 rack: we’re transcritical with 26°C ambient, gas cooler outlet is 33°C at 85 bar, and the flash tank has crept to 42 bar with the FGPV maxed at 95%. Fans are at 100%, so I’m checking the gas cooler coil cleanliness and HPV step response next.”',
+    linkedKp: 'coldchain.co2-booster-nz',
+  },
+  {
+    id: 'nz-english-06',
+    category: 'nz-english',
+    track: 'nz-2028',
+    priority: 'S',
+    title: 'NZ 电气合规汇报：口述 MEN Earthing、RCD 跳闸与 Megger 500V 结果',
+    scenario:
+      '你排查完一台跳漏保的商用风幕柜，需要在 Job Sheet（工单）上写结论并向客户或电气主管口头汇报合规测试结果。',
+    clues: [
+      '你使用 500V DC 兆欧表测得化霜加热管对地绝缘仅 0.08 MΩ（标准必须 ≥ 1 MΩ，通常健康件 > 50 MΩ）',
+      '更换新电热管后，复测绝缘电阻达到 > 200 MΩ，RCD 跳闸测试时间在 30 mA 下正常动作',
+      '需要用合规英语表达出“已隔离故障源并完成安全复测（Return to Service Testing）”',
+    ],
+    masterSteps: [
+      '说明隔离与故障定位：Isolated supply via LOTO; Megger testing at 500V DC pinpointed a failed defrost element reading 0.08 MΩ to earth (causing the 30 mA RCD trip)',
+      '说明修复与复测数值：Replaced the faulty heater element; re-tested insulation resistance at > 200 MΩ to earth and verified earth continuity plus N–E isolation',
+      '说明最终投运确认：Verified normal defrost amp draw and RCD function before returning the cabinet to service',
+    ],
+    cnSpoken20s:
+      '在新西兰做完电气维修，工单和汇报最讲究“可追溯的实测数据”。直接说：按 LOTO 断电隔离后，500 伏兆欧表测出化霜电热管对地绝缘掉到 0.08 兆欧导致 30 毫安 RCD 跳闸；换完新管复测绝缘大于 200 兆欧、N-E 无混接、电流正常后才恢复投运。',
+    enFieldPhrase:
+      '“Following LOTO isolation, a 500V DC Megger test caught a defrost element breaking down at 0.08 MΩ to earth, tripping the 30 mA RCD. After replacing the element, insulation resistance now reads >200 MΩ with solid earth continuity, and full-load amp draw is within nameplate before returning to service.”',
+    linkedKp: 'safe.earthing-systems',
+  },
+];

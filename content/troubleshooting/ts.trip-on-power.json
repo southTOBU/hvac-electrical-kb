@@ -4,7 +4,14 @@
   "summary": "先分清断路器过流短路跳还是漏电保护器RCD接地漏电跳，再用二分脱线法逐一锁定电缆、主板、加热带、风机或压缩机。",
   "appliesTo": "家用分体机、商用多联机、单元式风管机及冷水机房配电支路",
   "level": 2,
-  "kps": ["prot.breaker", "prot.rcd", "comp.winding-test", "inv.rectifier", "comp.crankcase-heater", "ts.method"],
+  "kps": [
+    "prot.breaker",
+    "prot.rcd",
+    "comp.winding-test",
+    "inv.rectifier",
+    "comp.crankcase-heater",
+    "ts.method"
+  ],
   "symptoms": "在配电箱一推上空调专用开关（尚未按遥控开机，或刚发开机指令一瞬间），开关“啪”地立刻跳闸切断电源。",
   "safety": [
     "严禁在未查明短路或漏电点前连续强行推闸合电超过一次——顶着金属性死短路强合极易导致微型断路器炸裂喷弧伤手！",
@@ -17,7 +24,9 @@
       "likelihood": "medium",
       "explanation": "穿墙孔钣金未垫护线圈割破电缆、穿管积水老化或装修电锤打伤暗管电缆，推闸瞬间电流还没走到空调端子排就已经在半路短路或对地漏电。",
       "fix": "拆开空调进线端悬空绝缘包好，用 500V 兆欧表在配电箱侧测电缆芯间及芯对地绝缘，更换受损整根电缆（管内严禁留接头）。",
-      "kps": ["safe.wiring-practices", "meter.megger"]
+      "kps": [
+        "meter.megger"
+      ]
     },
     {
       "id": "neutral-earth-mix",
@@ -25,7 +34,10 @@
       "likelihood": "high",
       "explanation": "新装或改造线路后，插座或外机端子排把淡蓝 N 线与黄绿 PE 线拧反或相碰，一旦主板开关电源或待机回路取电，工作电流经地线分流触发 30mA 漏保秒跳。",
       "fix": "断电拆开漏保下口负载 L、N 线，万用表测负载侧 N 对 PE 排导通即抓获混接点，按色标与排位彻底分开 N 与 PE。",
-      "kps": ["prot.rcd", "fund.color-codes"]
+      "kps": [
+        "prot.rcd",
+        "fund.color-codes"
+      ]
     },
     {
       "id": "crankcase-heater-leak",
@@ -33,7 +45,10 @@
       "likelihood": "high",
       "explanation": "多联机与热泵外机还没按开机键，一推总漏保就秒跳！因为曲轴箱加热带在停机待机时恰恰直接得 220V 电，底部硅胶带泡水皲裂对压缩机铁壳漏电。",
       "fix": "断电拔下外机主板 CH/HEATER 加热带插头试送电即不跳闸，500V 兆欧表复核加热带对壳低阻，更换同功率新加热带。",
-      "kps": ["comp.crankcase-heater", "prot.rcd"]
+      "kps": [
+        "comp.crankcase-heater",
+        "prot.rcd"
+      ]
     },
     {
       "id": "pcb-bridge-short",
@@ -41,7 +56,11 @@
       "likelihood": "high",
       "explanation": "雷击过压击穿前端防雷压敏电阻（MOV），或整流桥、有源 PFC IGBT、IPM 模块上下桥击穿，造成交流 L-N 死短路，一推闸断路器“砰”地冷跳（常伴随主板保险管炸黑）。",
       "fix": "断电放净母线余电，目视压敏电阻与保险管，用万用表二极管档按四步法测整流桥、六步法测 IPM 模块，修复驱动与损坏功率件。",
-      "kps": ["inv.rectifier", "inv.pfc", "inv.ipm"]
+      "kps": [
+        "inv.rectifier",
+        "inv.pfc",
+        "inv.ipm"
+      ]
     },
     {
       "id": "comp-ground-fault",
@@ -49,7 +68,10 @@
       "likelihood": "high",
       "explanation": "推闸待机不跳，一旦压缩机接触器吸合（或变频板起振）瞬间立刻跳漏保或空开！压缩机内部漆包线酸蚀或高温碳化击穿碰铁芯机壳。",
       "fix": "断电拔空压缩机三根引线，擦净玻璃接线柱，用 500V 兆欧表夹裸铜管实测对地绝缘接近 0 MΩ（排除液氟浸泡），更换压缩机并除酸洗管。",
-      "kps": ["comp.winding-test", "meter.megger"]
+      "kps": [
+        "comp.winding-test",
+        "meter.megger"
+      ]
     },
     {
       "id": "aux-heater-or-fan-ground",
@@ -57,7 +79,10 @@
       "likelihood": "medium",
       "explanation": "一开制热投电辅热（或开外风机）瞬间跳漏保：风道电加热管氧化镁受潮绝缘跌落，或露天风机接线盒进雨水对壳漏电。",
       "fix": "分段拔开电辅热或风机插头，用 500V 兆欧表单独测电热管引脚对金属风壳、风机绕组对铁壳绝缘（<0.5～1MΩ），烘干或换新。",
-      "kps": ["motor.insulation", "prot.rcd"]
+      "kps": [
+        "motor.insulation",
+        "prot.rcd"
+      ]
     },
     {
       "id": "breaker-rcd-bad",
@@ -65,7 +90,10 @@
       "likelihood": "low",
       "explanation": "拆空开关下口所有出线仍推不上闸（开关机械脱扣坏）；或多台商用变频机共用一只 30mA AC 型漏保，上电瞬间 EMC 滤波 Y 电容充电浪涌引发误跳。",
       "fix": "空载合不上直接换开关；实测整机绝缘 >50MΩ 而合闸浪涌误跳时，按厂家规范单机独立配置抗浪涌 A/F 型或三相 B 型 RCD。",
-      "kps": ["prot.rcd", "prot.breaker"]
+      "kps": [
+        "prot.rcd",
+        "prot.breaker"
+      ]
     }
   ],
   "tests": [
@@ -169,50 +197,92 @@
         "test": "t-identify-trip-type",
         "why": "先看跳的是空开（短路冷跳）还是漏保（复位方钮弹出），以及是一推闸就跳还是启动负载瞬间跳。",
         "branches": [
-          { "when": "一推闸还没开机就瞬间跳闸", "next": "n2" },
-          { "when": "待机正常，一启动压缩机或开制热风机瞬间跳闸", "next": "n5" }
+          {
+            "when": "一推闸还没开机就瞬间跳闸",
+            "next": "n2"
+          },
+          {
+            "when": "待机正常，一启动压缩机或开制热风机瞬间跳闸",
+            "next": "n5"
+          }
         ]
       },
       "n2": {
         "test": "t-isolate-cable",
         "why": "一推闸就跳，用二分法拆开开关下口和空调进线，五分钟分清是开关坏、穿墙电缆破皮、N-PE 混接，还是空调内部待机短路漏电。",
         "branches": [
-          { "when": "穿管供电电缆对地或芯间击穿", "next": "f:supply-cable-fault" },
-          { "when": "负载侧 N 线与 PE 地线混接导通", "next": "f:neutral-earth-mix" },
-          { "when": "开关空载也合不上（或后续全好属 AC 型漏保高频浪涌误跳）", "next": "f:breaker-rcd-bad" },
-          { "when": "外部电缆与开关全好，一接上外机就跳", "next": "n3" }
+          {
+            "when": "穿管供电电缆对地或芯间击穿",
+            "next": "f:supply-cable-fault"
+          },
+          {
+            "when": "负载侧 N 线与 PE 地线混接导通",
+            "next": "f:neutral-earth-mix"
+          },
+          {
+            "when": "开关空载也合不上（或后续全好属 AC 型漏保高频浪涌误跳）",
+            "next": "f:breaker-rcd-bad"
+          },
+          {
+            "when": "外部电缆与开关全好，一接上外机就跳",
+            "next": "n3"
+          }
         ]
       },
       "n3": {
         "test": "t-unplug-heater",
         "why": "外机还没开机就跳漏保，优先拔掉待机唯一常带 220V 强电又泡在底盘潮湿处的曲轴箱电加热带。",
         "branches": [
-          { "when": "曲轴箱加热带对壳漏电，拔掉即不跳", "next": "f:crankcase-heater-leak" },
-          { "when": "加热带绝缘正常（或跳的是空开炸保险），转查外机主板功率输入级", "next": "n4" }
+          {
+            "when": "曲轴箱加热带对壳漏电，拔掉即不跳",
+            "next": "f:crankcase-heater-leak"
+          },
+          {
+            "when": "加热带绝缘正常（或跳的是空开炸保险），转查外机主板功率输入级",
+            "next": "n4"
+          }
         ]
       },
       "n4": {
         "test": "t-inspect-pcb-diode",
         "why": "检查外机主板防雷压敏电阻、整流桥与 PFC/IPM 模块是否击穿短路。",
         "branches": [
-          { "when": "压敏电阻、整流桥或功率管击穿短路", "next": "f:pcb-bridge-short" },
-          { "when": "主板与所有负载摇表均 >50MΩ，属多机 Y 电容浪涌致 AC 漏保误跳", "next": "f:breaker-rcd-bad" }
+          {
+            "when": "压敏电阻、整流桥或功率管击穿短路",
+            "next": "f:pcb-bridge-short"
+          },
+          {
+            "when": "主板与所有负载摇表均 >50MΩ，属多机 Y 电容浪涌致 AC 漏保误跳",
+            "next": "f:breaker-rcd-bad"
+          }
         ]
       },
       "n5": {
         "test": "t-megger-comp",
         "why": "启动负载瞬间跳闸，头号嫌疑是压缩机碰壳接地，拔空三根压缩机线用 500V 兆欧表验明正身。",
         "branches": [
-          { "when": "压缩机对裸铜管绝缘趋近 0 MΩ", "next": "f:comp-ground-fault" },
-          { "when": "压缩机绝缘与阻值满分，转查同刻投入的风机、电辅热或变频模块", "next": "n6" }
+          {
+            "when": "压缩机对裸铜管绝缘趋近 0 MΩ",
+            "next": "f:comp-ground-fault"
+          },
+          {
+            "when": "压缩机绝缘与阻值满分，转查同刻投入的风机、电辅热或变频模块",
+            "next": "n6"
+          }
         ]
       },
       "n6": {
         "test": "t-megger-fan-eh",
         "why": "摇测电辅热管与交流风机对壳绝缘（若变频起振炸空开则复查主板 IPM）。",
         "branches": [
-          { "when": "电辅热管或风机对壳绝缘击穿", "next": "f:aux-heater-or-fan-ground" },
-          { "when": "电热风机完好，系变频板 IPM/PFC 起振瞬间硬击穿", "next": "f:pcb-bridge-short" }
+          {
+            "when": "电辅热管或风机对壳绝缘击穿",
+            "next": "f:aux-heater-or-fan-ground"
+          },
+          {
+            "when": "电热风机完好，系变频板 IPM/PFC 起振瞬间硬击穿",
+            "next": "f:pcb-bridge-short"
+          }
         ]
       }
     }

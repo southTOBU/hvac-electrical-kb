@@ -3,9 +3,8 @@ id: ctrl.solenoid-valve
 title: 电磁阀与线圈
 summary: 电磁线圈吸起阀芯控制冷媒通断，先导式须满足最小开启压差，交流线圈严禁脱离阀杆空套通电。
 level: 2
-prereqs: [fund.magnetism, fund.rlc]
+prereqs: [fund.rlc]
 related: [ctrl.reversing-valve, inv.eev, ctrl.relay, ts.no-heating]
-questions: []
 tags: [电磁阀, 先导式, 直动式, 压差, 电磁线圈, 液管电磁阀]
 safety: low
 ---
@@ -35,7 +34,7 @@ safety: low
 
 ### 为什么交流线圈拔下来通电几分钟就会冒烟烧毁
 
-根子就在 [[fund.magnetism]] 与 [[fund.rlc]] 的感抗公式里[^2]：
+根子就在 magnetism 与 [[fund.rlc]] 的感抗公式里[^2]：
 
 - **直流（DC 12V / 24V）线圈**：稳态感抗 `XL = 0`，电流纯由漆包线铜阻 `R` 限制，套不套阀杆电流基本不变。
 - **交流（AC 24V / 110V / 220V）线圈**：直流铜阻很小，平时全靠闭合铁芯产生的大**感抗 `XL = 2πfL`** 限流！**一旦把通着交流电的线圈从阀杆上拔下来悬在空气里（或阀芯卡死动铁芯吸不到底），磁路变成大空气隙，磁阻暴增几十倍，感抗断崖崩塌，励磁电流瞬间暴涨 4～8 倍**[^2]，几分钟就会把线圈烤焦冒烟！

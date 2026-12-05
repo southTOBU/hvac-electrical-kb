@@ -4,8 +4,7 @@ title: 空调箱（AHU）控制
 summary: 拆解组合式空调箱送风温度水阀PID控制、新回排风阀联动、滤网压差报警、盘管防冻硬联锁及送风机变频反馈。
 level: 2
 prereqs: [sens.signals, bas.overview]
-related: [bas.vav, bas.ddc, motor.speed-control, ctrl.pilot-devices]
-questions: []
+related: [bas.vav, bas.ddc, motor.speed-control]
 tags: [空调箱, AHU, 送风温度控制, 压差开关, 防冻保护, 风阀联锁]
 safety: high
 ---

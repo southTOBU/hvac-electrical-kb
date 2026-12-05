@@ -5,7 +5,6 @@ summary: PTC靠发热暴涨阻值切副绕组须等冷却；电流继电器串R�
 level: 2
 prereqs: [motor.cap-start, comp.csr]
 related: [comp.capacitors, comp.overload, motor.single-phase-psc, ts.compressor-hum]
-questions: []
 tags: [PTC启动器, 电流继电器, 电压继电器, 电位继电器, 硬启动器]
 safety: high
 ---

@@ -5,7 +5,6 @@ summary: 拆解 VAV Box 末端风量传感器、风阀执行器与再热盘管�
 level: 2
 prereqs: [sens.pressure-transducer, bas.ahu]
 related: [bas.ddc, bas.bacnet, safe.selv]
-questions: []
 tags: [变风量系统, VAV末端, 压力无关型, 皮托管风量传感器, 静压控制]
 safety: low
 ---

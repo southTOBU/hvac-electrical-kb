@@ -5,7 +5,6 @@ summary: 掌握楼控标准 BACnet 对象属性模型、设备实例号、BACnet
 level: 2
 prereqs: [sens.rs485, sens.modbus, bas.ddc]
 related: [bas.vav, bas.ahu, bas.vrf]
-questions: []
 tags: [BACnet, 对象与属性, BACnet/IP, MS/TP, 设备实例号, 楼宇自控协议]
 safety: low
 ---

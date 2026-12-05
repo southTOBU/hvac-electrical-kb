@@ -5,7 +5,6 @@ summary: 建立“先问再看后测、由外到内、分段二分”的系统�
 level: 1
 prereqs: [fund.ohm, draw.hvac-schematic, meter.digital-multimeter, meter.safety-cat]
 related: [ts.compressor-hum, ts.outdoor-fan, ts.short-cycling, ts.contactor-chatter, ts.trip-on-power, ts.no-power]
-questions: []
 tags: [排故方法论, 二分分段法, 电压法, 电阻法, 电流法, 安全界线]
 safety: high
 ---

@@ -4,8 +4,7 @@ title: 线径与保护器选型
 summary: 掌握导线载流量修正、长距离电压降≤5%校核及“Ib ≤ In ≤ Iz”断路器与线径黄金配合公式，附外机完整选型实例。
 level: 2
 prereqs: [fund.ohm, fund.three-phase, motor.nameplate, prot.breaker]
-related: [prot.fuse, prot.rcd, safe.protective-earthing, safe.wiring-practices]
-questions: []
+related: [prot.fuse, prot.rcd, safe.protective-earthing]
 tags: [导线载流量, 线径选型, 电压降校核, MCA与MOP, 断路器配合]
 safety: high
 ---

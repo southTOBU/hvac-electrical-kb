@@ -1,0 +1,239 @@
+{
+  "id": "ts.pumpdown-short-cycle",
+  "title": "冷库抽空停机后频繁短周期重启",
+  "summary": "排查液管电磁阀卡渣内漏、流向焊反、压缩机阀片反串、低压开关回差太小、温控器直吹及过载保护假抽空。",
+  "appliesTo": "采用自动抽空停机（Automatic Pump-down）控制回路的高低温冷库及商用机组",
+  "level": 2,
+  "kps": [
+    "coldchain.pumpdown-cycle",
+    "ctrl.solenoid-valve",
+    "ctrl.pressure-switch",
+    "ctrl.thermostat",
+    "comp.overload"
+  ],
+  "symptoms": "冷库其实已经降到设定温度，但室外压缩机在停机短短 30 秒至 2 分钟后又“嗡”地启动运行十几秒再停，如此周而复始频繁启停（Short-cycling），接触器触点烧毛甚至电机过热。",
+  "safety": [
+    "在控制箱测液管电磁阀（LLSV）线圈电压、低压开关（LPS）与接触器回路时，必须穿戴绝缘手套并使用 CAT III 短露尖表笔防相间弧光短路。",
+    "频繁短周期运行时压缩机壳体及排气管温度极高，触碰阀件测温差前须防烫伤；拆线测电阻必须执行 LOTO 断电验电。"
+  ],
+  "faults": [
+    {
+      "id": "llsv-seat-leaking",
+      "title": "液管电磁阀（LLSV）阀口卡铜屑内漏（断电关不严）",
+      "likelihood": "high",
+      "explanation": "液管电磁阀线圈虽然已完全失电，但焊渣、铜屑垫在膜片/活塞阀座之间关不严实，高压液态冷媒偷偷渗入蒸发器瞬间气化推高吸气压力，迫使低压开关 LPS 几分钟吸合一次触发抽空重启。",
+      "fix": "回收或锁液收氟至储液罐，拆洗或更换 LLSV 阀芯密封组件，并检查阀前干燥过滤器滤网是否破损。",
+      "kps": [
+        "coldchain.pumpdown-cycle",
+        "ctrl.solenoid-valve"
+      ]
+    },
+    {
+      "id": "llsv-installed-backwards",
+      "title": "液管电磁阀流向箭头焊反导致高压反向顶开",
+      "likelihood": "medium",
+      "explanation": "新装或更换电磁阀时铜体上的流向箭头（→）焊成了逆向指向储液罐，高压冷媒从阀座底部直接把先导活塞硬顶起来，电磁阀断电也完全关不住。",
+      "fix": "收氟泄压后将液管电磁阀焊下调转方向，确保阀体箭头严格顺着冷媒从储液器流向膨胀阀的方向（注意拆线圈湿布保护阀体）。",
+      "kps": [
+        "ctrl.solenoid-valve",
+        "coldchain.pumpdown-cycle"
+      ]
+    },
+    {
+      "id": "compressor-valve-leak",
+      "title": "压缩机排气阀片或高压单向阀反串内漏",
+      "likelihood": "medium",
+      "explanation": "液管电磁阀彻底关严不漏，但压缩机内部排气簧片翘曲折断或外置高压单向阀关不严，高压排气腔冷媒直接倒灌回低压吸气腔，导致吸气压力即使在关死总液阀后依然飞速爬升重启。",
+      "fix": "确认关死总液阀（King Valve）后低压仍秒涨即可铁证压机/单向阀反串，加装或更换高压单向阀或检修更换压缩机阀板。",
+      "kps": [
+        "coldchain.pumpdown-cycle",
+        "ref.compressor-mech"
+      ]
+    },
+    {
+      "id": "lp-switch-diff-narrow",
+      "title": "低压开关回差（Diff）设定过窄或感压毛细管油堵",
+      "likelihood": "medium",
+      "explanation": "抽空一结束吸气管道内残压略微平衡回弹 0.2～0.3 bar（正常回弹现象），但因低压开关 Differential 设得太窄（如 Cut-out 0.5 bar、Cut-in 0.8 bar），立即误判吸气回升再次吸合启动。",
+      "fix": "依据所用冷媒与库温合理拉开低压开关回差（通常 Cut-in 比 Cut-out 高 1.2～2.0 bar），或改造成单次不循环抽空（Non-recycling）闭锁电路。",
+      "kps": [
+        "ctrl.pressure-switch",
+        "coldchain.pumpdown-cycle"
+      ]
+    },
+    {
+      "id": "thermostat-narrow-diff",
+      "title": "温控器回差过窄或温度探头直对冷风出口频繁动作",
+      "likelihood": "medium",
+      "explanation": "并非真正的“抽空后渗漏重启”，而是库温温控器一直在反复发令开关机：比如温控回差 Hy 设为 0.5 K 或 Pb1 探头装在冷风机出风口，风一吹就停、停风一秒回温又通电吸开电磁阀。",
+      "fix": "将温控器回差调整为 2.0～3.0 K 并开启最短停机保护 AC ≥ 2～3 min，把 Pb1 探头移回冷风机回风入口处。",
+      "kps": [
+        "ctrl.thermostat",
+        "coldchain.display-cases-ctrl"
+      ]
+    },
+    {
+      "id": "comp-thermal-overload",
+      "title": "压缩机热过载保护器跳断后自动复位引发伪“短周期”",
+      "likelihood": "low",
+      "explanation": "温控器和液管电磁阀一直处于常开制冷状态，压力也未抽干，真正停机是因为压缩机缺相/缺油过热触发内置或外置热保护跳闸，冷却两分钟热保护自动复位又合闸，看似抽空短周期实则是反复过载跳机！",
+      "fix": "核查接触器吸合时压缩机电流与绕组温度，消除过流散热或冷凝高压诱因后再试机，切忌误调低压开关。",
+      "kps": [
+        "comp.overload",
+        "ctrl.contactor"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-llsv-coil-voltage",
+      "title": "在短周期停机与重启瞬间测液管电磁阀（LLSV）线圈电压",
+      "instrument": "multimeter",
+      "mode": "交流电压档（AC V）",
+      "live": true,
+      "how": "将万用表表笔并接在液管电磁阀线圈接线端子，紧盯压缩机停机期间及突然重启那一秒钟线圈有没有电压。",
+      "safety": "在接线盒测量须戴绝缘手套并防表笔碰壳短路。",
+      "cost": 1,
+      "normal": "库温达标停机期间 LLSV 线圈电压稳定为 0 V，直至库温升高后才恢复 24V/230V",
+      "outcomes": {
+        "thermostat-narrow-diff": "LLSV 线圈电压每隔一两分钟就反复出现“有电 → 0V → 有电”跳变，重启全由温控发令引发！",
+        "comp-thermal-overload": "压缩机自己停了又启的过程中，LLSV 线圈一直恒定带着 24V/230V 全额电压且接触器没释放（或仅过载断开）！"
+      }
+    },
+    {
+      "id": "t-lp-gauge-trace",
+      "title": "挂低压表追踪抽空切停瞬间的 Cut-out 与 Cut-in 压力值",
+      "instrument": "gauge",
+      "mode": "低压压力表实时追踪",
+      "live": true,
+      "how": "在压缩机吸气角阀挂表，观察压缩机抽空停机一瞬间的压力读数（Cut-out）和几秒/几十秒后重启瞬间的压力读数（Cut-in）。",
+      "safety": "戴护目镜与防冻手套防冷媒喷溅。",
+      "cost": 2,
+      "normal": "抽空至 0.2～0.8 bar 切停，停机后低压压力缓慢小幅回弹后稳住，远离 Cut-in 恢复点（差值 ≥ 1.2 bar）",
+      "outcomes": {
+        "llsv-seat-leaking": "抽空切停后，低压表指针持续稳步向上爬升直到冲过 Cut-in 点重启",
+        "llsv-installed-backwards": "抽空极难甚至抽不到底，一停机低压表压力瞬间暴涨冲破 Cut-in 点",
+        "compressor-valve-leak": "抽空停机瞬间低压表指针在短短 5～20 秒内由高压倒灌飞速回弹到平衡高位",
+        "lp-switch-diff-narrow": "抽空刚停下压力仅微弱回弹 0.2～0.4 bar（如 0.5 → 0.8 bar），低压开关即刻“咔嗒”再次吸合重启！",
+        "comp-thermal-overload": "停机时低压压力仍高高停在 3～5 bar 运行压力上根本没经历抽空过程！"
+      }
+    },
+    {
+      "id": "t-king-valve-isolation",
+      "title": "手动拧死储液罐总液阀（King Valve）执行一刀切二分测试",
+      "instrument": "other",
+      "mode": "机械截断二分测试",
+      "live": true,
+      "how": "确认 LLSV 线圈为 0 V、压缩机刚刚抽空停机后，立即用棘轮扳手顺时针拧死储液罐出口总液阀（或电磁阀上游手阀），盯紧低压表 3 分钟变化。",
+      "safety": "拧死总液阀仅在观察停机保压期间临时进行，测完务必第一时间逆时针全开还原防止开机憋坏油封！",
+      "cost": 2,
+      "normal": "本身不发生压力飞涨（因原系统不内漏）",
+      "outcomes": {
+        "llsv-seat-leaking": "总液阀一拧死，吸气压力立刻稳如泰山再也不涨、短周期瞬间消失！（铁证病根在液管电磁阀内漏）",
+        "llsv-installed-backwards": "总液阀一拧死，吸气压力立刻稳住不再暴涨！",
+        "compressor-valve-leak": "就算把上游总液阀死死拧断，压缩机吸气表压依然从高压端倒灌在几十秒内猛涨上去！"
+      }
+    },
+    {
+      "id": "t-llsv-temp-listen",
+      "title": "手摸液管电磁阀前后温差、听流体嘶嘶声并查流向箭头",
+      "instrument": "touch",
+      "mode": "触温 + 听音 + 箭头方向检查",
+      "live": true,
+      "how": "在 LLSV 线圈确认 0 V 断电后，听阀体有无冷媒泄漏“嘶嘶”声，对比阀前阀后管温差，并看清黄铜阀体铸造流向箭头（→）。",
+      "safety": "戴薄手套触碰防止低温冻伤。",
+      "cost": 1,
+      "normal": "LLSV 断电无声、阀体箭头严格指向膨胀阀、阀下游保持干燥正常温度",
+      "outcomes": {
+        "llsv-seat-leaking": "阀体箭头方向正确，但断电时听见阀内微弱“嘶嘶”流液声且阀出口端明显冰凉挂露甚至结薄霜",
+        "llsv-installed-backwards": "目视可见黄铜阀体铸造箭头居然反向指着储液罐/冷凝器侧，断电时液态冷媒正反向狂过！"
+      }
+    },
+    {
+      "id": "t-lp-switch-setting",
+      "title": "核对低压开关刻度盘 Cut-out 与 Diff 回差机械设定",
+      "instrument": "visual",
+      "mode": "压力控制器刻度窗检查",
+      "live": false,
+      "how": "断电拆开低压开关（如 Danfoss KP1）面盖，读取左侧 Range（断开/上限）与右侧 Diff（回差）拨盘指针值。",
+      "safety": "",
+      "cost": 1,
+      "normal": "回差 Diff 拨盘设定足够宽（常见 1.2～2.0 bar），确保抽空后正常微幅回弹不会误触发重启",
+      "outcomes": {
+        "lp-switch-diff-narrow": "回差 Diff 指针被错误拧死在最小刻度（仅 0.2～0.5 bar）或毛细感压管油泥阻尼卡滞"
+      }
+    },
+    {
+      "id": "t-comp-amps-shell",
+      "title": "停机重启瞬间钳测压缩机运行电流与壳体温度",
+      "instrument": "clamp",
+      "mode": "钳形表 AC A + 红外测温",
+      "live": true,
+      "how": "测量压缩机临停机前电流与壳体顶部温度，核对是否因为热保护器过温跳脱而非压力开关正常抽空。",
+      "safety": "戴绝缘手套测电流，防高温压缩机壳体烫伤。",
+      "cost": 1,
+      "normal": "正常在 RLA 以内平稳运转至被 LPS 断开",
+      "outcomes": {
+        "comp-thermal-overload": "停机前电流超标（或单相电容不良）且压缩机顶壳滚烫达 105～120 ℃ 引发过载保护器跳断！"
+      }
+    }
+  ],
+  "tree": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "test": "t-llsv-coil-voltage",
+        "why": "短周期第一步用万用表盯着液管电磁阀线圈电压！先分清是“温控器/过载在乱发令”，还是“温控明明叫停了（LLSV=0V）机器却偷偷自己重启”。",
+        "branches": [
+          { "when": "LLSV 线圈随启停反复通断 24V/230V", "next": "f:thermostat-narrow-diff" },
+          { "when": "压缩机停了又启但 LLSV 线圈一直常带电未曾断电", "next": "n6" },
+          { "when": "停机期间 LLSV 线圈稳定 0V，压缩机却周期重启", "next": "n2" }
+        ]
+      },
+      "n2": {
+        "test": "t-lp-gauge-trace",
+        "why": "LLSV 断着电还重启，挂低压表看压差！区分是抽完停下压力只微弹就合（回差太窄）还是压力一路往上涨（有内漏）。",
+        "branches": [
+          { "when": "抽停后压力仅反弹 0.2～0.4 bar 即刻重启", "next": "n5" },
+          { "when": "抽停后低压持续攀升或迅速反弹冲过 Cut-in", "next": "n3" }
+        ]
+      },
+      "n3": {
+        "test": "t-king-valve-isolation",
+        "why": "用总液阀（King Valve）做经典“一刀切”二分测试：拧死总液阀看压力还涨不涨，直接区分液管电磁阀内漏 vs 压缩机阀片反串！",
+        "branches": [
+          { "when": "拧死总液阀后吸气压力仍飞涨重启", "next": "f:compressor-valve-leak" },
+          { "when": "拧死总液阀后吸气压力稳如泰山再也不涨", "next": "n4" }
+        ]
+      },
+      "n4": {
+        "test": "t-llsv-temp-listen",
+        "why": "锁定漏点在液管电磁阀后，看一眼阀体铸造箭头方向：分清是装反了还是卡铜屑内漏。",
+        "branches": [
+          { "when": "流向箭头反向指着储液罐", "next": "f:llsv-installed-backwards" },
+          { "when": "箭头正确但断电仍嘶嘶响且阀后结露/霜", "next": "f:llsv-seat-leaking" }
+        ]
+      },
+      "n5": {
+        "test": "t-lp-switch-setting",
+        "why": "开盖核查低压开关 Diff 回差刻度是否调得过窄。",
+        "branches": [
+          { "when": "Diff 设定 ≤ 0.5 bar 过窄或感压管阻滞", "next": "f:lp-switch-diff-narrow" },
+          { "when": "Diff 设定正常，实为微小电磁阀漏气推升", "next": "f:llsv-seat-leaking" }
+        ]
+      },
+      "n6": {
+        "test": "t-comp-amps-shell",
+        "why": "测压缩机电流和壳温核实压缩机热过载保护跳开复位。",
+        "branches": [
+          { "when": "壳温超 105℃ 且电流异常引发过载保护跳断", "next": "f:comp-thermal-overload" },
+          { "when": "壳温正常，温控其实有短暂瞬断驱动 LLSV", "next": "f:thermostat-narrow-diff" }
+        ]
+      }
+    }
+  },
+  "sources": [
+    "丹佛斯（Danfoss）KP 压力控制器及自动/单次抽空停机控制电路排查指南",
+    "彦启森《空气调节用制冷技术》（第 4 版）：抽空停机内漏鉴别方法"
+  ]
+}

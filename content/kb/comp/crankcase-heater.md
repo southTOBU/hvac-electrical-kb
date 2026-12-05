@@ -5,7 +5,6 @@ summary: 停机时给压缩机油池温和加热，阻止冷媒迁移溶解稀�
 level: 2
 prereqs: [fund.ohm, comp.overview]
 related: [bas.chiller, bas.vrf, comp.winding-test, ctrl.contactor]
-questions: []
 tags: [曲轴箱加热器, 电加热带, 冷媒迁移, 液击, 预热时间]
 safety: low
 ---

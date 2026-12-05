@@ -4,8 +4,7 @@ title: 仪表安全等级与正确使用
 summary: 读懂 IEC 61010 测量类别 CAT II/III/IV 分级，配齐快熔保险与护指表笔，严守验表三步法。
 level: 1
 prereqs: [fund.ac, meter.digital-multimeter]
-related: [safe.loto, prot.arc, meter.clamp, meter.megger]
-questions: []
+related: [safe.loto, meter.clamp, meter.megger]
 tags: [仪表安全等级, CAT等级, 瞬态过电压, HRC保险管, 验表三步法]
 safety: high
 ---

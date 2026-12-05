@@ -3,9 +3,8 @@ id: prot.rcd
 title: 剩余电流保护器（漏电保护器）
 summary: 零序互感器监测进出电流矢量和；严守PE不穿环、N不重复接地、30mA人身保护及变频选型。
 level: 2
-prereqs: [fund.magnetism, prot.breaker]
+prereqs: [prot.breaker]
 related: [safe.earthing-systems, safe.protective-earthing, inv.architecture, meter.clamp, ts.trip-on-power, bas.vrf]
-questions: [B27, C09]
 tags: [漏电保护器, RCD, RCBO, 零序电流互感器, 变频空调, B型RCD]
 safety: high
 ---
@@ -60,12 +59,6 @@ safety: high
 | 漏保一推上还没开机就秒跳，方钮弹出 | 穿管线破皮碰管、主板防雷压敏电阻或待机曲轴箱加热带对壳漏电 | 逐一拔掉外机加热带、压缩机插件摇测对壳绝缘（见 [[ts.trip-on-power]]） |
 | 空载合闸不跳，一开内机立刻跳漏保 | 漏保下口零线 N 与 PE 接反相碰，或跨回路借用了别的零线 | 断电拆下负载侧 N 线，测 N 对 PE 排导通 |
 | 多台变频机共用一只 30mA 普通漏保频繁误跳 | 多机 EMC 滤波电容本底漏电流叠加破 15mA 门槛 | 毫安钳表测本底差流偏大，改为单机独立支路并配 A/F/B 型漏保 |
-
-## 考点与易错
-
-**[[Q:B27]] 剩余电流保护装置指带电导体发生什么故障时自动切断电源。** 选 **接地**（A）故障！过负荷和相间短路时进出电流相等，剩余电流为 0，纯 RCD 不动作。
-
-**[[Q:C09]] 单相 220V 电源供电的电气设备可选用哪种漏电保护装置。** 选 **二极二线式**（B）！千万别数插头有地线就错选三极式——PE 地线严禁进漏保，只有 L 和 N 两根线进二极二线式！
 
 ## 记忆口诀
 

@@ -3,9 +3,8 @@ id: inv.ipm
 title: IPM 模块与逆变
 summary: 六只 IGBT 经 PWM 逆变驱动变频压缩机，掌握拔线六步续流管对称测法与“IPM保护报警”的五大真因排查。
 level: 2
-prereqs: [motor.speed-control, inv.semiconductors, inv.dc-bus]
+prereqs: [motor.speed-control, inv.dc-bus]
 related: [comp.overview, comp.winding-test, motor.ec, meter.megger, ts.inverter-protect, safe.capacitor-discharge]
-questions: []
 tags: [IPM模块, 三相逆变, PWM调制, 自举电容, 模块保护]
 safety: high
 ---
@@ -35,7 +34,7 @@ safety: high
 母线负端 N ───┴──[采样电阻]───┴──[采样电阻]───┴─── (经毫欧级电流采样电阻回母线负端)
 ```
 
-六只 [[inv.semiconductors|IGBT]] 分成 U、V、W 三组桥臂，每组桥臂一上一下两只管子串联在母线 P 和 N 之间，中点引出去接压缩机的 U、V、W 接线柱。这里有两条铁律[^1][^2]：
+六只 IGBT 分成 U、V、W 三组桥臂，每组桥臂一上一下两只管子串联在母线 P 和 N 之间，中点引出去接压缩机的 U、V、W 接线柱。这里有两条铁律[^1][^2]：
 
 1. **同臂互锁与死区时间**：同一相桥臂的上下两只管子（比如 Q1 和 Q4）**严禁同时导通**！否则高压母线 P 和 N 就会通过两只管子直通短路，几微秒内模块就会炸裂。因此驱动电路在“关断上管、开通下管”的交接瞬间，都会留出几微秒全关断的“**死区时间**（dead time）”。
 2. **六只续流二极管护航**：压缩机绕组是大电感，IGBT 关断瞬间绕组电流不能突变，全靠每只 IGBT 旁边反向并联的那只快恢复**续流二极管**（D1～D6）提供续流通道。咱们断电后拿万用表二极管档量 IPM 好坏，本质上量的就是这六只续流二极管的正向压降！

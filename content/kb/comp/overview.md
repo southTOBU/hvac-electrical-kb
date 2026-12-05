@@ -5,7 +5,6 @@ summary: 对比单相定速、三相定速与直流变频三类压缩机的电�
 level: 1
 prereqs: [motor.rotating-field, motor.single-phase-psc]
 related: [comp.csr, comp.capacitors, comp.overload, comp.winding-test, inv.ipm, motor.nameplate]
-questions: []
 tags: [压缩机, 单相定速, 三相涡旋, 变频压缩机, 接线端子]
 safety: high
 ---

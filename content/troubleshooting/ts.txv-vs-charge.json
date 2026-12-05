@@ -1,0 +1,243 @@
+{
+  "id": "ts.txv-vs-charge",
+  "title": "制冷差：区分缺冷媒 vs 膨胀阀脏堵/感温包失效",
+  "summary": "利用过热度 SH、过冷度 SC、干燥过滤器温差及感温包热激响应，一举劈开缺冷媒、脏堵、冰堵与压机串气。",
+  "appliesTo": "采用热力膨胀阀（TXV）的冷库机组、风冷冷水机、屋顶机及商用分体系统",
+  "level": 2,
+  "kps": [
+    "ref.sh-sc-matrix",
+    "ref.heat-pt",
+    "coldchain.field-interview-playbook",
+    "coldchain.coolroom-freezer",
+    "meter.clamp"
+  ],
+  "symptoms": "冷库或空调出风不凉、降温极慢；挂表显示吸气压力明显偏低，蒸发器仅前端结薄霜或局部结露，客户容易误以为“缺氟直接补冷媒”。",
+  "safety": [
+    "接拆高低压歧管表时必须佩戴防冻伤丁腈手套与护目镜，谨防高压液态冷媒喷溅冻伤皮肤与眼睛。",
+    "怀疑压缩机缺油或内部串气时严禁长时间空转，测完数据即停机评估；涉及接线检查须先断电上锁挂牌（LOTO）。"
+  ],
+  "faults": [
+    {
+      "id": "undercharge-leak",
+      "title": "系统慢性泄漏缺冷媒",
+      "likelihood": "high",
+      "explanation": "管路存在漏点导致冷媒总量不足，冷凝器存液不够使过冷度 SC 跌近 0K，液管视液镜连续翻气泡；蒸发器严重饥饿供液，吸气过热度 SH 飙高，压缩机做功减少导致电流低于额定 RLA。",
+      "fix": "回收余氟或用无氧氮气（OFN）保压检漏并补焊漏点，抽真空至 <500 microns 后按铭牌或过冷度定量充注冷媒。",
+      "kps": [
+        "ref.sh-sc-matrix",
+        "craft.deep-vacuum"
+      ]
+    },
+    {
+      "id": "liquid-drier-clogged",
+      "title": "液管干燥过滤器脏堵",
+      "likelihood": "high",
+      "explanation": "干燥过滤器内部滤网被氧化皮、焊渣或碎裂干燥剂糊死，高压液态冷媒在过滤器处提前节流降压，导致后端供液不足（SH 偏高），而上游冷凝器憋满液态冷媒（SC 偏高），过滤器出口侧明显冰凉甚至挂霜。",
+      "fix": "回收冷媒至储液器或钢瓶，焊下更换同型号新干燥过滤器，氮气吹扫并抽真空复测过热度与过滤器前后温差归零。",
+      "kps": [
+        "ref.sh-sc-matrix",
+        "coldchain.field-interview-playbook"
+      ]
+    },
+    {
+      "id": "txv-screen-or-ice",
+      "title": "膨胀阀入口滤网脏堵或微冰堵",
+      "likelihood": "medium",
+      "explanation": "杂质堵死 TXV 入口锥形滤网，或系统含水在 TXV 阀口冻成冰粒（冰堵）；同样表现为高 SH 与高 SC，但干燥过滤器前后无温差，且若为冰堵用热湿布裹住阀体加热几十秒吸气压力会瞬间回升恢复。",
+      "fix": "如系冰堵须放掉旧冷媒、换双倍容量吸湿干燥过滤器并深度抽真空 <500 microns；如系脏堵则拆洗 TXV 入口滤网或换阀芯。",
+      "kps": [
+        "ref.sh-sc-matrix",
+        "craft.deep-vacuum"
+      ]
+    },
+    {
+      "id": "txv-bulb-lost-charge",
+      "title": "膨胀阀感温包失压漏气（膜片顶死关闭）",
+      "likelihood": "medium",
+      "explanation": "感温包毛细管磨断或焊接烤漏失去充注压力，弹簧顶死阀针几乎不供液。表现为高 SH + 高 SC，但干燥过滤器无温差、热布敷阀体无效，且用手捂或温水加热感温包时吸气压力与过热度毫无响应。",
+      "fix": "更换全新膨胀阀或感温动力头，注意毛细管防振盘绕且严禁用明火烤到感温包与膜片盒。",
+      "kps": [
+        "ref.sh-sc-matrix",
+        "coldchain.coolroom-freezer"
+      ]
+    },
+    {
+      "id": "non-condensables-or-overcharge",
+      "title": "系统混入不凝性气体（空气）或冷媒过充",
+      "likelihood": "low",
+      "explanation": "维修时抽真空不彻底残存空气或盲目过量加氟，冷凝空间被空气或过量液态冷媒占据，高压飙升、过冷度极大（>12K），高压表针剧烈抖动且压缩机电流飙高甚至压抑蒸发导致制冷差。",
+      "fix": "停机平衡压力比对环温确认不凝性气体后，彻底回收冷媒、换干燥器并深度抽真空后按标准定量重新充注。",
+      "kps": [
+        "craft.deep-vacuum",
+        "ref.heat-pt"
+      ]
+    },
+    {
+      "id": "compressor-low-pumping",
+      "title": "压缩机高低压阀片串气或涡旋磨损（失压效率低）",
+      "likelihood": "low",
+      "explanation": "冷媒量与节流件完全正常，但压缩机内部排气阀片碎裂、垫片冲毁或动静涡旋盘磨损，造成高低压直通串气：吸气偏高、排气偏低（压缩比塌陷），由于压缩做功骤降，运行电流明显低于铭牌 RLA。",
+      "fix": "停机关闭吸排气截止阀做空载泵压测试确认不建压差，检修更换阀板组件或整体更换压缩机。",
+      "kps": [
+        "ref.compressor-mech",
+        "motor.nameplate"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-gauges-sh-sc",
+      "title": "接双歧管表并测吸气过热度 SH 与液管过冷度 SC",
+      "instrument": "gauge",
+      "mode": "高低压压力表 + 管温热电偶",
+      "live": true,
+      "how": "稳定运行 15 分钟后读吸排气压力查饱和温度 SST/SCT，贴管测吸气管与出液管温度，计算 SH = 吸气温度 - SST，SC = SCT - 液管温度。",
+      "safety": "接表须戴防冻手套护目镜，严防高压表管爆裂。",
+      "cost": 2,
+      "normal": "SST/SCT 落入设计包络线，SH 约 5～8K，SC 约 4～8K",
+      "outcomes": {
+        "undercharge-leak": "吸气低、排气偏低，SH 飙高（>15K），SC 跌至 <2K（两极分化：高SH+低SC）",
+        "liquid-drier-clogged": "吸气低、排气正常或微高，SH 飙高（>15K），SC 偏高（>10K）",
+        "txv-screen-or-ice": "吸气低、排气正常或微高，SH 飙高（>15K），SC 偏高（>10K）",
+        "txv-bulb-lost-charge": "吸气极低近 0 bar，SH 极高（>20K），SC 偏高（>10K）",
+        "non-condensables-or-overcharge": "吸气偏高、排气高压极高且表针微颤，SH 偏低或正常（<4K），SC 极大（>14K）",
+        "compressor-low-pumping": "吸气偏高、排气异常偏低（压差极小），SH 与 SC 均近于平塌无温差"
+      }
+    },
+    {
+      "id": "t-sight-glass",
+      "title": "观察高压液管视液镜液流状态与水分指示色",
+      "instrument": "visual",
+      "mode": "目视巡检",
+      "live": true,
+      "how": "用手电筒照射膨胀阀上游的液管视液镜，在稳态满负荷下看气泡情况与中心湿敏试纸颜色。",
+      "safety": "远离外露旋转扇叶与高温排气管。",
+      "cost": 1,
+      "normal": "满液清澈无气泡，湿度指示试纸呈绿色（干燥）",
+      "outcomes": {
+        "undercharge-leak": "视液镜内持续翻滚大量连续气泡（闪发气）",
+        "liquid-drier-clogged": "若视液镜装在干燥过滤器下游则翻满气泡；装在过滤器上游则满液清澈",
+        "txv-screen-or-ice": "视液镜满液清澈无气泡（水试纸在冰堵时往往呈黄色潮湿警报）"
+      }
+    },
+    {
+      "id": "t-drier-dt",
+      "title": "对比干燥过滤器进出口温差 ΔT",
+      "instrument": "touch",
+      "mode": "红外测温枪 / 手背点测",
+      "live": true,
+      "how": "用表面热电偶或红外测温枪在干燥过滤器前后各 5cm 铜管表面贴黑胶布测温差（避免光亮铜面发射率误差）。",
+      "safety": "液体管略温热无大碍，避开邻近极烫压缩机排气管。",
+      "cost": 1,
+      "normal": "过滤器进出口温差 ΔT < 1.0 K（进出口同温）",
+      "outcomes": {
+        "liquid-drier-clogged": "过滤器进口温热、出口骤然冰凉甚至外壁挂露结霜，ΔT 达 4～15 K！"
+      }
+    },
+    {
+      "id": "t-clamp-rla",
+      "title": "钳形表测压缩机实测电流对比铭牌 RLA",
+      "instrument": "clamp",
+      "mode": "交流电流档（AC A）",
+      "live": true,
+      "how": "带载稳定运行期间，钳测压缩机主电源相线电流对比铭牌额定电流 RLA。",
+      "safety": "佩戴绝缘手套，每次只钳单根绝缘相线。",
+      "cost": 1,
+      "normal": "三相平衡且运行电流处于铭牌 RLA 的 80%～100% 区间",
+      "outcomes": {
+        "undercharge-leak": "压缩机吸气密度低空转，运行电流显著低于 RLA（常只有 50%～70%）",
+        "non-condensables-or-overcharge": "高压负荷极大，运行电流超出额定 RLA（逼近 MCC 跳保护）",
+        "compressor-low-pumping": "无压差空转，电流跌落至近乎空载电流（约 40%～55% RLA）"
+      }
+    },
+    {
+      "id": "t-txv-bulb-test",
+      "title": "对膨胀阀感温包及阀体分别做加温热激反应测试",
+      "instrument": "other",
+      "mode": "温水热敷 + 吸气压力追踪",
+      "live": true,
+      "how": "先用 45℃ 热湿布包裹膨胀阀阀体 30 秒看吸气压力变化；随后解开感温包用温水/手捂加温 30 秒，盯紧低压表和吸气温度变化。",
+      "safety": "勿用明火焊枪直接烘烤，防感温包膜片超压炸裂。",
+      "cost": 2,
+      "normal": "加热感温包后 TXV 迅速开大，吸气压力回升、SH 在 30 秒内明显下降",
+      "outcomes": {
+        "txv-screen-or-ice": "热敷阀体时冰粒融化吸气瞬间反弹随后再堵；加热感温包时压力仅有微弱迟滞或被滤网死死卡住不涨",
+        "txv-bulb-lost-charge": "无论如何热敷阀体或用热水捂感温包，吸气压力死死纹丝不动、零响应！"
+      }
+    },
+    {
+      "id": "t-bulb-capillary-visual",
+      "title": "停机核查感温包毛细管物理损伤与断冷压力对比",
+      "instrument": "visual",
+      "mode": "外观精检 + 静压平衡比对",
+      "live": false,
+      "how": "停机静置 30 分钟后，检查感温包毛细管有无摩擦穿孔油渍折断；同时对比歧管静压与环境温度下的冷媒饱和压力。",
+      "safety": "",
+      "cost": 2,
+      "normal": "毛细管完好无油污折痕，停机静压精确等于当前环温对应的冷媒饱和压力",
+      "outcomes": {
+        "txv-bulb-lost-charge": "感温包毛细管根部或贴管处见明显摩擦磨痕、油渍或折扁断痕",
+        "non-condensables-or-overcharge": "停机彻底凉透后，高压表静压仍显著高于环温对应冷媒饱和压力 0.2～0.5 MPa 以上！"
+      }
+    }
+  ],
+  "tree": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "test": "t-gauges-sh-sc",
+        "why": "排查制冷差绝不盲猜加氟！第一步用 SH（过热度）和 SC（过冷度）把故障一刀劈成“缺冷媒 / 液路堵塞 / 过充不凝气 / 压机不打气”四大象限。",
+        "branches": [
+          { "when": "高过热度（>15K）+ 低过冷度（<2K）", "next": "n2" },
+          { "when": "高过热度（>15K）+ 高过冷度（>10K）", "next": "n3" },
+          { "when": "高压极高表针颤 + 极高过冷度（>14K）", "next": "n5" },
+          { "when": "吸气高、排气低（压差塌陷），SH/SC 平塌", "next": "f:compressor-low-pumping" }
+        ]
+      },
+      "n2": {
+        "test": "t-clamp-rla",
+        "why": "高 SH 配低 SC 已高度锁定缺冷媒，用视液镜和电流法进一步佐证低负载空转特征，确认缺氟后执行检漏与深度抽真空规范。",
+        "branches": [
+          { "when": "运行电流明显低于 RLA（50%～70%）", "next": "f:undercharge-leak" },
+          { "when": "电流虽接近正常但视液镜伴随严重气泡", "next": "f:undercharge-leak" }
+        ]
+      },
+      "n3": {
+        "test": "t-drier-dt",
+        "why": "高 SH 配高 SC 说明冷媒堵在高压液路进不去蒸发器！先摸干燥过滤器前后温差，一秒分清堵在过滤器还是堵在膨胀阀。",
+        "branches": [
+          { "when": "干燥过滤器前后温差 ΔT > 3 K（出口发凉结霜）", "next": "f:liquid-drier-clogged" },
+          { "when": "干燥过滤器前后完全同温（ΔT < 1 K）", "next": "n4" }
+        ]
+      },
+      "n4": {
+        "test": "t-txv-bulb-test",
+        "why": "过滤器通畅却液路不通，病根锁定在膨胀阀自身！用温水/热布测试法区分是“阀体滤网脏/冰堵”还是“感温包失压顶死”。",
+        "branches": [
+          { "when": "热敷阀体瞬间通畅再堵，或湿敏试纸偏黄且对温差微弱反应", "next": "f:txv-screen-or-ice" },
+          { "when": "加温感温包与热敷阀体吸气压力均零变化", "next": "n6" }
+        ]
+      },
+      "n5": {
+        "test": "t-bulb-capillary-visual",
+        "why": "静置冷却后核对静态平衡压力与环温饱和压力，确认是否混入不可冷凝的空气（不凝性气体）或单纯过充。",
+        "branches": [
+          { "when": "停机凉透静压显著高于环温饱和压（或确认过充）", "next": "f:non-condensables-or-overcharge" },
+          { "when": "感温包毛细管折断漏气且无过压异常", "next": "f:txv-bulb-lost-charge" }
+        ]
+      },
+      "n6": {
+        "test": "t-sight-glass",
+        "why": "复查视液镜干湿试纸与毛细管现状，最终确认感温包失压还是脏堵。",
+        "branches": [
+          { "when": "湿敏试纸发黄潮湿或上游滤网疑似堵塞", "next": "f:txv-screen-or-ice" },
+          { "when": "液管满液干燥且感温包完全无响应", "next": "f:txv-bulb-lost-charge" }
+        ]
+      }
+    }
+  },
+  "sources": [
+    "丹佛斯（Danfoss）TXV 热力膨胀阀排故与应用指南（Superheat / Subcooling Matrix）",
+    "彦启森《空气调节用制冷技术》（第 4 版）：制冷系统故障热力学判别矩阵"
+  ]
+}

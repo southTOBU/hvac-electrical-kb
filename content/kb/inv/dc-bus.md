@@ -5,7 +5,6 @@ summary: 解析直流母线储能电容串并联、上电预充电限流与旁�
 level: 2
 prereqs: [fund.rlc, inv.rectifier, inv.pfc]
 related: [inv.architecture, inv.ipm, safe.capacitor-discharge, safe.loto, meter.digital-multimeter, ts.inverter-protect]
-questions: []
 tags: [直流母线, 电解电容, 预充电电路, 旁路继电器, 电容放电]
 safety: high
 ---

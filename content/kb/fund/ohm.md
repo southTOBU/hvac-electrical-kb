@@ -5,7 +5,6 @@ summary: U=IR 与 P=I²R 是现场排故的手术刀：带电用压降法揪出�
 level: 1
 prereqs: [fund.potential]
 related: [fund.ac, comp.csr, ctrl.contactor, meter.digital-multimeter, ts.method]
-questions: []
 tags: [欧姆定律, 焦耳定律, 压降法, 接触电阻, 串联分压]
 safety: low
 ---

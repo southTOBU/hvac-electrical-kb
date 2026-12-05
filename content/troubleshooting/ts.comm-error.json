@@ -4,7 +4,12 @@
   "summary": "覆盖家用变频分体机 L/N/S 直流脉动环路与商用多联机 RS-485/HBS 总线失联、重号、单内机掉电及外机死机排查。",
   "appliesTo": "家用直流变频分体挂机/柜机及商用 VRF 多联机系统",
   "level": 2,
-  "kps": ["sens.unit-comm", "sens.rs485", "bas.vrf", "inv.architecture"],
+  "kps": [
+    "sens.unit-comm",
+    "sens.rs485",
+    "bas.vrf",
+    "inv.architecture"
+  ],
   "symptoms": "开机 1～3 分钟后室内机（或线控器）跳出通讯故障代码（如 E1、E6、U4 等），室外机完全不启动，或商用多联机整套系统锁机报内外机失联。",
   "safety": [
     "家用变频分体机的 N—S 通讯环路与 220V 市电零线直通非隔离！若墙插火零反接，S 线对金属外壳直接带 220V 致命强电，带电测 N—S 必须严格防触电！",
@@ -17,7 +22,10 @@
       "likelihood": "high",
       "explanation": "占家用变频报通讯故障的近一半！外机保险管被整流桥/IPM 击穿烧断，或外机开关电源损坏无 +5V，外机单片机彻底死机当然没法给内机回话，内机傻等两分钟后报“通讯故障”！",
       "fix": "切忌上来就拆通讯光耦！先看外机主板电源灯亮不亮、测 L-N 供电与 P-N 310V/5V 电源树，修复外机功率/电源故障。",
-      "kps": ["inv.architecture", "sens.unit-comm"]
+      "kps": [
+        "inv.architecture",
+        "sens.unit-comm"
+      ]
     },
     {
       "id": "ln-polarity-or-wire-open",
@@ -25,7 +33,10 @@
       "likelihood": "high",
       "explanation": "新装或改插座把 L 和 N 拧反破坏了半波过零同步，或穿墙管加长线铜铝接头腐蚀断路、泡在冷凝水里把 S 信号拉死。",
       "fix": "核正 L、N、S、PE 一一对应极性，测 DC V 档 N-S 恒卡高值或 0V 后分段摘开 S 线，更换整根无接头优质铜连接线。",
-      "kps": ["sens.unit-comm", "fund.color-codes"]
+      "kps": [
+        "sens.unit-comm",
+        "fund.color-codes"
+      ]
     },
     {
       "id": "optocoupler-comm-circuit",
@@ -33,7 +44,9 @@
       "likelihood": "medium",
       "explanation": "内外机供电与连接线均 100% 完好，但雷击感应或静电击穿了某侧主板通讯环路上的发送/接收光电耦合器或 24V/56V 稳压二极管。",
       "fix": "断电摘开 S 线单测主板通讯供电端，离线用二极管档排查通讯光耦、贴片限流电阻与稳压管并更换。",
-      "kps": ["sens.unit-comm", "inv.semiconductors"]
+      "kps": [
+        "sens.unit-comm"
+      ]
     },
     {
       "id": "vrf-indoor-power-off",
@@ -41,7 +54,9 @@
       "likelihood": "high",
       "explanation": "写字楼某空置房间装修工单独拉掉了该房间内机电源，外机点名发现实到内机台数少于记忆台数（或掉电内机拉乱总线阻抗），触发全系统 U4/通讯锁机。",
       "fix": "在外机数码管查当前在线内机台数对比竣工图，找到断电房间恢复统一常供电，严禁单拉单台内机电源。",
-      "kps": ["bas.vrf"]
+      "kps": [
+        "bas.vrf"
+      ]
     },
     {
       "id": "vrf-address-or-polarity",
@@ -49,7 +64,10 @@
       "likelihood": "medium",
       "explanation": "两台内机拨成了同一个地址码抢答撞车；或有极性 RS-485（P/Q）某台接反、走成蜘蛛网星形拓扑、多台中间内机误拨了 120Ω 终端电阻。",
       "fix": "断电测总线等效电阻（核查终端拨码），重查各内机地址唯一性，纠正 P/Q 反接并整改星形分支。",
-      "kps": ["sens.rs485", "bas.vrf"]
+      "kps": [
+        "sens.rs485",
+        "bas.vrf"
+      ]
     },
     {
       "id": "vrf-transceiver-short",
@@ -57,7 +75,10 @@
       "likelihood": "medium",
       "explanation": "单颗 485/HBS 收发芯片遭感应雷击穿把总线电压死钳在 0V；或施工把通讯线与 380V 变频动力线穿进同一根管，升频时强干扰淹没信号。",
       "fix": "测 F1-F2 无 16V（或 P-Q 死卡 0V），用二分拦腰断线法迅速定位拉死总线的那一台中毒内机更换通讯小板，整改同管强电。",
-      "kps": ["sens.rs485", "sens.unit-comm"]
+      "kps": [
+        "sens.rs485",
+        "sens.unit-comm"
+      ]
     }
   ],
   "tests": [
@@ -160,51 +181,96 @@
         "test": "t-outdoor-power-led",
         "why": "不论分体机还是多联机，报通讯故障第一步永远先看外机主板活没活、L/N 极性对不对！",
         "branches": [
-          { "when": "外机主板指示灯全灭（外机死机未上电）", "next": "f:outdoor-pcb-no-power" },
-          { "when": "家用变频机 L/N 火零极性接反", "next": "f:ln-polarity-or-wire-open" },
-          { "when": "外机上电亮灯，属家用 L/N/S 三线变频分体机", "next": "n2" },
-          { "when": "外机上电亮灯，属商用 VRF 多联机总线系统", "next": "n4" }
+          {
+            "when": "外机主板指示灯全灭（外机死机未上电）",
+            "next": "f:outdoor-pcb-no-power"
+          },
+          {
+            "when": "家用变频机 L/N 火零极性接反",
+            "next": "f:ln-polarity-or-wire-open"
+          },
+          {
+            "when": "外机上电亮灯，属家用 L/N/S 三线变频分体机",
+            "next": "n2"
+          },
+          {
+            "when": "外机上电亮灯，属商用 VRF 多联机总线系统",
+            "next": "n4"
+          }
         ]
       },
       "n2": {
         "test": "t-ns-dc-pulse",
         "why": "家用变频机用直流电压档看 N—S 跳变特征，判断环路是断了还是板子不发波。",
         "branches": [
-          { "when": "N—S 死卡高值或 0V 不跳变，进一步摘开 S 线切分线与板", "next": "n3" },
-          { "when": "偶发跳变异常，摘线查穿墙接头", "next": "n3" }
+          {
+            "when": "N—S 死卡高值或 0V 不跳变，进一步摘开 S 线切分线与板",
+            "next": "n3"
+          },
+          {
+            "when": "偶发跳变异常，摘线查穿墙接头",
+            "next": "n3"
+          }
         ]
       },
       "n3": {
         "test": "t-disconnect-s-wire",
         "why": "摘开连接线 S 一刀切清：是穿墙加长线断路漏电，还是主板光耦通讯电路坏了。",
         "branches": [
-          { "when": "穿墙连接线断路或接头泡水漏电", "next": "f:ln-polarity-or-wire-open" },
-          { "when": "连接线完好，主板通讯口光耦或稳压电路损坏", "next": "f:optocoupler-comm-circuit" }
+          {
+            "when": "穿墙连接线断路或接头泡水漏电",
+            "next": "f:ln-polarity-or-wire-open"
+          },
+          {
+            "when": "连接线完好，主板通讯口光耦或稳压电路损坏",
+            "next": "f:optocoupler-comm-circuit"
+          }
         ]
       },
       "n4": {
         "test": "t-vrf-count-check",
         "why": "多联机先看外机数码管识别到的在线内机台数与故障子码。",
         "branches": [
-          { "when": "部分房间内机被拉闸断电导致在线台数缺失", "next": "f:vrf-indoor-power-off" },
-          { "when": "报地址重号或仅单台新机失联", "next": "f:vrf-address-or-polarity" },
-          { "when": "整条总线全网失联（在线台数为 0）", "next": "n5" }
+          {
+            "when": "部分房间内机被拉闸断电导致在线台数缺失",
+            "next": "f:vrf-indoor-power-off"
+          },
+          {
+            "when": "报地址重号或仅单台新机失联",
+            "next": "f:vrf-address-or-polarity"
+          },
+          {
+            "when": "整条总线全网失联（在线台数为 0）",
+            "next": "n5"
+          }
         ]
       },
       "n5": {
         "test": "t-vrf-bus-voltage-ohm",
         "why": "测多联机总线电压与断电等效电阻，分清是终端电阻全拨错了还是芯片击穿拉死总线。",
         "branches": [
-          { "when": "中间多台乱开终端电阻或主干极性接反", "next": "f:vrf-address-or-polarity" },
-          { "when": "总线电压被拉死为 0V，用二分法捉短路内鬼", "next": "n6" }
+          {
+            "when": "中间多台乱开终端电阻或主干极性接反",
+            "next": "f:vrf-address-or-polarity"
+          },
+          {
+            "when": "总线电压被拉死为 0V，用二分法捉短路内鬼",
+            "next": "n6"
+          }
         ]
       },
       "n6": {
         "test": "t-vrf-binary-split",
         "why": "沿菊花链折半拆线，迅速定位击穿锁死总线的那一台内机。",
         "branches": [
-          { "when": "定位到某台内机通讯芯片击穿（或强电同管串扰）", "next": "f:vrf-transceiver-short" },
-          { "when": "前半段恢复，锁定后半段短路点", "next": "f:vrf-transceiver-short" }
+          {
+            "when": "定位到某台内机通讯芯片击穿（或强电同管串扰）",
+            "next": "f:vrf-transceiver-short"
+          },
+          {
+            "when": "前半段恢复，锁定后半段短路点",
+            "next": "f:vrf-transceiver-short"
+          }
         ]
       }
     }

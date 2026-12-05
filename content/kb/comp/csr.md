@@ -5,7 +5,6 @@ summary: 三次电阻测量锁定最大阻值对面为公共端 C，阻值小接
 level: 2
 prereqs: [fund.ohm, motor.single-phase-psc, comp.overview]
 related: [comp.start-devices, comp.capacitors, comp.overload, comp.winding-test, ts.compressor-hum]
-questions: []
 tags: [CSR判断, 公共端, 启动绕组, 运行绕组, 电阻测量]
 safety: high
 ---

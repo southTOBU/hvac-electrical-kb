@@ -5,7 +5,6 @@ summary: 将冷媒或水风压力转换为0.5～4.5V电压或4～20mA电流，�
 level: 2
 prereqs: [fund.potential, sens.ntc]
 related: [ctrl.pressure-switch, sens.signals, inv.eev, bas.chiller, bas.vrf, meter.digital-multimeter]
-questions: []
 tags: [压力传感器, 压力变送器, 比例电压, 4-20mA, 过热度, 漂移校验]
 safety: low
 ---

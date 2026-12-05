@@ -4,8 +4,7 @@ title: 电容放电
 summary: 运行电容、启动电容、变频母线大电容与机房补偿电容断电后仍存数百伏高压，掌握限流电阻安全放电与零压复验规程。
 level: 1
 prereqs: [fund.rlc, safe.loto]
-related: [comp.capacitors, inv.dc-bus, prot.capacitor-bank, meter.megger]
-questions: []
+related: [comp.capacitors, inv.dc-bus, meter.megger]
 tags: [电容放电, 残余电压, 放电电阻, 变频母线放电, 无功柜放电]
 safety: high
 ---

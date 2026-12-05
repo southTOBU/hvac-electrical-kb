@@ -1,0 +1,262 @@
+{
+  "id": "ts.coolroom-high-temp",
+  "title": "超市冷库/风幕柜降温困难与盘管结冰",
+  "summary": "遵循“风—霜—电—冷”原则定位门封/风幕破坏、风机故障、化霜电热/终止探头漂移、排水冻堵与供液不足。",
+  "appliesTo": "超市开放式风幕柜、岛柜、步入式保鲜库及低温冷冻库（Dixell / Carel 控制器）",
+  "level": 2,
+  "kps": [
+    "coldchain.display-cases-ctrl",
+    "coldchain.defrost-sequence",
+    "coldchain.coolroom-freezer",
+    "sens.ntc",
+    "motor.ec"
+  ],
+  "symptoms": "冷库或超市风幕柜库温一直吊在 +10℃（或冻库 -6℃）下不去，打开冷风机或掀开展示柜底板发现盘管翅片结满厚冰甚至糊住风扇护网。",
+  "safety": [
+    "强行进入化霜或检查化霜电热管、排水管伴热带时须防止高温蒸汽与电热管烫伤，严禁带水湿手触碰接线盒。",
+    "测量冷风机电热丝电阻或 500V 绝缘电阻前必须断电上锁挂牌（LOTO），冷库地面有冰水时防滑跌。"
+  ],
+  "faults": [
+    {
+      "id": "air-curtain-or-door-leak",
+      "title": "库门封条漏热或风幕柜空气幕受干扰/货品超线阻塞",
+      "likelihood": "high",
+      "explanation": "冷库门胶条破损或未关严、风幕柜货品堆高超红线（Load Line）挡死出回风道，或卖场天花送风口直吹扰乱空气幕，源源不断把卖场高温高湿水汽灌进盘管迅速冻成厚冰块。",
+      "fix": "更换冷库门密封胶条、调整天花空调叶片避开柜面风幕、清理蜂窝出风网并将堆高货物降至红线下方。",
+      "kps": [
+        "coldchain.display-cases-ctrl",
+        "coldchain.coolroom-freezer"
+      ]
+    },
+    {
+      "id": "evap-fan-failed",
+      "title": "蒸发器冷风机风扇停转（电容失效/EC风机故障/卡冰）",
+      "likelihood": "high",
+      "explanation": "冷风机内有一台或多台风扇因电容衰减、EC 风机驱动损坏或未加风扇延时甩水冻住扇叶而停转，局部空气不流动使盘管迅速结冰封堵，冷气送不到柜内。",
+      "fix": "融冰后测风机供电与电容/绕组（EC 风机查电源与调速信号），更换损坏风机并确认控制器风扇延时 Fnd ≥ 2 min。",
+      "kps": [
+        "motor.ec",
+        "comp.capacitors",
+        "coldchain.defrost-sequence"
+      ]
+    },
+    {
+      "id": "defrost-heater-open",
+      "title": "化霜电热管烧断或过热安全熔断器（Klixon）开路",
+      "likelihood": "high",
+      "explanation": "温控器准时发出了化霜指令、面板雪花水滴图标亮起且化霜接触器吸合，但盘管电热棒烧断或串联的超温熔断保险丝断路（或跳过热），电流 0 A 导致冰层一次比一次厚。",
+      "fix": "先用热水彻底化净冰块，断电 LOTO 用万用表和 500V 兆欧表分组排查电热棒及 Klixon 熔断器，更换损坏元件。",
+      "kps": [
+        "coldchain.defrost-sequence",
+        "prot.rcd"
+      ]
+    },
+    {
+      "id": "defrost-probe-pb2-drift",
+      "title": "化霜终止探头（Pb2）阻值漂移误报高温导致秒退化霜",
+      "likelihood": "medium",
+      "explanation": "电热棒和继电器本身完好，但插在盘管里的化霜终止探头 Pb2 进水阻值漂移（真实翅片 -10℃，控制板却读成 +12℃），化霜刚开启不到 1 分钟主板就以为“化净了”立即退出加热。",
+      "fix": "在控制面板调出 Pb2 读数并与冰水标定，更换同型号 NTC 探头并把它重新稳稳插回翅片背风最晚化净部位。",
+      "kps": [
+        "sens.ntc",
+        "coldchain.defrost-sequence",
+        "coldchain.display-cases-ctrl"
+      ]
+    },
+    {
+      "id": "drain-line-heater-failed",
+      "title": "排水管伴热带断路冻堵或滴水延时（Fdt）过短导致底盘反结冰",
+      "likelihood": "medium",
+      "explanation": "盘管中上段化霜能融化，但库内排水管加热丝断路冻死或控制器滴水延时设为 0 分钟，融化的水排不出去全积在水盘里，重新开机后从接水盘由下往上爬满实心坚冰。",
+      "fix": "疏通解冻排水管，测量更换排水管伴热电热线（注意防水接线），将控制器滴水延时 Fdt 恢复至 3～5 min。",
+      "kps": [
+        "coldchain.defrost-sequence",
+        "coldchain.display-cases-ctrl"
+      ]
+    },
+    {
+      "id": "txv-starved-undercharge",
+      "title": "系统缺冷媒或膨胀阀供液不足（前排结霜后段光秃）",
+      "likelihood": "medium",
+      "explanation": "并非化霜和风路问题引起的厚实冰砖，而是由于冷媒泄漏或膨胀阀半堵造成分液器入口前两路管程剧烈结白霜，后半片盘管和回气管干温无霜、吸气过热度极高。",
+      "fix": "挂歧管压力表测吸气过热度 SH 与液管过冷度 SC，按 ts.txv-vs-charge 逻辑定位是漏氟还是膨胀阀脏堵。",
+      "kps": [
+        "ref.sh-sc-matrix",
+        "coldchain.field-interview-playbook"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-frost-pattern-visual",
+      "title": "观察蒸发器盘管结霜分布形态（全盘厚冰 vs 仅前排局部霜 vs 底盘上爬冰）",
+      "instrument": "visual",
+      "mode": "掀盖/进库目视巡检",
+      "live": true,
+      "how": "掀开风幕柜底板或站在冻库冷风机正面，用手电筒全面扫视盘管翅片从上到下、从左到右的结冰形态。",
+      "safety": "避开旋转风机叶轮，冷库内湿滑防跌。",
+      "cost": 1,
+      "normal": "全盘均匀微薄白霜，翅片缝隙通透风能顺利穿透",
+      "outcomes": {
+        "air-curtain-or-door-leak": "迎风面及回风口侧结出大量疏松白霜/雪花厚冰，局部迎风封死",
+        "evap-fan-failed": "停转风机正对的盘管段结死成整块厚冰砖，风道堵死",
+        "defrost-heater-open": "整片盘管均匀覆盖几厘米厚实硬冰，长久未见融化痕迹",
+        "defrost-probe-pb2-drift": "整片盘管结满厚冰层，尤其翅片深处硬冰越积越厚",
+        "drain-line-heater-failed": "盘管上半截尚有间隙，但底部接水盘堆满厚冰砖且冰层自下而上淹没下排翅片！",
+        "txv-starved-undercharge": "盘管毫无冰砖堵风！仅分液头后第 1～2 排铜管结一圈白霜，后面大部分翅片光秃干燥常温"
+      }
+    },
+    {
+      "id": "t-airflow-curtain-door",
+      "title": "查门封、货品 Load Line 遮挡并用纸巾测风幕空气幕乱流",
+      "instrument": "visual",
+      "mode": "物理环境与气流检查",
+      "live": true,
+      "how": "步入式冷库看门框密封条是否透光结露；风幕柜看商品是否超装红线、顶部蜂窝网是否积灰，并拿单层纸巾悬于风幕中部看气流方向。",
+      "safety": "保持安全站姿勿踩踏货架。",
+      "cost": 1,
+      "normal": "门封严密无漏冷，纸巾顺垂直空气幕平稳向下贴近底部回风口，货物低于 Load Line",
+      "outcomes": {
+        "air-curtain-or-door-leak": "纸巾被卖场顶风横吹飘散、货品高高挡住顶/底风栅，或库门胶条撕裂缝隙向外直冒冷雾！"
+      }
+    },
+    {
+      "id": "t-evap-fans-amps",
+      "title": "核查蒸发风机转向转速并用钳表测风机工作电流",
+      "instrument": "clamp",
+      "mode": "交流电流档 + 目视转向",
+      "live": true,
+      "how": "手动压下门开关（若有），目视所有冷风机扇叶转动是否饱满，再用钳表在接线盒/温控器 FAN 输出端测风机总电流及分路电流。",
+      "safety": "接线盒测电流须戴绝缘手套防止冷库潮湿触电。",
+      "cost": 1,
+      "normal": "所有蒸发风机全部满速运转且实测工作电流符合风机铭牌之和",
+      "outcomes": {
+        "evap-fan-failed": "一只或多只冷风机完全不动（电流 0A 或堵转嗡响发热），或因缺配电容几乎无风量"
+      }
+    },
+    {
+      "id": "t-force-defrost-amps",
+      "title": "长按温控器手动化霜键，钳测化霜加热电流并计时",
+      "instrument": "clamp",
+      "mode": "手动强启化霜 + 钳表 AC A 追踪",
+      "live": true,
+      "how": "在 Dixell/Carel 温控器长按化霜键 3～5 秒强迫进入化霜状态，立刻钳测化霜加热接触器下口电流并观察多久退出化霜。",
+      "safety": "化霜电热电流较大且盘管湿润，戴绝缘手套勿触摸加热管端头。",
+      "cost": 2,
+      "normal": "强启化霜后电热丝输出额定电流（如 10～15A）持续 15～30 分钟平稳融冰",
+      "outcomes": {
+        "defrost-heater-open": "控制器图标亮起且接触器吸合有电，但电热管支路实测电流为 0.00 A！（若部分相为 0A 则部分烧断）",
+        "defrost-probe-pb2-drift": "刚强启化霜接触器有正常加热电流，但运行不到 20～60 秒便突然自动跳出化霜恢复待机！"
+      }
+    },
+    {
+      "id": "t-pb2-probe-check",
+      "title": "调取控制器 Pb2 盘管探头显示值并与真实盘管温度比对",
+      "instrument": "multimeter",
+      "mode": "面板探头读取 + NTC 冰水阻值校验",
+      "live": true,
+      "how": "按控制器菜单键查看 Pb2（蒸发器探头）当前显示温度，对比贴在翅片冰层上的手持温度表；必要时断电拆下在 0℃ 冰水测 NTC 阻值。",
+      "safety": "拆换传感器接线前先断开控制器供电。",
+      "cost": 2,
+      "normal": "Pb2 在结冰盘管上应实事求是显示约 -8 ～ -22 ℃，误差 < 1.5 K",
+      "outcomes": {
+        "defrost-probe-pb2-drift": "盘管明明冻成 -12℃ 硬冰块，温控器 Pb2 读数却虚高显示 +10 ～ +25 ℃（NTC 漂移或探头掉出翅片）！"
+      }
+    },
+    {
+      "id": "t-drain-and-drip",
+      "title": "检查排水管通畅度、伴热带电流及控制器 Fdt/Fnd 参数",
+      "instrument": "other",
+      "mode": "排水观察 + 钳测伴热带 + 参数菜单核对",
+      "live": true,
+      "how": "在化霜末期看库外排水管口是否真实流温水出来；钳测排水管伴热线电流并进控制器参数查 Fdt（滴水延时）与 Fnd（风扇延时）。",
+      "safety": "核对伴热带接线先注意潮湿防水。",
+      "cost": 2,
+      "normal": "化霜排水通畅流出温水，伴热带电流正常，Fdt ≥ 2～5 min，Fnd ≥ 1～3 min",
+      "outcomes": {
+        "drain-line-heater-failed": "排水口滴水不出且库内排水管嘴冻成冰柱（伴热带电流 0A 或 Fdt 设为 0 min）"
+      }
+    },
+    {
+      "id": "t-suction-sh-check",
+      "title": "挂低压压力表计算蒸发饱和温度 SST 及吸气过热度 SH",
+      "instrument": "gauge",
+      "mode": "低压表 + 回气管测温",
+      "live": true,
+      "how": "仅在风道、风机与化霜全正常但依然半截结霜降温慢时，挂低压表与贴管测温算 SH。",
+      "safety": "接表戴防冻手套护目镜。",
+      "cost": 2,
+      "normal": "吸气压力与对应工况 TD 匹配，过热度 SH 约 5～8 K",
+      "outcomes": {
+        "txv-starved-undercharge": "吸气压力明显过低（SST 跌破正常 TD），回气过热度 SH 飙高 > 15 K（供液严重饥饿）"
+      }
+    }
+  ],
+  "tree": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "test": "t-frost-pattern-visual",
+        "why": "冷库或风幕柜降温慢先看盘管结霜形态！一分钟内就能把“冷媒缺氟前两排白霜”和“风霜电故障引发的全盘大冰砖”彻底隔开。",
+        "branches": [
+          { "when": "盘管大部分光秃无冰，仅分液头前两路结白霜", "next": "n6" },
+          { "when": "底部接水盘积满厚冰砖且从底向上爬满下排翅片", "next": "n5" },
+          { "when": "整片盘管被厚冰或厚雪花严密封堵风道", "next": "n2" }
+        ]
+      },
+      "n2": {
+        "test": "t-evap-fans-amps",
+        "why": "盘管全盘结厚冰，先按“风 → 霜 → 电”查蒸发风机有没有真正转起来，风机停了怎么化霜都会再结冰。",
+        "branches": [
+          { "when": "有风机不转、卡冰或风机工作电流异常为 0A", "next": "f:evap-fan-failed" },
+          { "when": "所有蒸发风机转得呼呼响且电流正常", "next": "n3" }
+        ]
+      },
+      "n3": {
+        "test": "t-airflow-curtain-door",
+        "why": "风机好的，检查是不是超市风幕被打乱、货物挡死风口或冷库门封大漏热把水汽灌进盘管。",
+        "branches": [
+          { "when": "发现空气幕严重横向乱吹、货物超线挡风或门封大漏冷", "next": "f:air-curtain-or-door-leak" },
+          { "when": "门封与风幕气帘完好无阻塞", "next": "n4" }
+        ]
+      },
+      "n4": {
+        "test": "t-force-defrost-amps",
+        "why": "风道和风幕全正常，厚冰铁定是化霜系统没工作或提前退出了！手动强启化霜并钳电流+计时。",
+        "branches": [
+          { "when": "化霜灯亮接触器吸，但加热丝实测电流 0A", "next": "f:defrost-heater-open" },
+          { "when": "有正常加热电流但几十秒内自动秒退化霜", "next": "n7" },
+          { "when": "强启化霜电流与时间全正常但水排不出去", "next": "n5" }
+        ]
+      },
+      "n5": {
+        "test": "t-drain-and-drip",
+        "why": "核查排水管伴热带与滴水延时 Fdt，解决化霜水排不掉反冻冰砖问题。",
+        "branches": [
+          { "when": "排水管冻塞（伴热带 0A）或滴水延时 Fdt=0", "next": "f:drain-line-heater-failed" },
+          { "when": "排水畅通，实为风幕漏热致水负荷过重", "next": "f:air-curtain-or-door-leak" }
+        ]
+      },
+      "n6": {
+        "test": "t-suction-sh-check",
+        "why": "复测吸气压力和过热度 SH 确认制冷剂侧供液饥饿。",
+        "branches": [
+          { "when": "SST 偏低且 SH > 15 K（供液严重饥饿）", "next": "f:txv-starved-undercharge" },
+          { "when": "SH 正常但局部结霜由单侧风机故障引起", "next": "f:evap-fan-failed" }
+        ]
+      },
+      "n7": {
+        "test": "t-pb2-probe-check",
+        "why": "核对控制器 Pb2 读数与冰层真实温差，抓出化霜终止探头漂移秒退。",
+        "branches": [
+          { "when": "Pb2 显示温度严重虚高（如 +10℃ 以上）", "next": "f:defrost-probe-pb2-drift" },
+          { "when": "Pb2 读数准确，但加热丝自身过热保护瞬断", "next": "f:defrost-heater-open" }
+        ]
+      }
+    }
+  },
+  "sources": [
+    "迪克西（Dixell XR）及卡乐（Carel）冷库/展示柜温控器化霜与探头排故手册",
+    "GB/T 21001（ISO 23953）商用陈列柜空气幕与负荷线应用准则"
+  ]
+}

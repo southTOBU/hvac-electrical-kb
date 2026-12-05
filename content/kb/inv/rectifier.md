@@ -3,9 +3,8 @@ id: inv.rectifier
 title: 整流与滤波
 summary: 四只或六只二极管将交流电翻折成单向脉动直流，经滤波电容充至波峰建立单相311V、三相537V直流母线。
 level: 2
-prereqs: [fund.ac, inv.semiconductors, inv.architecture]
+prereqs: [fund.ac, inv.architecture]
 related: [fund.three-phase, inv.pfc, inv.dc-bus, prot.fuse, meter.digital-multimeter, ts.trip-on-power]
-questions: []
 tags: [桥式整流, 滤波电容, 整流桥测量, 直流母线电压, 脉动直流]
 safety: high
 ---
@@ -21,7 +20,7 @@ safety: high
 
 ### 单相桥式全波整流：四只止回阀怎么把负半周“翻”上来
 
-徒弟，电网送进外机的 220V、50Hz 交流电每 0.02 秒正负倒向一个来回（见 [[fund.ac]]）。要想给后级逆变模块提供单向直流电，最经典的结构是用四只[[inv.semiconductors|整流二极管]]拼成一座单相整流桥（俗称“扁桥”或“方桥”，四根脚分别标两个交流输入 `~`、一个直流正输出 `+`、一个直流负输出 `-`）[^1]：
+徒弟，电网送进外机的 220V、50Hz 交流电每 0.02 秒正负倒向一个来回（见 [[fund.ac]]）。要想给后级逆变模块提供单向直流电，最经典的结构是用四只整流二极管拼成一座单相整流桥（俗称“扁桥”或“方桥”，四根脚分别标两个交流输入 `~`、一个直流正输出 `+`、一个直流负输出 `-`）[^1]：
 
 ```text
    交流输入 ~1 ──────┬───────────┐

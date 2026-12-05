@@ -5,7 +5,6 @@ summary: 掌握冷冻水泵最不利末端压差变频控制、冷却塔出水�
 level: 2
 prereqs: [motor.speed-control, sens.pressure-transducer, bas.chiller]
 related: [bas.overview, bas.ddc, inv.architecture, motor.nameplate]
-questions: []
 tags: [变频水泵, 压差控制, 冷却塔控制, 相似定律, 变频器参数]
 safety: high
 ---

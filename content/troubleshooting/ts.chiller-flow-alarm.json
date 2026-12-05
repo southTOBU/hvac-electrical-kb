@@ -1,0 +1,262 @@
+{
+  "id": "ts.chiller-flow-alarm",
+  "title": "冷水机组开机断水/水流开关报警",
+  "summary": "区分水泵未启、滤网堵塞、蝶阀脱销、水泵气蚀反转、靶片断裂及控制线虚接，严防短接冻裂蒸发器。",
+  "appliesTo": "水冷/风冷螺杆及模块冷水机组的冷冻水与冷却水循环系统",
+  "level": 2,
+  "kps": [
+    "bas.chiller",
+    "bas.pumps-towers",
+    "draw.typical-circuits",
+    "ctrl.contactor",
+    "sens.signals"
+  ],
+  "symptoms": "启动水泵后冷水机组迟迟不进开机程序，面板跳出“Flow Fault / 冷冻水断水报警”；或者机组刚加载几分钟即报断水急停锁机。",
+  "safety": [
+    "绝对禁止用短接线或胶布绑死靶式水流开关强行开启冷水机组！真实断水下制冷 10～30 秒即可冻裂蒸发器铜管导致主机全毁！",
+    "在配电柜测水流开关控制信号或检查水泵电机接触器时，须佩戴绝缘手套并使用 CAT III 表笔；拆开水流开关盖前确认控制电源隔离。"
+  ],
+  "faults": [
+    {
+      "id": "y-strainer-clogged",
+      "title": "水泵入口 Y 型过滤器焊渣铁锈堵塞",
+      "likelihood": "high",
+      "explanation": "新装或大修管道内的焊渣、麻丝、铁锈全被冲进水泵入口 Y 型过滤器滤网，水泵虽然转动但抽不到足量水（电流低于额定值），蒸发器两侧水压差与流量暴跌触发断水。",
+      "fix": "关闭过滤器前后检修阀并泄压，拆开底盖彻底清洗不锈钢滤网后复位排气，复测水泵电流与蒸发器压差恢复设计值。",
+      "kps": [
+        "bas.chiller",
+        "bas.pumps-towers"
+      ]
+    },
+    {
+      "id": "butterfly-valve-closed",
+      "title": "电动隔离蝶阀未打开或阀板脱销卡闭",
+      "likelihood": "medium",
+      "explanation": "电动蝶阀执行器未得电、限位故障，或执行器表面转到了“OPEN”但内部阀杆与蝶板销钉已断裂，水路被死死憋住（水泵出口表压飙高、电流偏低、蒸发器零水流）。",
+      "fix": "核对电动阀电源与开度限位信号，手动扳动或拆检确认阀板真正全开，更换脱销损坏的蝶阀。",
+      "kps": [
+        "bas.chiller",
+        "draw.typical-circuits"
+      ]
+    },
+    {
+      "id": "pump-airlock-or-reverse",
+      "title": "水泵气蚀气堵或三相水泵反转",
+      "likelihood": "medium",
+      "explanation": "管道缺水或顶部未排尽空气导致泵腔气缚空转；或者施工改线后三相相序接反使离心泵反转，虽有水声但扬程压差远不足以顶动水流开关。",
+      "fix": "打开水泵及管网高点自动排气阀放尽空气并补足定压水压；若排气正常仍无压差则断电对调水泵电源任意两相纠正转向。",
+      "kps": [
+        "motor.reversing",
+        "bas.pumps-towers"
+      ]
+    },
+    {
+      "id": "pump-contactor-or-trip",
+      "title": "水泵未启动（接触器未吸合或热继电器跳闸）",
+      "likelihood": "medium",
+      "explanation": "配电柜至水泵的接触器线圈断电、热继电器过载动作、或水泵变频器故障锁定，水泵根本没有转动，自然没有水流信号。",
+      "fix": "查水泵控制柜热继电器复位状态、接触器线圈电压与主触点导通性，排除水泵卡轴或过流原因后复位。",
+      "kps": [
+        "ctrl.contactor",
+        "ctrl.thermal-relay"
+      ]
+    },
+    {
+      "id": "flow-switch-paddle-broken",
+      "title": "靶式水流开关靶片断裂、卡死或微动损坏",
+      "likelihood": "high",
+      "explanation": "水泵电流、管道水压差和实际水流全完全正常，但长期水流冲击导致靶片金属疲劳折断在水管里，或者顶杆锈死、微动开关内触点烧坏无法闭合。",
+      "fix": "隔离水路泄压拆下水流开关，检查并捞出断裂靶片，更换整只新靶式或无机械磨损的热导式电子流量开关。",
+      "kps": [
+        "bas.chiller",
+        "sens.signals"
+      ]
+    },
+    {
+      "id": "flow-switch-wiring-open",
+      "title": "水流开关控制接线松脱或冷机 DI 通道故障",
+      "likelihood": "low",
+      "explanation": "水流开关本体的微动开关动作良好、在泵开启后本地 COM-NO 阻值已可靠归零，但通往冷机控制板或 DDC 柜的屏蔽信号线中途断线、端子松脱。",
+      "fix": "分段测通断定位断线或虚接端子，重新压接冷压端子并锁紧，验证冷机面板 DI 水流状态由 Open 变为 Closed。",
+      "kps": [
+        "sens.signals",
+        "draw.wiring-diagram"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-pump-visual-amps",
+      "title": "现场核查水泵运转及钳测水泵三相运行电流",
+      "instrument": "clamp",
+      "mode": "交流电流档（AC A）",
+      "live": true,
+      "how": "到水泵控制柜及泵体旁观察电机是否转动，用钳形表依次测水泵 U/V/W 三相实测电流对比铭牌额定电流。",
+      "safety": "戴绝缘手套在配电柜内测电流，避开裸露母排。",
+      "cost": 1,
+      "normal": "三相电流平衡且在额定电流的 75%～100% 范围内",
+      "outcomes": {
+        "y-strainer-clogged": "水泵虽在转但流量憋小，三相电流明显偏低（约额定 50%～65%）",
+        "butterfly-valve-closed": "水泵闷打憋死，电流明显偏低于额定（约 45%～60%）",
+        "pump-airlock-or-reverse": "三相有电运转，但电流极低且水泵发出沙沙气蚀杂音或明显偏低",
+        "pump-contactor-or-trip": "水泵联轴器静止不转，三相实测电流为 0.0 A！"
+      }
+    },
+    {
+      "id": "t-pump-gauge-dp",
+      "title": "读取水泵进出口及蒸发器进出口压力表压差 ΔP",
+      "instrument": "gauge",
+      "mode": "管道耐震水压表读数",
+      "live": true,
+      "how": "分别读取水泵吸入口与排出口水压表，以及主机蒸发器进水与出水水压表数值，计算泵扬程与蒸发器阻力降。",
+      "safety": "避开旋转水泵联轴器防护罩。",
+      "cost": 1,
+      "normal": "水泵进出口压差等于设计扬程，蒸发器进出水压降处于样本正常范围（约 30～70 kPa）",
+      "outcomes": {
+        "y-strainer-clogged": "水泵自身入口真空/压降暴跌，蒸发器进出水几乎零压差（< 5 kPa）",
+        "butterfly-valve-closed": "水泵出口憋到超高静压，但蝶阀下游至蒸发器进出水压差为 0 kPa！",
+        "pump-airlock-or-reverse": "泵进出口压差极弱（不足正常一半），表针剧烈颤动且蒸发器压差极低",
+        "pump-contactor-or-trip": "全管网仅剩静态定压读数，泵前后及蒸发器压差均为 0 kPa"
+      }
+    },
+    {
+      "id": "t-valve-position",
+      "title": "核查电动蝶阀阀门开启状态及机械阀杆位置",
+      "instrument": "visual",
+      "mode": "机械位置与限位观察",
+      "live": true,
+      "how": "巡查该路蒸发器/冷凝器进出口手动蝶阀及电动蝶阀指针位置，看电动执行器开度反馈灯是否真正全开并摸管道冷热通流震动感。",
+      "safety": "勿徒手伸入电动执行器连杆间隙。",
+      "cost": 1,
+      "normal": "所有隔离蝶阀均处于 90° 全开状态，电动执行器全开限位指示灯亮",
+      "outcomes": {
+        "butterfly-valve-closed": "电动蝶阀停在关闭位（0°）、开度限位未亮，或执行器转到开位但阀下游管道毫无水流震动感"
+      }
+    },
+    {
+      "id": "t-strainer-and-vent",
+      "title": "水泵高点排气测试及观察 Y 型过滤器前后压降",
+      "instrument": "other",
+      "mode": "手动排气放水 + 压差测检",
+      "live": true,
+      "how": "拧开水泵泵壳顶部及管网高点放气阀看喷出的是连续水柱还是大量嘶嘶空气；对比水泵入口 Y 型过滤器前后管段压力表或手摸过滤器前后震动温差。",
+      "safety": "拧排气阀动作轻缓并垫布防冷水溅湿电气接线盒！",
+      "cost": 2,
+      "normal": "拧开排气阀立即喷出稳定无气泡实水柱，入口管路无局部高压降",
+      "outcomes": {
+        "y-strainer-clogged": "排气正常无气，但过滤器上游有稳压而下游水泵入口吸瘪成负压",
+        "pump-airlock-or-reverse": "泵顶放气阀持续嘶嘶狂喷大量空气泡，放气数分钟后扬程才开始建压"
+      }
+    },
+    {
+      "id": "t-pump-phase-rotation",
+      "title": "核对三相水泵旋转方向与相序",
+      "instrument": "other",
+      "mode": "点动目视泵轴转向 / 相序表",
+      "live": true,
+      "how": "在安全罩缝隙点动水泵观察风扇叶或轴端转向是否符合泵壳箭头方向，并用相序表核查水泵供电相序。",
+      "safety": "点动观察须保持安全距离，严禁触碰旋转部件。",
+      "cost": 2,
+      "normal": "水泵电机实际旋转方向严格与泵壳转向箭头一致",
+      "outcomes": {
+        "pump-airlock-or-reverse": "排气充实无气泡，但泵轴转向与泵体箭头完全相反（三相相序接反致扬程腰斩）"
+      }
+    },
+    {
+      "id": "t-flow-switch-local",
+      "title": "在泵启停前后测量水流开关本地微动 COM-NO 通断",
+      "instrument": "multimeter",
+      "mode": "断电隔离后电阻通断档（Ω）",
+      "live": false,
+      "how": "先断开水流开关控制电，拆下两根信号线直测开关本体 COM 与 NO 端子：停泵时应 OL，开泵通水后应立刻闭合为 <0.5 Ω。",
+      "safety": "",
+      "cost": 2,
+      "normal": "停泵断开 OL，开泵通流后本体 COM-NO 干接点利落闭合至 < 0.5 Ω",
+      "outcomes": {
+        "flow-switch-paddle-broken": "水路压差流量全正常且管道水流哗哗响，但开关本体 COM-NO 永远显示无穷大 OL！"
+      }
+    },
+    {
+      "id": "t-flow-loop-voltage",
+      "title": "带电测水流开关信号回路及冷机 DI 端子电压",
+      "instrument": "multimeter",
+      "mode": "直流/交流电压档（24V/220V）",
+      "live": true,
+      "how": "恢复接线且水泵正常运转确认本地已闭合后，在冷机主控板水流输入 DI 端子两端测电压（闭合干接点两端压降应接近 0V）。",
+      "safety": "用细探针表笔测弱电/24V 端子，防表笔滑脱短接主板邻近引脚。",
+      "cost": 2,
+      "normal": "水流闭合时 DI 两端跨接压降 ≈ 0 V，主机界面水流状态显示“正常/Closed”",
+      "outcomes": {
+        "flow-switch-wiring-open": "本地开关已实测闭合，但主机板 DI 端子跨测仍有 24V/220V 开路电压（说明中途信号线断线或虚接）！"
+      }
+    }
+  ],
+  "tree": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "test": "t-pump-visual-amps",
+        "why": "报断水先分“真没水”还是“有水但开关没报”！第一步先看水泵转不转、钳电流判断泵有没有真正做功。",
+        "branches": [
+          { "when": "水泵根本没转，电流 0.0 A", "next": "f:pump-contactor-or-trip" },
+          { "when": "水泵在转但电流显著偏低于额定（<65%）", "next": "n2" },
+          { "when": "水泵运转正常且电流完全饱满", "next": "n5" }
+        ]
+      },
+      "n2": {
+        "test": "t-pump-gauge-dp",
+        "why": "水泵转却电流小，说明泵在空转或出口被憋住！读泵前后和蒸发器压差，把“憋在阀门”、“堵在滤网”、“气堵反转”劈开。",
+        "branches": [
+          { "when": "泵出口憋成超高压力，但蒸发器压差几乎为 0", "next": "n3" },
+          { "when": "泵入口抽成真空负压，蒸发器几乎无压差", "next": "f:y-strainer-clogged" },
+          { "when": "泵压差极弱、表针震颤", "next": "n4" }
+        ]
+      },
+      "n3": {
+        "test": "t-valve-position",
+        "why": "核实电动蝶阀是否真开到位或内部阀板脱销。",
+        "branches": [
+          { "when": "蝶阀未开、无限位信号或阀板脱销憋流", "next": "f:butterfly-valve-closed" },
+          { "when": "所有蝶阀确系全开，实为泵前滤网憋死", "next": "f:y-strainer-clogged" }
+        ]
+      },
+      "n4": {
+        "test": "t-strainer-and-vent",
+        "why": "放空气辨别是水泵腔内气缚空转还是入口焊渣堵塞。",
+        "branches": [
+          { "when": "放气阀狂喷空气，排气后压差建起", "next": "f:pump-airlock-or-reverse" },
+          { "when": "无空气但入口持续真空憋死", "next": "f:y-strainer-clogged" },
+          { "when": "无空气、滤网干净但扬程仍极弱", "next": "n6" }
+        ]
+      },
+      "n5": {
+        "test": "t-flow-switch-local",
+        "why": "水泵和压差全正常仍报警，问题 100% 在“水流开关信号链”！拆线测开关本地干接点，分清开关坏还是线路断。",
+        "branches": [
+          { "when": "开泵通水后开关本地 COM-NO 仍为 OL", "next": "f:flow-switch-paddle-broken" },
+          { "when": "开泵后本地 COM-NO 利落闭合 <0.5 Ω", "next": "n7" }
+        ]
+      },
+      "n6": {
+        "test": "t-pump-phase-rotation",
+        "why": "无空气、无堵塞仍扬程减半，点动核查三相水泵转向是否接反。",
+        "branches": [
+          { "when": "水泵反转（与箭头相反）", "next": "f:pump-airlock-or-reverse" },
+          { "when": "转向正确实为隐蔽滤网或阀瓣半堵", "next": "f:y-strainer-clogged" }
+        ]
+      },
+      "n7": {
+        "test": "t-flow-loop-voltage",
+        "why": "本地开关好的，带电测主板 DI 端确认控制线中途断路/虚接。",
+        "branches": [
+          { "when": "主板 DI 端跨测仍有开路电压（信号未送回）", "next": "f:flow-switch-wiring-open" },
+          { "when": "复测开关接点在震动下瞬间断开", "next": "f:flow-switch-paddle-broken" }
+        ]
+      }
+    }
+  },
+  "sources": [
+    "GB 50736-2012《民用建筑供暖通风与空气调节设计规范》冷水系统水流安全联锁规范",
+    "汉森（Johnson Controls）F61 / 热导式水流开关及商用冷水机运维手册"
+  ]
+}

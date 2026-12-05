@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { QUESTION_BY_ID } from '../data/questions';
 import { LabId } from '../types';
 
 interface ElectricalLabsProps {
   initialLab?: LabId;
-  onOpenQuestion: (qid: string) => void;
 }
 
 const LAB_META: {
@@ -13,53 +11,46 @@ const LAB_META: {
   shortTitle: string;
   title: string;
   formulaTag: string;
-  questions: string[];
 }[] = [
   {
-    id: 'ac-phasor',
-    code: 'LAB-01',
-    shortTitle: '正弦与三相相量台',
-    title: '正弦三要素、星接 30°/√3 相量与变频同步转速台',
-    formulaTag: 'u(t)=Um·sin(ωt+φ0) ｜ UL=√3·UP (+30°) ｜ n0=60f/p',
-    questions: ['A05', 'B37', 'C40', 'A10', 'C42', 'C43', 'A21', 'C51'],
-  },
-  {
-    id: 'rlc-pfc',
-    code: 'LAB-02',
-    shortTitle: 'RLC阻抗与电容补偿台',
-    title: 'RLC 串联相量拔河与机房三角形(Δ)并联电容补偿柜',
-    formulaTag: 'Z=√[R²+(XL-XC)²] ｜ cosφ=P/S ｜ I=S/(√3·UL)',
-    questions: ['A06', 'A07', 'A12', 'C44', 'A15', 'C16', 'B60', 'B72', 'B73'],
-  },
-  {
     id: 'star-delta',
-    code: 'LAB-03',
+    code: 'LAB-01',
     shortTitle: '星-三角降压启动柜',
     title: '星-三角(Y-Δ)三接触器时序互锁与六桩头接线台',
     formulaTag: 'UP(Y)=UL/√3 ｜ I启(Y)=1/3·I启(Δ) ｜ T启(Y)=1/3·T启(Δ)',
-    questions: ['A25', 'C27', 'C52', 'B54', 'B35', 'C29', 'C35', 'C36'],
   },
   {
     id: 'self-latch',
-    code: 'LAB-04',
+    code: 'LAB-02',
     shortTitle: '二次自锁与失压保护台',
     title: '水泵“启保停自锁 + 失压防自启”二次控制排故台',
     formulaTag: 'KM(13-14) ∥ SB2 ｜ 断电自动解锁 = 失压保护(防来电自启)',
-    questions: ['A02', 'C37', 'C28', 'C46', 'C47', 'C38', 'C08', 'A22'],
   },
   {
     id: 'megger-est',
+    code: 'LAB-03',
+    shortTitle: '500V摇表绝缘测试台',
+    title: '500V 兆欧表(L线-E壳)与前后双放电实训台',
+    formulaTag: 'Rins ≥ 1.0MΩ (AS/NZS 3000) ｜ 前后必须限流放电',
+  },
+  {
+    id: 'ac-phasor',
+    code: 'LAB-04',
+    shortTitle: '正弦与三相相量台',
+    title: '正弦三要素、星接 30°/√3 相量与变频同步转速台',
+    formulaTag: 'u(t)=Um·sin(ωt+φ0) ｜ UL=√3·UP (+30°) ｜ n0=60f/p',
+  },
+  {
+    id: 'rlc-pfc',
     code: 'LAB-05',
-    shortTitle: '500V摇表与20m接地台',
-    title: '500V 兆欧表(L线-E壳)、前后双放电与 ZC-8 接地实训台',
-    formulaTag: 'Rins ≥ 1.0MΩ ｜ R地(≤4Ω) ∥ R人(1500Ω) ｜ E0-P20m-C40m',
-    questions: ['C14', 'A14', 'B66', 'C13', 'C01', 'C15', 'C12', 'C48'],
+    shortTitle: 'RLC阻抗与功率因数台',
+    title: 'RLC 串联相量拔河与机房电抗特性实训台',
+    formulaTag: 'Z=√[R²+(XL-XC)²] ｜ cosφ=P/S ｜ I=S/(√3·UL)',
   },
 ];
 
 export const ElectricalLabs: React.FC<ElectricalLabsProps> = ({
-  initialLab = 'ac-phasor',
-  onOpenQuestion,
+  initialLab = 'star-delta',
 }) => {
   const [activeLab, setActiveLab] = useState<LabId>(initialLab);
 
@@ -231,29 +222,10 @@ export const ElectricalLabs: React.FC<ElectricalLabsProps> = ({
           }}
         >
           <div>
-            <div className="mono-num" style={{ fontSize: 11.5, color: 'var(--accent-copper)', fontWeight: 700, letterSpacing: '0.04em' }}>
-              CALIBRATED HARDWARE SIMULATOR · {curMeta.code}
+            <h2 style={{ fontSize: 19, margin: 0 }}>{curMeta.title}</h2>
+            <div className="mono" style={{ fontSize: 12, color: 'var(--cobalt)', marginTop: 4 }}>
+              {curMeta.formulaTag}
             </div>
-            <h2 style={{ fontSize: 20.5, margin: '4px 0 0' }}>{curMeta.title}</h2>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
-            <span className="mono-num" style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>验证真题：</span>
-            {curMeta.questions.map((qid) => {
-              const q = QUESTION_BY_ID[qid];
-              const isJ = q?.questionType === 'judge';
-              return (
-                <button
-                  key={qid}
-                  type="button"
-                  className={`q-badge-btn ${isJ ? 'is-judge' : ''}`}
-                  onClick={() => onOpenQuestion(qid)}
-                >
-                  <span className="q-badge-dot" />
-                  <span>{qid}</span>
-                  <span className="q-badge-kind">{isJ ? '判' : '选'}</span>
-                </button>
-              );
-            })}
           </div>
         </div>
 

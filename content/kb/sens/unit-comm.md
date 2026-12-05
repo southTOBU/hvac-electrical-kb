@@ -5,7 +5,6 @@ summary: 对比定频强电控制、变频分体机L/N/S电流环与多联机低
 level: 2
 prereqs: [inv.architecture, sens.rs485]
 related: [bas.vrf, ts.comm-error, inv.dc-bus, ctrl.reversing-valve, safe.loto, meter.digital-multimeter]
-questions: []
 tags: [内外机通讯, 通讯故障, 电流环, 多联机总线, HBS, 变频分体机]
 safety: high
 ---

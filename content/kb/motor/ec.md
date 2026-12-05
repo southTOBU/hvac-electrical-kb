@@ -3,9 +3,8 @@ id: motor.ec
 title: EC 电机（电子换向直流无刷电机）
 summary: 永磁转子配内置电子换向驱动板，低速半载效率远超交流电机；严禁按交流抽头电机通220V或纯量电阻判好坏。
 level: 2
-prereqs: [fund.magnetism, motor.rotating-field]
+prereqs: [motor.rotating-field]
 related: [motor.single-phase-psc, inv.dc-bus, sens.signals, bas.fcu, ts.outdoor-fan]
-questions: []
 tags: [EC电机, 直流无刷电机, BLDC, 0-10V调速, 五线直流风机]
 safety: high
 ---

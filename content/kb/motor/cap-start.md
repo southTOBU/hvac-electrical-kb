@@ -5,7 +5,6 @@ summary: 大容量电解启动电容提供3倍强启动转矩，转起来后必�
 level: 2
 prereqs: [motor.single-phase-psc]
 related: [comp.csr, comp.start-devices, comp.capacitors, ts.compressor-hum]
-questions: []
 tags: [电容启动电机, CSIR, CSCR, 启动电容, 离心开关, 硬启动器]
 safety: high
 ---

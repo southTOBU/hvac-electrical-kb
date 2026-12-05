@@ -5,7 +5,6 @@ summary: 采样空间或介质温度并按设定值与回差输出指令，涵�
 level: 2
 prereqs: [ctrl.relay]
 related: [sens.ntc, bas.fcu, ctrl.reversing-valve, ts.short-cycling, safe.selv]
-questions: []
 tags: [温控器, 风机盘管, 24V控制, 四通阀端子, 回差, NTC]
 safety: low
 ---

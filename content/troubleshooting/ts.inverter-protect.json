@@ -4,7 +4,13 @@
   "summary": "打破“报IPM保护就是模块烧了”的误区，按物理击穿、散热硅脂、15V与母线供电、采样底胶、系统超压与压缩机退磁卡缸逐层定位。",
   "appliesTo": "家用直流变频空调室外机及商用 VRF 多联机变频压缩机驱动板",
   "level": 3,
-  "kps": ["inv.ipm", "inv.dc-bus", "inv.pfc", "comp.winding-test", "motor.ec"],
+  "kps": [
+    "inv.ipm",
+    "inv.dc-bus",
+    "inv.pfc",
+    "comp.winding-test",
+    "motor.ec"
+  ],
   "symptoms": "开机后压缩机刚起转几秒即停，或升频运行几分钟后外机急停，报“IPM 模块保护 / P0 / H5 / 变频过流”代码（十次有七次模块本身并未炸穿！）。",
   "safety": [
     "测量 IPM 模块续流二极管或拆散热器前，必须拉闸断电并实测直流母线 P-N 残余电压降至接近 0V DC！",
@@ -17,7 +23,9 @@
       "likelihood": "medium",
       "explanation": "因雷击、散热失灵或过流冲击，IPM 内部六只 IGBT 有一臂或多臂击穿短路，一发驱动脉冲就触发硬件短路封锁甚至炸保险。",
       "fix": "断电放净母线电、拔脱压缩机 U/V/W 线，六步二极管档确诊击穿后，查清压缩机绝缘与 +15V 自举电路再涂硅脂换新模块。",
-      "kps": ["inv.ipm"]
+      "kps": [
+        "inv.ipm"
+      ]
     },
     {
       "id": "heatsink-fan-overheat",
@@ -25,7 +33,10 @@
       "likelihood": "high",
       "explanation": "开机前 5～15 分钟制冷完全正常，随后报 IPM 保护！模块完好无损，是用了几年后模块背面导热硅脂干成白粉与铝散热片脱空，或外机冷凝器脏堵风扇慢，IPM 基板温度破 100℃ 触发内置过热 FO 保护。",
       "fix": "清洗冷凝器核查外风机风量；断电拆下散热片刮净干粉，重新均匀涂抹导热硅脂对角锁紧螺丝即可零换件根治！",
-      "kps": ["inv.ipm", "motor.ec"]
+      "kps": [
+        "inv.ipm",
+        "motor.ec"
+      ]
     },
     {
       "id": "bus-or-15v-droop",
@@ -33,7 +44,10 @@
       "likelihood": "high",
       "explanation": "待机正常，压缩机刚一加载升频就报模块保护！要么开关电源 +15V 滤波电容鼓包跌破 13V 触发 UVLO 欠压保护，要么主旁路继电器触点烧断导致大电流硬走 PTC 预充电电阻，母线从 310V 瞬间塌到 150V！",
       "fix": "带电监测加载瞬间 P-N 直流母线与 +15V 电源轨是否跳水，更换旁路继电器、干涸的母线大电容或 +15V/自举滤波小电容。",
-      "kps": ["inv.dc-bus", "inv.ipm"]
+      "kps": [
+        "inv.dc-bus",
+        "inv.ipm"
+      ]
     },
     {
       "id": "shunt-opamp-glue",
@@ -41,7 +55,10 @@
       "likelihood": "medium",
       "explanation": "钳形表实测压缩机电流才 4A 很小，主板却死活报“IPM 过流保护”！N 端毫欧采样电阻脱焊阻值变大，或运放芯片底下固定黄胶老化吸潮微导电，把假高电平送进了 FO/过流脚。",
       "fix": "断电放净电后彻底铲除电流采样运放与六路驱动电阻周边的发黄变质黑胶，洗板水洗净烘干，补焊或更换精密采样微阻。",
-      "kps": ["inv.ipm", "inv.pfc"]
+      "kps": [
+        "inv.ipm",
+        "inv.pfc"
+      ]
     },
     {
       "id": "system-high-load",
@@ -49,7 +66,10 @@
       "likelihood": "medium",
       "explanation": "电控板与模块 100% 正常，是因为移机后高低压截止阀没拧开、维修过量加氟或系统脏堵，压缩机升频后排气压力飙破 4.2MPa，真实相电流冲破模块红线触发忠实自保！",
       "fix": "挂压力表配钳形表监测升频过程，核查截止阀全开、电子膨胀阀开度正常并放除多余冷媒或抽空重加。",
-      "kps": ["inv.eev", "ctrl.pressure-switch"]
+      "kps": [
+        "inv.eev",
+        "ctrl.pressure-switch"
+      ]
     },
     {
       "id": "comp-demag-turn-short",
@@ -57,7 +77,10 @@
       "likelihood": "medium",
       "explanation": "IPM 六步测量、+15V、母线、采样电路与冷媒压力全正常，但压缩机一起转就剧烈抖动失步“咔咔”响秒报模块保护，系压缩机匝间短路（三相阻值/电感失衡）或曾经缺氟高温导致永磁转子退磁。",
       "fix": "拔脱主板测压缩机 U/V/W 毫欧级直流电阻平衡度与 LCR 电感量（及对铜管 500V 绝缘），确诊失衡或失步卡缸后更换变频压缩机。",
-      "kps": ["comp.winding-test", "comp.overview"]
+      "kps": [
+        "comp.winding-test",
+        "comp.overview"
+      ]
     }
   ],
   "tests": [
@@ -162,42 +185,78 @@
         "test": "t-ipm-6step-diode",
         "why": "先给 IPM 模块本身验明清白：断电放净余电拔脱压缩机线，用二极管档六步对称法看模块到底炸没炸。",
         "branches": [
-          { "when": "任一桥臂 0.000V 击穿或三相严重不对称", "next": "f:ipm-igbt-short" },
-          { "when": "六步续流管压降高度对称完好（模块没烧！继续找触发保护的真凶）", "next": "n2" }
+          {
+            "when": "任一桥臂 0.000V 击穿或三相严重不对称",
+            "next": "f:ipm-igbt-short"
+          },
+          {
+            "when": "六步续流管压降高度对称完好（模块没烧！继续找触发保护的真凶）",
+            "next": "n2"
+          }
         ]
       },
       "n2": {
         "test": "t-comp-winding-megger",
         "why": "趁压缩机线正拔着，顺手两分钟测完压缩机三相微阻/电感平衡与 500V 对铜管绝缘。",
         "branches": [
-          { "when": "压缩机三相阻值/电感失衡或失步卡缸", "next": "f:comp-demag-turn-short" },
-          { "when": "压缩机绕组与对地绝缘满分，插回上电查动态供电与负载", "next": "n3" }
+          {
+            "when": "压缩机三相阻值/电感失衡或失步卡缸",
+            "next": "f:comp-demag-turn-short"
+          },
+          {
+            "when": "压缩机绕组与对地绝缘满分，插回上电查动态供电与负载",
+            "next": "n3"
+          }
         ]
       },
       "n3": {
         "test": "t-monitor-bus-15v",
         "why": "监测加载升频瞬间直流母线 P-N 和 +15V 驱动电源稳不稳，抓获预充电继电器假吸合与驱动欠压。",
         "branches": [
-          { "when": "加载瞬间母线电压塌陷或 +15V 跌破 13V", "next": "f:bus-or-15v-droop" },
-          { "when": "母线与 +15V 全程坚挺稳定", "next": "n4" }
+          {
+            "when": "加载瞬间母线电压塌陷或 +15V 跌破 13V",
+            "next": "f:bus-or-15v-droop"
+          },
+          {
+            "when": "母线与 +15V 全程坚挺稳定",
+            "next": "n4"
+          }
         ]
       },
       "n4": {
         "test": "t-clamp-gauge-load",
         "why": "电源与模块全好，挂钳形表和压力表看保护前是“真大电流超压”、“慢热过温”还是“小电流谎报”。",
         "branches": [
-          { "when": "高压冲顶、钳表实测真实电流超限", "next": "f:system-high-load" },
-          { "when": "电流压力正常，跑 10 分钟散热片滚烫后报保护", "next": "n5" },
-          { "when": "实测电流极小却在几秒内谎报过流（或起转失步退磁）", "next": "n5" }
+          {
+            "when": "高压冲顶、钳表实测真实电流超限",
+            "next": "f:system-high-load"
+          },
+          {
+            "when": "电流压力正常，跑 10 分钟散热片滚烫后报保护",
+            "next": "n5"
+          },
+          {
+            "when": "实测电流极小却在几秒内谎报过流（或起转失步退磁）",
+            "next": "n5"
+          }
         ]
       },
       "n5": {
         "test": "t-inspect-paste-glue",
         "why": "断电放净电拆检导热硅脂与电流采样运放底胶/微阻焊点，完成最终确诊。",
         "branches": [
-          { "when": "导热硅脂干涸粉化或外风机散热差", "next": "f:heatsink-fan-overheat" },
-          { "when": "采样微阻裂焊或运放黄胶受潮漏电谎报", "next": "f:shunt-opamp-glue" },
-          { "when": "主板采样无瑕，系压缩机高温永磁体退磁失步", "next": "f:comp-demag-turn-short" }
+          {
+            "when": "导热硅脂干涸粉化或外风机散热差",
+            "next": "f:heatsink-fan-overheat"
+          },
+          {
+            "when": "采样微阻裂焊或运放黄胶受潮漏电谎报",
+            "next": "f:shunt-opamp-glue"
+          },
+          {
+            "when": "主板采样无瑕，系压缩机高温永磁体退磁失步",
+            "next": "f:comp-demag-turn-short"
+          }
         ]
       }
     }

@@ -1,45 +1,68 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  BookOpen,
+  Brain,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Gauge,
+  GitBranch,
+  Layers,
+  Menu,
+  Moon,
+  Network,
+  Search,
+  Sparkles,
+  Sun,
+  Wrench,
+} from 'lucide-react';
+import {
+  buildExternalAiPrompt,
   DOMAINS,
+  filterKpsByTrack,
+  getBenchForDomain,
   KP_BY_ID,
   KP_LIST,
   KPS_BY_DOMAIN,
   loadReadKps,
   loadSavedTheme,
-  loadWrongBook,
-  QUESTION_BY_ID,
-  QUESTIONS,
-  QUESTIONS_BY_KP,
-  recordQuestionAttempt,
+  loadTrackFilter,
   saveReadKps,
   saveTheme,
-  saveWrongBook,
+  saveTrackFilter,
   TS_BY_ID,
   TS_TREES,
-  WrongBookMap,
 } from './data/contentStore';
-import { AppView, SearchHit } from './types';
-import { FsrsMap, loadFsrsState, saveFsrsState, scheduleFsrsReview } from './utils/fsrs';
-import { BlueprintGraph } from './components/BlueprintGraph';
+import { AppView, BenchMode, SearchHit, TrackFilter } from './types';
 import { MarkdownSheet } from './components/MarkdownSheet';
+import { ThermoCycleBench } from './components/ThermoCycleBench';
+import { MasterTriageBench } from './components/MasterTriageBench';
+import { ObjectAnatomyDeck } from './components/ObjectAnatomyDeck';
 import { CircuitMultimeterLab } from './components/CircuitMultimeterLab';
 import { TroubleshootingSim } from './components/TroubleshootingSim';
-import { QuestionCard, QuestionHub } from './components/QuestionHub';
+import { SpokenDrillDeck } from './components/SpokenDrillDeck';
+import { NzFieldHub } from './components/NzFieldHub';
+import { BlueprintGraph } from './components/BlueprintGraph';
 import { BlueprintSearchModal } from './components/BlueprintSearchModal';
 
 export const App: React.FC = () => {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadSavedTheme());
-  const [view, setView] = useState<AppView>('atlas');
-  const [selectedKpId, setSelectedKpId] = useState<string>('draw.control-circuit');
-  const [activeTsId, setActiveTsId] = useState<string>('ts.compressor-hum');
-  const [qbankInitTab, setQbankInitTab] = useState<'all' | 'wrong' | 'due'>('all');
+  const [trackFilter, setTrackFilter] = useState<TrackFilter>(() => loadTrackFilter());
+  const [view, setView] = useState<AppView>('studio');
+  const [selectedKpId, setSelectedKpId] = useState<string>('mind.five-senses-30s');
+  const [activeTsId, setActiveTsId] = useState<string>('ts.txv-vs-charge');
+  const [triageSubTab, setTriageSubTab] = useState<'sim' | 'drills' | 'nz'>('sim');
+  const [benchOverride, setBenchOverride] = useState<BenchMode | null>(null);
   const [readKps, setReadKps] = useState<Set<string>>(() => loadReadKps());
-  const [fsrsMap, setFsrsMap] = useState<FsrsMap>(() => loadFsrsState());
-  const [wrongBook, setWrongBook] = useState<WrongBookMap>(() => loadWrongBook());
   const [searchOpen, setSearchOpen] = useState<boolean>(false);
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
+  const [aiCopied, setAiCopied] = useState<boolean>(false);
+  const [hideCnTerms, setHideCnTerms] = useState<boolean>(false);
   const [expandedDomains, setExpandedDomains] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(DOMAINS.map((d) => [d.id, true]))
+    Object.fromEntries(DOMAINS.map((d, idx) => [d.id, idx < 5]))
   );
 
   useEffect(() => {
@@ -47,7 +70,10 @@ export const App: React.FC = () => {
     saveTheme(theme);
   }, [theme]);
 
-  // Global Ctrl+K / Cmd+K shortcut
+  useEffect(() => {
+    saveTrackFilter(trackFilter);
+  }, [trackFilter]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -59,26 +85,18 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const currentKp = KP_BY_ID[selectedKpId] ?? KP_LIST[0];
-  const kpQuestions = useMemo(() => QUESTIONS_BY_KP[currentKp.id] ?? [], [currentKp.id]);
+  const filteredKps = useMemo(() => filterKpsByTrack(KP_LIST, trackFilter), [trackFilter]);
+  const currentKp = KP_BY_ID[selectedKpId] ?? filteredKps[0] ?? KP_LIST[0];
+  const autoBench = getBenchForDomain(currentKp.domain);
+  const activeBench = benchOverride ?? autoBench;
 
-  const wrongActiveCount = useMemo(
-    () => Object.values(wrongBook).filter((w) => !w.mastered).length,
-    [wrongBook]
-  );
-
-  const dueCount = useMemo(() => {
-    const now = Date.now();
-    return QUESTIONS.filter((q) => {
-      const st = fsrsMap[q.id];
-      return !st || st.dueAt <= now;
-    }).length;
-  }, [fsrsMap]);
-
-  const openKpReader = (kpId: string) => {
-    if (!KP_BY_ID[kpId]) return;
+  const openKpStudio = (kpId: string) => {
+    const kp = KP_BY_ID[kpId];
+    if (!kp) return;
     setSelectedKpId(kpId);
-    setView('reader');
+    setBenchOverride(null);
+    setExpandedDomains((prev) => ({ ...prev, [kp.domain]: true }));
+    setView('studio');
     setMobileNavOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -86,24 +104,9 @@ export const App: React.FC = () => {
   const openTroubleshooting = (tsId: string) => {
     if (!TS_BY_ID[tsId]) return;
     setActiveTsId(tsId);
-    setView('ts-sim');
+    setTriageSubTab('sim');
+    setView('triage-drills');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const scrollToOrOpenQuestion = (qId: string) => {
-    const el = document.getElementById(`q-${qId}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    const q = QUESTION_BY_ID[qId];
-    if (q && KP_BY_ID[q.kp]) {
-      setSelectedKpId(q.kp);
-      setView('reader');
-      setTimeout(() => {
-        document.getElementById(`q-${qId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 80);
-    }
   };
 
   const toggleReadDone = (kpId: string) => {
@@ -116,563 +119,395 @@ export const App: React.FC = () => {
     });
   };
 
-  const handleQuestionAttempt = (questionId: string, chosen: string, isCorrect: boolean) => {
-    setWrongBook((prev) => {
-      const next = recordQuestionAttempt(prev, questionId, chosen, isCorrect);
-      saveWrongBook(next);
-      return next;
-    });
-    if (!isCorrect) {
-      setFsrsMap((prev) => {
-        const next = { ...prev, [questionId]: scheduleFsrsReview(prev[questionId], questionId, 'again') };
-        saveFsrsState(next);
-        return next;
-      });
-    }
-  };
-
-  const handleRateFsrs = (questionId: string, grade: 'again' | 'hard' | 'good' | 'easy') => {
-    setFsrsMap((prev) => {
-      const next = { ...prev, [questionId]: scheduleFsrsReview(prev[questionId], questionId, grade) };
-      saveFsrsState(next);
-      return next;
-    });
+  const handleCopyAiContext = () => {
+    const prompt = buildExternalAiPrompt(currentKp);
+    navigator.clipboard?.writeText(prompt);
+    setAiCopied(true);
+    window.setTimeout(() => setAiCopied(false), 1800);
   };
 
   const handleSearchHit = (hit: SearchHit) => {
     if (hit.kind === 'kp') {
-      openKpReader(hit.id);
+      openKpStudio(hit.id);
     } else if (hit.kind === 'ts') {
       openTroubleshooting(hit.id);
-    } else {
-      const q = QUESTION_BY_ID[hit.id];
-      if (q) {
-        openKpReader(q.kp);
-        setTimeout(() => {
-          document.getElementById(`q-${q.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 100);
-      }
+    } else if (hit.kind === 'alarm') {
+      setView('master-os');
+    } else if (hit.kind === 'drill') {
+      setTriageSubTab('drills');
+      setView('triage-drills');
     }
   };
 
-  // Prev / Next KP navigation
-  const kpIdx = KP_LIST.findIndex((k) => k.id === currentKp.id);
-  const prevKp = kpIdx > 0 ? KP_LIST[kpIdx - 1] : null;
-  const nextKp = kpIdx >= 0 && kpIdx < KP_LIST.length - 1 ? KP_LIST[kpIdx + 1] : null;
+  const kpIdx = filteredKps.findIndex((k) => k.id === currentKp.id);
+  const prevKp = kpIdx > 0 ? filteredKps[kpIdx - 1] : null;
+  const nextKp = kpIdx >= 0 && kpIdx < filteredKps.length - 1 ? filteredKps[kpIdx + 1] : null;
 
   return (
     <div className="bp-frame">
-      {/* IEC Architectural Title Block Header */}
+      {/* Top Industrial Instrument Header */}
       <header className="bp-titleblock">
         <div className="tb-brand-zone">
+          <button
+            type="button"
+            className="bp-btn mobile-only"
+            onClick={() => setMobileNavOpen((v) => !v)}
+            aria-label="切换目录"
+          >
+            <Menu size={16} />
+          </button>
           <div className="tb-heading">
-            <h1 className="tb-h1">暖通空调与低压电控工程图典</h1>
+            <h1 className="tb-h1">FIELD MASTER WORKBENCH v3</h1>
             <span className="tb-sub">
-              12 大领域 · {KP_LIST.length} 篇知识体系 · {TS_TREES.length} 棵排故树 · {QUESTIONS.length} 挂载真题
+              {DOMAINS.length} 实战域 · {KP_LIST.length} 高熵卡 · {TS_TREES.length} 盲测排故树 · 零考证废话
             </span>
           </div>
         </div>
 
-        <div className="tb-meta-cells">
-          <div className="tb-cell">
-            <span className="tb-lbl">标准依据</span>
-            <span className="tb-val">应急〔2025〕59号 / GB / AS-NZS</span>
-          </div>
-          <div className="tb-cell">
-            <span className="tb-lbl">体系掌握进度</span>
-            <span className="tb-val" style={{ color: 'var(--emerald)' }}>
-              {readKps.size} / {KP_LIST.length} 篇
-            </span>
-          </div>
-          <div className="tb-cell">
-            <span className="tb-lbl">错题本 / 待复习</span>
-            <span className="tb-val" style={{ color: wrongActiveCount > 0 ? 'var(--vermilion)' : 'var(--cobalt)' }}>
-              {wrongActiveCount} 错 · {dueCount} 待审
-            </span>
-          </div>
+        {/* Track Filter Switcher */}
+        <div className="tb-track-zone" role="group" aria-label="双轨学习模式">
+          {(
+            [
+              ['all', `全栈实战 (${KP_LIST.length})`],
+              ['cn-2027', '2027 春招核心'],
+              ['nz-2028', '2028 新西兰 342111'],
+            ] as [TrackFilter, string][]
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={`track-btn ${trackFilter === id ? 'active' : ''}`}
+              onClick={() => setTrackFilter(id)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
         <div className="tb-actions">
+          <span className="mono progress-pill" title="已掌握实战卡进度">
+            <CheckCircle2 size={13} /> {readKps.size}/{KP_LIST.length}
+          </span>
           <button
             type="button"
             className="bp-btn"
             onClick={() => setSearchOpen(true)}
-            aria-label="打开全文搜索"
+            aria-label="打开全局检索"
           >
-            <span>全文检索</span>
-            <span className="mono" style={{ fontSize: 11, color: 'var(--ink-3)' }}>
-              Ctrl+K
-            </span>
+            <Search size={14} />
+            <span className="hide-sm">搜索 / 故障码</span>
+            <kbd className="mono kbd-chip">Ctrl K</kbd>
           </button>
           <button
             type="button"
-            className="bp-btn primary"
+            className="bp-btn"
             onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+            aria-label="切换浅色深色模式"
+            title="切换浅色 / 夜间机房深色"
           >
-            {theme === 'light' ? '深色蓝图' : '浅色图纸'}
+            {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
           </button>
         </div>
       </header>
 
-      {/* Primary Blueprint Mode Navigation + Coordinate Ruler */}
-      <nav className="bp-navbar" aria-label="主工作区切换">
-        <div className="bp-nav-tabs">
+      {/* Primary Workbench Mode Strip */}
+      <nav className="bp-navstrip" aria-label="主实训模式">
+        {(
+          [
+            ['studio', '同屏精读实验台', <BookOpen size={14} />],
+            ['master-os', '老师傅心法舱 (二分法/报警)', <Brain size={14} />],
+            ['thermo-lab', '热力压焓与双表台', <Gauge size={14} />],
+            ['hardware-lab', '物件解剖与电控舱', <Layers size={14} />],
+            ['triage-drills', '盲测排故 · 15秒口述 · NZ台账', <GitBranch size={14} />],
+            ['atlas', '交互依赖图谱', <Network size={14} />],
+          ] as [AppView, string, React.ReactNode][]
+        ).map(([id, label, icon]) => (
           <button
+            key={id}
             type="button"
-            className={`bp-nav-tab ${view === 'atlas' ? 'active' : ''}`}
-            onClick={() => setView('atlas')}
+            className={`navstrip-tab ${view === id ? 'active' : ''}`}
+            onClick={() => setView(id)}
           >
-            <span>知识图谱与总目录</span>
-            <span className="nav-count">{KP_LIST.length}</span>
+            {icon}
+            <span>{label}</span>
           </button>
-          <button
-            type="button"
-            className={`bp-nav-tab ${view === 'reader' ? 'active' : ''}`}
-            onClick={() => setView('reader')}
-          >
-            <span>知识体系精读</span>
-            <span className="nav-count">{currentKp.id}</span>
-          </button>
-          <button
-            type="button"
-            className={`bp-nav-tab ${view === 'circuit-lab' ? 'active' : ''}`}
-            onClick={() => setView('circuit-lab')}
-          >
-            <span>可交互故障电路 &amp; 万用表</span>
-            <span className="nav-count">4 台</span>
-          </button>
-          <button
-            type="button"
-            className={`bp-nav-tab ${view === 'ts-sim' ? 'active' : ''}`}
-            onClick={() => setView('ts-sim')}
-          >
-            <span>故障排查模拟器</span>
-            <span className="nav-count">{TS_TREES.length} 树</span>
-          </button>
-          <button
-            type="button"
-            className={`bp-nav-tab ${view === 'qbank' ? 'active' : ''}`}
-            onClick={() => {
-              setQbankInitTab('all');
-              setView('qbank');
-            }}
-          >
-            <span>题库 · 错题本 · 间隔复习</span>
-            <span className="nav-count">{QUESTIONS.length}</span>
-          </button>
-        </div>
-
-        <div className="coord-ruler" aria-hidden="true">
-          <span>A1 电工与电机</span>
-          <span>B1 压缩与变频</span>
-          <span>C1 读图与仪表</span>
-          <span>D1 安全与楼控 BAS</span>
-        </div>
+        ))}
       </nav>
 
-      {/* VIEW 1: Panoramic Knowledge Graph + 12-Domain Blueprint Index */}
-      {view === 'atlas' && (
-        <main>
-          <BlueprintGraph
-            selectedKpId={selectedKpId}
-            readKps={readKps}
-            onFocusKp={(id) => setSelectedKpId(id)}
-            onOpenKpArticle={openKpReader}
-          />
-
-          <div
-            style={{
-              padding: '14px 22px',
-              borderBottom: '1px solid var(--rule)',
-              background: 'var(--paper)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: 10,
-            }}
-          >
-            <strong style={{ fontFamily: 'var(--font-serif)', fontSize: 18 }}>
-              十二大知识领域工程分册总览（点击任意知识点直接进入精读与随堂题）
-            </strong>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button type="button" className="bp-btn" onClick={() => setView('circuit-lab')}>
-                进入故障电路与万用表台
-              </button>
-              <button type="button" className="bp-btn" onClick={() => setView('ts-sim')}>
-                进入 9 棵症状排故模拟树
-              </button>
-            </div>
-          </div>
-
-          <section className="domain-grid" aria-label="12大知识领域卡片矩阵">
-            {DOMAINS.map((dom, idx) => {
-              const items = KPS_BY_DOMAIN[dom.id] ?? [];
-              const qTotal = items.reduce((sum, k) => sum + k.questions.length, 0);
-              const doneCount = items.filter((k) => readKps.has(k.id)).length;
-              return (
-                <div key={dom.id} className="domain-card">
-                  <div>
-                    <div className="dom-hdr">
-                      <h2 className="dom-title">
-                        {String(idx + 1).padStart(2, '0')}. {dom.title}
-                      </h2>
-                      <span className="dom-code">
-                        {dom.id.toUpperCase()} · {doneCount}/{items.length}篇
-                        {qTotal > 0 ? ` · ${qTotal}题` : ''}
-                      </span>
-                    </div>
-                    <p style={{ fontSize: 13, color: 'var(--ink-3)', margin: '6px 0 12px' }}>
-                      {dom.summary}
-                    </p>
-                    <div className="dom-kp-tags">
-                      {items.map((kp) => (
-                        <button
-                          key={kp.id}
-                          type="button"
-                          className={`kp-mini-btn ${readKps.has(kp.id) ? 'read-done' : ''}`}
-                          onClick={() => openKpReader(kp.id)}
-                        >
-                          {kp.title}
-                          {kp.questions.length > 0 ? ` (${kp.questions.length})` : ''}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </section>
-        </main>
-      )}
-
-      {/* VIEW 2: Knowledge Point Monograph Reader + Subordinate Questions */}
-      {view === 'reader' && (
-        <div className="reader-layout">
-          <aside className={`reader-sidebar ${mobileNavOpen ? 'open' : ''}`} aria-label="知识体系树目录">
-            <div
-              className="mobile-only"
-              style={{ justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: 12 }}
-            >
-              <strong>知识体系总目录</strong>
-              <button type="button" className="bp-btn" onClick={() => setMobileNavOpen(false)}>
-                关闭目录
-              </button>
-            </div>
-
+      {/* VIEW 1: SPLIT-SCREEN STUDIO (Left Rail + Center High-Entropy Monograph + Right Sticky Interactive Bench) */}
+      {view === 'studio' && (
+        <div className="studio-grid">
+          <aside className={`studio-rail ${mobileNavOpen ? 'open' : ''}`} aria-label="领域目录">
             {DOMAINS.map((dom) => {
-              const items = KPS_BY_DOMAIN[dom.id] ?? [];
-              const isExp = expandedDomains[dom.id] ?? true;
+              const allInDom = KPS_BY_DOMAIN[dom.id] ?? [];
+              const kps = filterKpsByTrack(allInDom, trackFilter);
+              if (kps.length === 0) return null;
+              const isOpen = expandedDomains[dom.id] ?? false;
+              const doneInDom = kps.filter((k) => readKps.has(k.id)).length;
               return (
-                <div key={dom.id}>
+                <div key={dom.id} className="rail-domain">
                   <button
                     type="button"
-                    className="dom-acc-btn"
+                    className="rail-domain-hdr"
                     onClick={() =>
-                      setExpandedDomains((p) => ({ ...p, [dom.id]: !isExp }))
+                      setExpandedDomains((prev) => ({ ...prev, [dom.id]: !isOpen }))
                     }
                   >
-                    <span>{dom.title}</span>
-                    <span className="mono" style={{ fontSize: 11, color: 'var(--ink-3)' }}>
-                      {items.length} {isExp ? '▾' : '▸'}
+                    <span className="rail-domain-title">
+                      {isOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+                      {dom.title}
+                    </span>
+                    <span className="mono rail-count">
+                      {doneInDom}/{kps.length}
                     </span>
                   </button>
-                  {isExp && (
-                    <ul className="kp-nav-list">
-                      {items.map((kp) => (
-                        <li key={kp.id}>
+                  {isOpen && (
+                    <div className="rail-items">
+                      {kps.map((kp) => {
+                        const isSel = kp.id === currentKp.id;
+                        const isDone = readKps.has(kp.id);
+                        return (
                           <button
+                            key={kp.id}
                             type="button"
-                            className={`kp-nav-btn ${kp.id === currentKp.id ? 'active' : ''}`}
-                            onClick={() => openKpReader(kp.id)}
+                            className={`rail-item ${isSel ? 'active' : ''}`}
+                            onClick={() => openKpStudio(kp.id)}
                           >
-                            <span>
-                              {readKps.has(kp.id) ? '✓ ' : ''}
-                              {kp.title}
+                            <span className="rail-item-txt">{kp.title}</span>
+                            <span className="mono rail-badges">
+                              {kp.priority === 'S' && <span className="badge-s">S</span>}
+                              {isDone && <Check size={12} style={{ color: 'var(--emerald)' }} />}
                             </span>
-                            {kp.questions.length > 0 && (
-                              <span className="mono" style={{ fontSize: 10.5, color: 'var(--ink-3)' }}>
-                                {kp.questions.length}题
-                              </span>
-                            )}
                           </button>
-                        </li>
-                      ))}
-                    </ul>
+                        );
+                      })}
+                    </div>
                   )}
                 </div>
               );
             })}
           </aside>
 
-          <main className="reader-article">
-            <div style={{ marginBottom: 12 }} className="mobile-only">
-              <button type="button" className="bp-btn" onClick={() => setMobileNavOpen(true)}>
-                展开 12 领域目录 ({currentKp.domainTitle})
-              </button>
-            </div>
-
-            <div className="kp-header-plate">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                <span className="mono" style={{ fontSize: 12.5, color: 'var(--cobalt)', fontWeight: 700 }}>
-                  {currentKp.domainTitle} / {currentKp.id} · Level {currentKp.level}
-                </span>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  {currentKp.safety === 'high' && (
-                    <span
-                      className="mono"
-                      style={{
-                        fontSize: 11.5,
-                        padding: '2px 8px',
-                        background: 'var(--vermilion-soft)',
-                        color: 'var(--vermilion)',
-                        border: '1px solid var(--vermilion)',
-                        fontWeight: 700,
-                      }}
-                    >
-                      ⚡ 涉及高危强电安全
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    className={`bp-btn ${readKps.has(currentKp.id) ? 'active' : ''}`}
-                    style={{ minHeight: 30, fontSize: 12 }}
-                    onClick={() => toggleReadDone(currentKp.id)}
-                  >
-                    {readKps.has(currentKp.id) ? '✓ 已标记掌握' : '标记本节已掌握'}
-                  </button>
-                </div>
+          {/* Center Article Sheet */}
+          <main className="studio-reader">
+            <div className="article-meta-bar">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span className="mono article-id">{currentKp.id}</span>
+                <span className="article-domain-chip">{currentKp.domainTitle}</span>
+                {currentKp.priority === 'S' && <span className="badge-s">S 级必杀</span>}
+                {currentKp.safety === 'high' && <span className="badge-high">高危带电/高压</span>}
               </div>
-
-              <h1 className="kp-title">{currentKp.title}</h1>
-              <p className="kp-summary-lead">{currentKp.summary}</p>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                {currentKp.tags.map((tg) => (
-                  <span
-                    key={tg}
-                    style={{
-                      fontSize: 11.5,
-                      padding: '2px 7px',
-                      background: 'var(--sunken)',
-                      border: '1px solid var(--rule)',
-                      color: 'var(--ink-3)',
-                    }}
-                  >
-                    #{tg}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Rendered Markdown Body */}
-            <MarkdownSheet
-              markdown={currentKp.body}
-              footnotes={currentKp.footnotes}
-              onSelectKp={openKpReader}
-              onSelectTs={openTroubleshooting}
-              onSelectQuestion={scrollToOrOpenQuestion}
-            />
-
-            {/* Subordinate Questions Mounted Directly Under This Knowledge Point */}
-            <section
-              style={{
-                marginTop: 40,
-                paddingTop: 22,
-                borderTop: '2px solid var(--rule-heavy)',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 }}>
-                <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 22, margin: 0 }}>
-                  本节挂载考题与 FSRS 巩固练习（{kpQuestions.length} 题）
-                </h2>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className="bp-btn"
-                  style={{ minHeight: 30, fontSize: 12 }}
-                  onClick={() => {
-                    setQbankInitTab('wrong');
-                    setView('qbank');
-                  }}
+                  onClick={handleCopyAiContext}
+                  title="复制当前工况上下文喂给外部强多模态 AI 深度追问"
                 >
-                  打开错题本 ({wrongActiveCount})
+                  {aiCopied ? <Check size={13} /> : <Sparkles size={13} />}
+                  {aiCopied ? '已复制强 AI 上下文' : '复制 AI 追问包'}
+                </button>
+                <button
+                  type="button"
+                  className={`bp-btn ${readKps.has(currentKp.id) ? 'primary' : ''}`}
+                  onClick={() => toggleReadDone(currentKp.id)}
+                >
+                  <CheckCircle2 size={13} />
+                  {readKps.has(currentKp.id) ? '已掌握' : '标为已掌握'}
                 </button>
               </div>
+            </div>
 
-              {kpQuestions.length === 0 ? (
-                <div className="bp-callout note" style={{ margin: 0 }}>
-                  <p style={{ margin: 0, fontSize: 13.5 }}>
-                    本节属于暖通空调现场实操与楼宇自控拓展核心模块（原低压电工考卷未直接设题），建议结合上方“现场怎么测”及右侧关联排故模拟树开展实战训练。
-                  </p>
+            <h2 className="article-h1">{currentKp.title}</h2>
+            <p className="article-lead">{currentKp.summary}</p>
+
+            {/* Bilingual Field Term Recall Strip */}
+            {currentKp.bilingualTerms.length > 0 && (
+              <div className="bilingual-strip">
+                <div className="bilingual-strip-hdr">
+                  <span className="mono">NZ / 工地核心双语术语</span>
+                  <button
+                    type="button"
+                    className="inline-ref"
+                    onClick={() => setHideCnTerms((v) => !v)}
+                  >
+                    {hideCnTerms ? '显示中文释义' : '遮住中文自测英文'}
+                  </button>
                 </div>
-              ) : (
-                kpQuestions.map((q) => (
-                  <QuestionCard
-                    key={q.id}
-                    question={q}
-                    fsrsMap={fsrsMap}
-                    wrongBook={wrongBook}
-                    showKpLink={false}
-                    onAttempt={handleQuestionAttempt}
-                    onRateFsrs={handleRateFsrs}
-                    onOpenKp={openKpReader}
-                  />
-                ))
-              )}
-            </section>
+                <div className="term-chip-row">
+                  {currentKp.bilingualTerms.map((term) => {
+                    const parts = term.split(/\s+(?=[\u4e00-\u9fff])/);
+                    const enPart = parts[0] || term;
+                    const zhPart = parts.slice(1).join(' ');
+                    return (
+                      <span key={term} className="term-chip mono">
+                        <strong>{enPart}</strong>
+                        {zhPart && !hideCnTerms ? ` · ${zhPart}` : ''}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
-            {/* Prev / Next Monograph Navigation */}
-            <div
-              style={{
-                marginTop: 32,
-                paddingTop: 18,
-                borderTop: '1px solid var(--rule)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                gap: 12,
-                flexWrap: 'wrap',
-              }}
-            >
+            {/* Linked Prereqs & Troubleshooting Trees */}
+            {(currentKp.prereqs.length > 0 || currentKp.troubleshootingIds.length > 0) && (
+              <div className="link-ribbon">
+                {currentKp.prereqs.map((pre) => (
+                  <button key={pre} type="button" className="inline-ref" onClick={() => openKpStudio(pre)}>
+                    前置：{KP_BY_ID[pre]?.title || pre}
+                  </button>
+                ))}
+                {currentKp.troubleshootingIds.map((tsId) => (
+                  <button
+                    key={tsId}
+                    type="button"
+                    className="inline-ref ts-ref"
+                    onClick={() => openTroubleshooting(tsId)}
+                  >
+                    实战排故树：{TS_BY_ID[tsId]?.title || tsId}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <MarkdownSheet
+              markdown={currentKp.body}
+              footnotes={currentKp.footnotes}
+              onSelectKp={openKpStudio}
+              onSelectTs={openTroubleshooting}
+            />
+
+            <div className="article-pager">
               {prevKp ? (
-                <button type="button" className="bp-btn" onClick={() => openKpReader(prevKp.id)}>
-                  上一节：{prevKp.title}
+                <button type="button" className="bp-btn" onClick={() => openKpStudio(prevKp.id)}>
+                  <ChevronLeft size={14} /> {prevKp.title}
                 </button>
               ) : (
                 <span />
               )}
               {nextKp && (
-                <button type="button" className="bp-btn primary" onClick={() => openKpReader(nextKp.id)}>
-                  下一节：{nextKp.title}
+                <button type="button" className="bp-btn primary" onClick={() => openKpStudio(nextKp.id)}>
+                  下一篇：{nextKp.title} <ChevronRight size={14} />
                 </button>
               )}
             </div>
           </main>
 
-          {/* Right Knowledge Relationship & Lab Rail */}
-          <aside className="reader-context" aria-label="知识拓扑关联面板">
-            <div>
-              <div className="mono" style={{ fontSize: 11.5, color: 'var(--cobalt)', fontWeight: 700, marginBottom: 8 }}>
-                TOPOLOGY LINKS · 知识上下游
+          {/* Right Sticky Context-Aware Interactive Workbench Dock */}
+          <aside className="studio-bench-dock" aria-label="右侧联动实训实验坞">
+            <div className="dock-switcher">
+              <span className="mono dock-lbl">
+                <Wrench size={12} /> 同屏联动实训台
+              </span>
+              <div className="dock-btn-group">
+                {(
+                  [
+                    ['half-split', '心法/二分法'],
+                    ['thermo', '双表压焓'],
+                    ['electrical', '万用表'],
+                    ['anatomy', '实物拆解'],
+                  ] as [BenchMode, string][]
+                ).map(([m, lbl]) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className={`dock-tab ${activeBench === m ? 'active' : ''}`}
+                    onClick={() => setBenchOverride(m)}
+                  >
+                    {lbl}
+                  </button>
+                ))}
               </div>
-
-              <div style={{ marginBottom: 12 }}>
-                <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 5 }}>前置基础 ({currentKp.prereqs.length})</div>
-                {currentKp.prereqs.length === 0 ? (
-                  <span style={{ fontSize: 12.5, color: 'var(--ink-3)' }}>无前置依赖，可直接学习</span>
-                ) : (
-                  <div style={{ display: 'grid', gap: 5 }}>
-                    {currentKp.prereqs.map((pid) => (
-                      <button key={pid} type="button" className="kp-mini-btn" onClick={() => openKpReader(pid)}>
-                        ↖ {KP_BY_ID[pid]?.title || pid}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div style={{ marginBottom: 12 }}>
-                <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 5 }}>后续进阶 ({currentKp.dependents.length})</div>
-                {currentKp.dependents.length === 0 ? (
-                  <span style={{ fontSize: 12.5, color: 'var(--ink-3)' }}>综合应用终端模块</span>
-                ) : (
-                  <div style={{ display: 'grid', gap: 5 }}>
-                    {currentKp.dependents.map((did) => (
-                      <button key={did} type="button" className="kp-mini-btn" onClick={() => openKpReader(did)}>
-                        ↘ {KP_BY_ID[did]?.title || did}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {currentKp.related.length > 0 && (
-                <div style={{ marginBottom: 12 }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 5 }}>横向互参</div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                    {currentKp.related.map((rid) =>
-                      TS_BY_ID[rid] ? (
-                        <button
-                          key={rid}
-                          type="button"
-                          className="inline-ref ts-ref"
-                          onClick={() => openTroubleshooting(rid)}
-                        >
-                          排故：{TS_BY_ID[rid].title}
-                        </button>
-                      ) : (
-                        <button key={rid} type="button" className="kp-mini-btn" onClick={() => openKpReader(rid)}>
-                          {KP_BY_ID[rid]?.title || rid}
-                        </button>
-                      )
-                    )}
-                  </div>
-                </div>
-              )}
             </div>
 
-            {currentKp.troubleshootingIds.length > 0 && (
-              <div style={{ borderTop: '1px solid var(--rule)', paddingTop: 14 }}>
-                <div className="mono" style={{ fontSize: 11.5, color: 'var(--emerald)', fontWeight: 700, marginBottom: 8 }}>
-                  FIELD SIMULATOR · 关联排故树
-                </div>
-                <div style={{ display: 'grid', gap: 6 }}>
-                  {currentKp.troubleshootingIds.map((tid) => (
-                    <button
-                      key={tid}
-                      type="button"
-                      className="bp-btn"
-                      style={{ justifyContent: 'flex-start' }}
-                      onClick={() => openTroubleshooting(tid)}
-                    >
-                      实战排故：{TS_BY_ID[tid]?.title}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div style={{ borderTop: '1px solid var(--rule)', paddingTop: 14 }}>
-              <div className="mono" style={{ fontSize: 11.5, color: 'var(--amber)', fontWeight: 700, marginBottom: 8 }}>
-                VIRTUAL LAB · 动手实验台
-              </div>
-              <button
-                type="button"
-                className="bp-btn primary"
-                style={{ width: '100%' }}
-                onClick={() => setView('circuit-lab')}
-              >
-                打开故障电路与虚拟万用表
-              </button>
+            <div className="dock-body">
+              {activeBench === 'thermo' && <ThermoCycleBench compact onOpenKp={openKpStudio} />}
+              {activeBench === 'half-split' && <MasterTriageBench compact onOpenKp={openKpStudio} />}
+              {activeBench === 'anatomy' && <ObjectAnatomyDeck compact onOpenKp={openKpStudio} />}
+              {activeBench === 'electrical' && <CircuitMultimeterLab onOpenKp={openKpStudio} />}
             </div>
           </aside>
         </div>
       )}
 
-      {/* VIEW 3: Interactive Fault-Injection Circuits & Virtual Multimeter */}
-      {view === 'circuit-lab' && <CircuitMultimeterLab onOpenKp={openKpReader} />}
+      {/* VIEW 2: FULL MASTER OS */}
+      {view === 'master-os' && (
+        <div className="full-view-pad">
+          <MasterTriageBench onOpenKp={openKpStudio} />
+        </div>
+      )}
 
-      {/* VIEW 4: Dual-Mode Troubleshooting Simulator */}
-      {view === 'ts-sim' && (
-        <TroubleshootingSim
-          activeTreeId={activeTsId}
-          onChangeTreeId={setActiveTsId}
-          onOpenKp={openKpReader}
+      {/* VIEW 3: FULL THERMO & GAUGES LAB */}
+      {view === 'thermo-lab' && (
+        <div className="full-view-pad">
+          <ThermoCycleBench onOpenKp={openKpStudio} />
+        </div>
+      )}
+
+      {/* VIEW 4: FULL HARDWARE & CIRCUIT ANATOMY LAB */}
+      {view === 'hardware-lab' && (
+        <div className="full-view-pad">
+          <ObjectAnatomyDeck onOpenKp={openKpStudio} />
+        </div>
+      )}
+
+      {/* VIEW 5: TRIAGE SIMULATOR (17 TREES) + 36 SPOKEN DRILLS + NZ FIELD HUB */}
+      {view === 'triage-drills' && (
+        <div className="full-view-pad">
+          <div className="subview-bar">
+            <button
+              type="button"
+              className={`bp-btn ${triageSubTab === 'sim' ? 'primary' : ''}`}
+              onClick={() => setTriageSubTab('sim')}
+            >
+              <GitBranch size={14} /> 现场盲测排故考场 ({TS_TREES.length} 棵树)
+            </button>
+            <button
+              type="button"
+              className={`bp-btn ${triageSubTab === 'drills' ? 'primary' : ''}`}
+              onClick={() => setTriageSubTab('drills')}
+            >
+              <Copy size={14} /> 无选项 15 秒现场口述闪卡 (36 情景)
+            </button>
+            <button
+              type="button"
+              className={`bp-btn ${triageSubTab === 'nz' ? 'primary' : ''}`}
+              onClick={() => setTriageSubTab('nz')}
+            >
+              NZ 双国标保命对照 & EWRB EST 工单生成器
+            </button>
+          </div>
+
+          {triageSubTab === 'sim' && (
+            <TroubleshootingSim
+              activeTreeId={activeTsId}
+              onChangeTreeId={setActiveTsId}
+              onOpenKp={openKpStudio}
+            />
+          )}
+          {triageSubTab === 'drills' && (
+            <SpokenDrillDeck
+              trackFilter={trackFilter}
+              onOpenKp={openKpStudio}
+              onOpenTs={openTroubleshooting}
+            />
+          )}
+          {triageSubTab === 'nz' && <NzFieldHub />}
+        </div>
+      )}
+
+      {/* VIEW 6: REACT FLOW DEPENDENCY ATLAS */}
+      {view === 'atlas' && (
+        <BlueprintGraph
+          selectedKpId={currentKp.id}
+          readKps={readKps}
+          trackFilter={trackFilter}
+          onFocusKp={(id) => setSelectedKpId(id)}
+          onOpenKpArticle={openKpStudio}
         />
       )}
 
-      {/* VIEW 5: Question Bank, Wrong-Question Notebook & FSRS Spaced Repetition */}
-      {view === 'qbank' && (
-        <QuestionHub
-          fsrsMap={fsrsMap}
-          wrongBook={wrongBook}
-          initialSubTab={qbankInitTab}
-          onAttempt={handleQuestionAttempt}
-          onRateFsrs={handleRateFsrs}
-          onOpenKp={openKpReader}
-        />
-      )}
-
-      {/* Global Ctrl+K Search Modal */}
       <BlueprintSearchModal
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
@@ -681,5 +516,4 @@ export const App: React.FC = () => {
     </div>
   );
 };
-
 export default App;

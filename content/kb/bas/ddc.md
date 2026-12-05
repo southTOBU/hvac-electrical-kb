@@ -5,7 +5,6 @@ summary: 掌握楼宇自控 DDC 四类点表读法、比例积分微分 PID 整�
 level: 2
 prereqs: [sens.signals, sens.modbus, bas.ahu]
 related: [bas.plc, bas.bacnet, bas.chiller, bas.vav]
-questions: []
 tags: [DDC控制器, 楼宇自控, PID控制, 点表读法, 通道测试]
 safety: low
 ---

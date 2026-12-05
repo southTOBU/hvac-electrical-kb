@@ -5,7 +5,6 @@ summary: 厘清DI/DO/AI/AO点位与干湿接点界线，掌握0-10V与4-20mA活�
 level: 2
 prereqs: [fund.ohm, sens.ntc, sens.pressure-transducer]
 related: [bas.ddc, bas.plc, bas.ahu, motor.ec, sens.rs485, safe.selv]
-questions: []
 tags: [DI, DO, AI, AO, 干接点, 湿接点, 4-20mA, 0-10V]
 safety: high
 ---

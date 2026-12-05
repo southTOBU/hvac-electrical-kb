@@ -4,8 +4,7 @@ title: 风机盘管
 summary: 掌握酒店办公吊顶风机盘管三速PSC电机抽头接线、二通电动水阀开闭原理、温控器7端标准接法及EC无刷风盘升级。
 level: 1
 prereqs: [motor.single-phase-psc, motor.ec, ctrl.thermostat, bas.overview]
-related: [sens.signals, safe.wiring-practices, prot.rcd]
-questions: []
+related: [sens.signals, prot.rcd]
 tags: [风机盘管, FCU, 三速抽头接线, 电动二通阀, 温控器接线, 冷凝水提升泵]
 safety: high
 ---

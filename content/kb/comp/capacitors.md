@@ -5,7 +5,6 @@ summary: 辨清薄膜运行电容（CBB65）与电解启动电容（CD60）、�
 level: 2
 prereqs: [fund.rlc, comp.csr]
 related: [motor.single-phase-psc, motor.cap-start, comp.start-devices, safe.capacitor-discharge, meter.digital-multimeter]
-questions: []
 tags: [运行电容, 启动电容, 双联电容, CBB65, 电容测量, 电容放电]
 safety: high
 ---

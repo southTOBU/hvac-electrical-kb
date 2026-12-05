@@ -4,8 +4,7 @@ title: PFC 功率因数校正
 summary: 消除整流滤波尖峰电流与三次谐波，区分无源电抗器 PFC 与将单相母线升压至约380V的有源 PFC。
 level: 3
 prereqs: [fund.power-factor, inv.rectifier]
-related: [inv.semiconductors, inv.dc-bus, inv.ipm, fund.rlc, ts.inverter-protect, ts.trip-on-power]
-questions: []
+related: [inv.dc-bus, inv.ipm, fund.rlc, ts.inverter-protect, ts.trip-on-power]
 tags: [PFC, 功率因数校正, 谐波电流, Boost升压, 电抗器]
 safety: high
 ---
@@ -44,7 +43,7 @@ safety: high
 
 ### 有源 PFC（主动式 Boost 升压校正）：单相母线为什么会涨到 380V？
 
-现在主流全直流变频分体机和单相热泵外机，几乎清一色采用 **Boost（升压型）有源 PFC 电路**。它由三样核心元件搭在整流桥 `+` 端和母线大电容之间：**高频储能电感 L、高速开关管（[[inv.semiconductors|IGBT]] 或超结 MOSFET）Q、超快恢复二极管 D**，由专用 PFC 控制芯片（或主控双核 DSP）按 `20kHz～50kHz` 高频驱动[^1][^3]：
+现在主流全直流变频分体机和单相热泵外机，几乎清一色采用 **Boost（升压型）有源 PFC 电路**。它由三样核心元件搭在整流桥 `+` 端和母线大电容之间：**高频储能电感 L、高速开关管（IGBT 或超结 MOSFET）Q、超快恢复二极管 D**，由专用 PFC 控制芯片（或主控双核 DSP）按 `20kHz～50kHz` 高频驱动[^1][^3]：
 
 ```text
 整流桥(+)脉动直流 ──► [高频PFC电感 L] ──┬──►│ [快恢复二极管 D] ──┬──► 母线正端 P (370～390V DC)

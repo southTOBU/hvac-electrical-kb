@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { searchKnowledgeBase } from '../data/contentStore';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Command } from 'cmdk';
+import { AlertTriangle, BookOpen, GitBranch, Mic, Search, X } from 'lucide-react';
+import { searchKnowledge } from '../data/contentStore';
 import { SearchHit } from '../types';
 
 interface BlueprintSearchModalProps {
@@ -8,102 +10,108 @@ interface BlueprintSearchModalProps {
   onSelectHit: (hit: SearchHit) => void;
 }
 
+const KIND_META: Record<SearchHit['kind'], { label: string; icon: React.ReactNode }> = {
+  kp: { label: '实战知识卡', icon: <BookOpen size={14} /> },
+  ts: { label: '盲测排故树', icon: <GitBranch size={14} /> },
+  alarm: { label: '原厂故障码', icon: <AlertTriangle size={14} /> },
+  drill: { label: '15秒口述卡', icon: <Mic size={14} /> },
+};
+
+const HOT_QUERIES = ['过热度', '10067', '二分法', '抽空停机', '500 microns', '趋近温差', 'U4', '星三角'];
+
 export const BlueprintSearchModal: React.FC<BlueprintSearchModalProps> = ({
   open,
   onClose,
   onSelectHit,
 }) => {
   const [query, setQuery] = useState('');
-  const [cursor, setCursor] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (open) {
+    if (!open) {
       setQuery('');
-      setCursor(0);
-      setTimeout(() => inputRef.current?.focus(), 20);
+      return;
     }
-  }, [open]);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
-  const hits = useMemo(() => searchKnowledgeBase(query || '压缩机 三相 漏电 IPM BACnet'), [query]);
+  const hits = useMemo(() => searchKnowledge(query, 24), [query]);
 
   if (!open) return null;
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      onClose();
-    } else if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setCursor((c) => Math.min(hits.length - 1, c + 1));
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setCursor((c) => Math.max(0, c - 1));
-    } else if (e.key === 'Enter' && hits[cursor]) {
-      e.preventDefault();
-      onSelectHit(hits[cursor]);
-      onClose();
-    }
-  };
-
   return (
-    <div
-      className="modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-label="全局全文检索"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="search-dialog" onKeyDown={handleKeyDown}>
-        <div className="search-input-row">
-          <span className="mono" style={{ color: 'var(--cobalt)', fontWeight: 700 }}>
-            SEARCH
-          </span>
-          <input
-            ref={inputRef}
-            type="text"
-            className="search-input"
-            placeholder="输入任意关键词：C/S/R、星三角、IPM、四通阀、AS/NZS 3000、BACnet、题号 B40…"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setCursor(0);
-            }}
-          />
-          <button type="button" className="bp-btn" style={{ minHeight: 30 }} onClick={onClose}>
-            ESC
-          </button>
-        </div>
+    <div className="cmdk-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="全局快速检索">
+      <div className="cmdk-panel" onClick={(e) => e.stopPropagation()}>
+        <Command shouldFilter={false}>
+          <div className="cmdk-input-row">
+            <Search size={16} style={{ color: 'var(--ink-3)', flexShrink: 0 }} />
+            <Command.Input
+              autoFocus
+              value={query}
+              onValueChange={setQuery}
+              placeholder="秒搜知识点、开利/大金故障码（如 10001 / U4）、英文词、口述卡…"
+              className="cmdk-input"
+            />
+            <button type="button" className="bp-btn" onClick={onClose} aria-label="关闭搜索">
+              <X size={14} />
+            </button>
+          </div>
 
-        <div className="search-results">
-          {hits.length === 0 ? (
-            <div style={{ padding: 24, textAlign: 'center', color: 'var(--ink-3)' }}>
-              未找到匹配条目，请尝试输入元件名、标准号或故障现象。
-            </div>
-          ) : (
-            hits.map((h, idx) => (
-              <button
-                key={`${h.kind}-${h.id}`}
-                type="button"
-                className={`search-hit-btn ${idx === cursor ? 'selected' : ''}`}
-                onClick={() => {
-                  onSelectHit(h);
-                  onClose();
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                  <strong>{h.title}</strong>
-                  <span className="mono" style={{ fontSize: 11, color: 'var(--cobalt)' }}>
-                    {h.kind === 'kp' ? '知识点' : h.kind === 'ts' ? '排故树' : '挂载真题'}
-                  </span>
+          <Command.List className="cmdk-list">
+            {!query.trim() ? (
+              <div className="cmdk-empty-guide">
+                <div style={{ fontSize: 12.5, color: 'var(--ink-3)', marginBottom: 8 }}>
+                  高频现场热搜（点击直达）：
                 </div>
-                <div style={{ fontSize: 12, color: 'var(--ink-3)', margin: '2px 0' }}>{h.subtitle}</div>
-                <div style={{ fontSize: 12.5, color: 'var(--ink-2)' }}>{h.snippet}</div>
-              </button>
-            ))
-          )}
-        </div>
+                <div className="pill-row">
+                  {HOT_QUERIES.map((hq) => (
+                    <button
+                      key={hq}
+                      type="button"
+                      className="filter-pill"
+                      onClick={() => setQuery(hq)}
+                    >
+                      {hq}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : hits.length === 0 ? (
+              <Command.Empty className="cmdk-empty-guide">
+                未找到与 “{query}” 匹配的内容，试试搜英文词（如 Superheat / Pump-down）或故障码（10008 / E3）。
+              </Command.Empty>
+            ) : (
+              hits.map((h) => {
+                const km = KIND_META[h.kind];
+                return (
+                  <Command.Item
+                    key={`${h.kind}:${h.id}`}
+                    value={`${h.kind}:${h.id}:${h.title}`}
+                    onSelect={() => {
+                      onSelectHit(h);
+                      onClose();
+                    }}
+                    className="cmdk-item"
+                  >
+                    <div className="cmdk-item-top">
+                      <span className="cmdk-kind-pill">
+                        {km.icon} {km.label}
+                      </span>
+                      <strong>{h.title}</strong>
+                    </div>
+                    <div className="cmdk-item-sub">{h.subtitle}</div>
+                  </Command.Item>
+                );
+              })
+            )}
+          </Command.List>
+        </Command>
       </div>
     </div>
   );

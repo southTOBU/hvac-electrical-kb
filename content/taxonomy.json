@@ -1,131 +1,664 @@
 {
-  "version": 1,
-  "note": "知识体系骨架。每个知识点对应 content/kb/<domain>/<slug>.md，id = <domain>.<slug>。这里列出的知识点必须全部写出，id 不许改；可以在本领域新增知识点文件。questions 是第 2 轮开工时的挂题方案，写作者可在本领域内调整，调整后同步 frontmatter 和 questions/*.json。",
+  "version": "3.0-field-master",
   "domains": [
-    {"id": "fund", "title": "电工基础", "order": 1, "description": "电位、交流电、电磁、阻容感、功率因数、三相电和导线色标，是读懂后面所有设备的底子。", "kps": [
-      {"id": "fund.potential", "title": "电位、电压与电动势", "scope": "参考点与电位正负、电压是两点电位差、电动势方向；水路类比；现场说的对地电压是什么意思。", "questions": ["B56", "C03", "C05"]},
-      {"id": "fund.ohm", "title": "欧姆定律与测量中的应用", "scope": "U=IR、P=UI 在现场怎么用：电压降法找接触不良、电阻法判断开路短路、用电压电流估算负载；串联分压、并联分流；接触电阻为什么发热。", "questions": []},
-      {"id": "fund.ac", "title": "正弦交流电：三要素、有效值与峰值", "scope": "幅值、频率、初相；周期与角频率的关系；有效值与峰值；整流后直流电压为什么接近峰值（引出变频板母线电压）。", "questions": ["A05", "B37", "C40"]},
-      {"id": "fund.magnetism", "title": "磁场、电磁感应与电磁力", "scope": "铁磁材料与硅钢片、楞次定律、右手定则（发电）与左手定则（受力）、电磁力与电流和导体长度的关系；接触器线圈、电机、变压器的共同原理。", "questions": ["B20", "C17", "B59", "C18", "C04"]},
-      {"id": "fund.rlc", "title": "电阻、电感、电容在交直流中的表现", "scope": "感抗与容抗公式，直流下电容相当于开路、电感相当于短路，电压电流的超前滞后，RLC 串联电路的性质；电容隔直通交。", "questions": ["A06", "A07", "B51", "B50", "A12"]},
-      {"id": "fund.power-factor", "title": "有功、无功、视在功率与功率因数", "scope": "功率三角形与 cosφ；电容和电感只交换无功；电机、电感镇流器等感性负载功率因数低的原因；为后面的 PFC 和补偿电容做铺垫。", "questions": ["A11", "B74", "C44", "A13", "A16", "A17", "C02"]},
-      {"id": "fund.three-phase", "title": "三相电：星形、三角形与三相功率", "scope": "对称三相电源；线电压与相电压的关系和相位；星形与三角形负载；对称时中性线电流；三相功率公式；国内 380V/220V 与新西兰 400V/230V 的关系。", "questions": ["A10", "C42", "C43", "B23", "B30", "B67", "B52"]},
-      {"id": "fund.color-codes", "title": "导线颜色标识", "scope": "交流各相、中性线、保护线的颜色，直流正负极颜色；国标、IEC 60445 与 AS/NZS 3000 的对照；老设备颜色不可信，必须实测。", "questions": ["B29", "C41"]}
-    ]},
-    {"id": "motor", "title": "电机", "order": 2, "description": "暖通设备里转动的部件几乎都是电机：从单相风机到三相压缩机，再到 EC 直流风机。", "kps": [
-      {"id": "motor.rotating-field", "title": "旋转磁场、极数与同步转速", "scope": "三相绕组空间互差 120° 电角度产生旋转磁场，磁场在气隙里；同步转速与频率、极对数的关系；转子导体受力方向用左手定则。", "questions": ["A09", "C51", "B64", "A21", "B62", "B55"]},
-      {"id": "motor.slip", "title": "转差率与异步电机运行特性", "scope": "为什么叫异步；转差率定义与计算；负载变化时转速、电流的变化；堵转时会怎样。", "questions": ["B40", "C30"]},
-      {"id": "motor.speed-control", "title": "异步电机调速", "scope": "变极调速（笼型）、变频调速（暖通主流）、改变转差率（绕线转子）；风机水泵变频节能的道理。", "questions": ["B08", "C26"]},
-      {"id": "motor.insulation", "title": "电机绝缘结构与绝缘等级", "scope": "对地绝缘、相间绝缘、匝间绝缘；绝缘等级与允许温度；受潮、过热、老化对绝缘的影响。", "questions": ["B69", "C25"]},
-      {"id": "motor.starting", "title": "直接启动与降压启动", "scope": "启动电流为什么大；直接启动的条件；星三角、自耦变压器、串电阻降压启动的原理和电压电流转矩变化；软启动器与变频启动；启动时的负载要求。", "questions": ["B35", "B28", "B53", "B54", "B43", "A25", "C27", "C52", "B44", "B03", "B07"]},
-      {"id": "motor.wound-rotor", "title": "绕线转子电机：转子串电阻与频敏变阻器", "scope": "绕线转子结构、转子串电阻启动、频敏变阻器的原理和适用场合。", "questions": ["C29", "C35", "C36"]},
-      {"id": "motor.reversing", "title": "正反转、相序与防反接", "scope": "交换任意两相即反转；正反转回路的互锁；相序保护（涡旋压缩机反转的危害）；电机未停稳禁止反向接通。", "questions": ["A01"]},
-      {"id": "motor.single-phase-psc", "title": "单相 PSC 电机（永久分相电容电机）", "scope": "主绕组、副绕组和运行电容如何产生启动转矩；室内外风机和小型压缩机的应用；多速抽头接线；用电阻法和电流法判断；常见故障。", "questions": []},
-      {"id": "motor.cap-start", "title": "电容启动电机（CSIR 与 CSCR）", "scope": "启动电容加启动继电器或离心开关，启动后切出；CSCR 同时带运行电容；与 PSC 的对比；硬启动附件。", "questions": []},
-      {"id": "motor.ec", "title": "EC 电机（电子换向直流无刷电机）", "scope": "永磁转子加内置驱动板的结构；供电与调速信号（0-10V、PWM、总线）；效率优势；风机盘管和外机直流风机的应用；为什么不能按普通交流电机用电阻法判断。", "questions": []},
-      {"id": "motor.nameplate", "title": "电机铭牌与接线盒", "scope": "额定电压、电流、功率、功率因数、效率、绝缘等级、防护等级；接线盒星形与三角形连片；压缩机铭牌上 RLA、LRA 的含义和用法。", "questions": []}
-    ]},
-    {"id": "comp", "title": "压缩机电气", "order": 3, "description": "压缩机是空调里最贵、最怕烧的部件。判断绕组、启动元件和保护器是排故的基本功。", "kps": [
-      {"id": "comp.overview", "title": "压缩机电气概览", "scope": "单相定速、三相定速、变频直流三类压缩机在接线、启动方式和保护配置上的区别；端子标识。", "questions": []},
-      {"id": "comp.csr", "title": "单相压缩机 C/S/R 绕组判断", "scope": "用电阻法找公共端、启动端、运行端的方法和规律；开路、短路、接地的判断；端子接错的后果。", "questions": []},
-      {"id": "comp.start-devices", "title": "PTC 启动器与启动继电器", "scope": "PTC 启动器原理和冷却恢复时间；电流式、电压式（电位式）启动继电器的原理与接线；硬启动器。", "questions": []},
-      {"id": "comp.capacitors", "title": "启动电容与运行电容", "scope": "电解启动电容与薄膜运行电容的区别；容量、耐压与容差；双联电容端子；电容档测法和带载电流估算法；鼓包、漏液、容量衰减；放电。", "questions": []},
-      {"id": "comp.overload", "title": "压缩机过载保护器", "scope": "内置式与外置式保护器；按电流和温度动作的原理；动作后的复位时间；保护器断开时容易被误判成绕组开路。", "questions": []},
-      {"id": "comp.winding-test", "title": "压缩机绕组与绝缘判断", "scope": "三相绕组阻值平衡判断；对地绝缘测试的电压与合格标准；冷媒和冷冻油对绝缘读数的影响；开路、匝间短路、接地的区分。", "questions": []},
-      {"id": "comp.crankcase-heater", "title": "曲轴箱加热器", "scope": "作用（防冷媒迁移和液击）；带式、插入式、PTC 式；开机前预热要求；阻值和电流的测量；损坏后的影响。", "questions": []}
-    ]},
-    {"id": "ctrl", "title": "控制元件", "order": 4, "description": "接触器、继电器、温控器和各种开关组成控制回路，决定设备什么时候开、什么时候停。", "kps": [
-      {"id": "ctrl.contactor", "title": "交流接触器", "scope": "线圈、主触点、辅助触点、短路环、灭弧罩；线圈电压等级；吸合与释放；触点烧蚀的判断（触点压降测量）；家用外机单极接触器；选型与使用类别。", "questions": []},
-      {"id": "ctrl.thermal-relay", "title": "热继电器", "scope": "双金属片原理；整定电流怎么定；断相保护型；手动与自动复位；与断路器的分工。", "questions": ["B36", "A22"]},
-      {"id": "ctrl.relay", "title": "中间继电器、时间继电器与电压电流继电器", "scope": "中间继电器扩展触点、动作值不可调；时间继电器通电延时与断电延时；电压继电器并联、电流继电器串联；电路板上的小型继电器。", "questions": ["C38", "C39", "B70"]},
-      {"id": "ctrl.pilot-devices", "title": "主令电器：按钮、行程开关与转换开关", "scope": "按钮与颜色规定；行程开关的结构组成；微动开关的储能动作机构；万能转换开关；主令电器只发指令、不接主电路。", "questions": ["A02", "A18", "A24", "B15", "B17", "C37"]},
-      {"id": "ctrl.thermostat", "title": "温控器", "scope": "机械式（双金属、感温包）与电子式（NTC 加继电器）温控器；24V 温控器端子定义；线控器与遥控接收；回差与短周期启停。", "questions": []},
-      {"id": "ctrl.pressure-switch", "title": "高低压压力开关", "scope": "高压开关与低压开关的触点形式、动作方向和复位方式；设定值与回差；在安全回路中的位置；用通断档判断。", "questions": []},
-      {"id": "ctrl.solenoid-valve", "title": "电磁阀与线圈", "scope": "常闭与常开、直动与先导；线圈电压与阻值；通电吸力检查；线圈烧毁的原因；制冷系统中的液管电磁阀和旁通电磁阀。", "questions": []},
-      {"id": "ctrl.reversing-valve", "title": "四通阀线圈", "scope": "先导阀加主阀的结构；线圈通电对应制冷还是制热；线圈阻值和电压的检查；阀体卡死与线圈故障的区分。", "questions": []}
-    ]},
-    {"id": "prot", "title": "配电与保护电器", "order": 5, "description": "开关、熔断器、断路器和漏电保护器负责隔离和保护，选错了就会烧线、烧机甚至伤人。", "kps": [
-      {"id": "prot.overview", "title": "配电电器与控制电器", "scope": "配电电器与控制电器的区分；电器发热超温的原因；低压电器选用的基本原则。", "questions": ["B09", "B46"]},
-      {"id": "prot.arc", "title": "电弧与灭弧", "scope": "电弧怎么产生、有什么危害；低压电器的灭弧方法；接触器断开能力；拉闸出现电弧时的处理。", "questions": ["B45", "B49"]},
-      {"id": "prot.isolator", "title": "刀开关、隔离开关与组合开关", "scope": "开启式负荷开关、铁壳开关、熔断器式隔离开关、组合开关的用途和接线规矩；隔离开关不能带负荷操作；暖通外机旁的防水旋转隔离开关。", "questions": ["C45", "B47", "B48", "B57", "B24", "B19", "A26", "C22", "C23", "C31", "C32", "C33"]},
-      {"id": "prot.fuse", "title": "熔断器", "scope": "安秒特性；熔体材料与冶金效应；额定电压与灭弧；熔体额定电流的选择；多级熔断器的配合；螺旋式熔断器的接线；中性线和 PEN 线不准装熔断器。", "questions": ["B31", "B34", "B06", "B32", "B18", "B14", "B39", "B05", "B33", "B41", "C07", "C49", "C50"]},
-      {"id": "prot.breaker", "title": "低压断路器", "scope": "热脱扣与电磁脱扣；瞬时整定要躲过电机启动电流；末端短路时的灵敏度校验；跳闸后外壳发热说明什么；脱扣曲线类型；电动机保护断路器。", "questions": ["A23", "B68", "C06", "C08", "C34"]},
-      {"id": "prot.rcd", "title": "剩余电流保护器（漏电保护器）", "scope": "零序电流互感器原理；人身保护用的动作电流和时间；极数选择；AC、A、B 等类型与变频设备；试验按钮；误跳和拒动的原因。", "questions": ["B27", "C09"]},
-      {"id": "prot.capacitor-bank", "title": "电力电容器与无功补偿柜", "scope": "并联补偿电容器的作用；三角形接法；放电装置与再投入前的残压要求；禁止带电荷合闸；停电时的操作顺序；功率因数考核标准。", "questions": ["A15", "C16", "B21", "B60", "B73", "B65", "B72"]}
-    ]},
-    {"id": "inv", "title": "变频系统", "order": 6, "description": "变频空调把交流整成直流再逆变成可调频率的电去驱动压缩机，主板上的高压直流是最大的安全隐患。", "kps": [
-      {"id": "inv.semiconductors", "title": "二极管、稳压管、MOSFET 与 IGBT", "scope": "PN 结与整流二极管；稳压管工作在反向击穿区；场效应管是单极型器件；IGBT 的结构和用途；焊接弱电元件的电烙铁功率与防静电。", "questions": ["B13", "C10", "B11"]},
-      {"id": "inv.architecture", "title": "变频空调电控架构", "scope": "主回路框图：滤波、整流、PFC、直流母线、IPM 逆变、压缩机；控制部分：主控芯片、开关电源、通讯；与定频机的区别。", "questions": []},
-      {"id": "inv.rectifier", "title": "整流与滤波", "scope": "单相桥式整流和三相整流后的直流电压；滤波电容的作用；用二极管档测整流桥；整流桥击穿的表现。", "questions": []},
-      {"id": "inv.pfc", "title": "PFC 功率因数校正", "scope": "为什么要做 PFC（功率因数和谐波要求）；无源 PFC 电感与有源 PFC；有源 PFC 对母线电压的影响；PFC 电路故障的表现。", "questions": []},
-      {"id": "inv.dc-bus", "title": "直流母线与电解电容", "scope": "母线电压从哪里来；电解电容组；预充电限流电路；断电后的残余高压与放电确认；母线过压与欠压保护。", "questions": []},
-      {"id": "inv.ipm", "title": "IPM 模块与逆变", "scope": "六只 IGBT 组成三相全桥；PWM 调制原理；IPM 内置的驱动和保护；断电后用二极管档测 P、N 对 U、V、W；IPM 保护报警的常见真正原因。", "questions": []},
-      {"id": "inv.eev", "title": "电子膨胀阀", "scope": "步进电机结构与线圈接法；驱动电压；线圈阻值测量；上电复位时的声音；阀体卡死与线圈损坏的区分；与过热度控制的关系。", "questions": []}
-    ]},
-    {"id": "sens", "title": "传感器与通讯", "order": 7, "description": "温度、压力传感器是控制板的眼睛，通讯线是各部件之间的神经。", "kps": [
-      {"id": "sens.ntc", "title": "NTC 热敏电阻", "scope": "阻值随温度升高而下降；常见标称阻值与 B 值；查阻值温度表判断好坏；开路与短路对应的故障代码；离线测量方法。", "questions": []},
-      {"id": "sens.pressure-transducer", "title": "压力传感器", "scope": "三线比例式电压输出与两线 4-20mA 输出；引脚定义；带电测信号电压判断；与压力表读数对照校验；和压力开关的区别。", "questions": []},
-      {"id": "sens.signals", "title": "模拟量与开关量信号", "scope": "DI、DO、AI、AO；干接点与湿接点；0-10V 与 4-20mA 信号（4mA 起点用于断线检测）；信号线屏蔽、接地和走线。", "questions": []},
-      {"id": "sens.rs485", "title": "RS-485 总线", "scope": "差分传输与 A、B 线；两线半双工；手拉手拓扑、终端电阻和偏置电阻；节点数和距离限制；屏蔽层接地；常见接线错误与干扰问题。", "questions": []},
-      {"id": "sens.modbus", "title": "Modbus RTU 基础", "scope": "主从结构与从站地址；常用功能码；寄存器类型与地址偏移；波特率、校验位、停止位；CRC；对接时的常见问题。", "questions": []},
-      {"id": "sens.unit-comm", "title": "空调室内外机通讯", "scope": "定频机靠继电器和电源线控制，变频机靠串行通讯；家用变频分体机通讯线的常见形式（厂家差异大）；多联机通讯总线；通讯故障的排查要点。", "questions": []}
-    ]},
-    {"id": "draw", "title": "读图", "order": 8, "description": "看懂原理图和接线图，才能在柜子里顺着线找到故障点。", "kps": [
-      {"id": "draw.symbols", "title": "电气图形符号与文字符号", "scope": "常用图形符号；常用文字符号（QF、QS、FU、KM、KA、KT、FR、SB、SQ 等）及新版标准代号的变化；触点按未受激励状态绘制。", "questions": []},
-      {"id": "draw.control-circuit", "title": "控制回路：自锁、互锁与失压欠压保护", "scope": "启保停自锁回路逐步读懂；自锁如何实现失压保护；欠压保护；热继电器常闭触点在线圈回路中的位置；按钮互锁与接触器互锁。", "questions": ["C28", "C46", "C47"]},
-      {"id": "draw.typical-circuits", "title": "典型回路：正反转、星三角与顺序控制", "scope": "正反转双重互锁回路；星三角三接触器加时间继电器的动作时序；顺序启动联锁（如冷却塔、水泵、冷水机组的开机顺序）。", "questions": []},
-      {"id": "draw.wiring-diagram", "title": "原理图、接线图与端子图", "scope": "三种图的区别和用途；线号与端子号；端子排；按线号查线和现场核对接线的方法。", "questions": []},
-      {"id": "draw.hvac-schematic", "title": "空调电气原理图读法", "scope": "定频分体机电路（温控、压缩机、风机、电容、四通阀）；三相商用机组控制回路和串联安全链；读图顺序：电源、保护、控制、负载。", "questions": []}
-    ]},
-    {"id": "meter", "title": "仪表", "order": 9, "description": "万用表、钳形表、兆欧表的测法和读数判断，决定你能不能把故障说清楚。", "kps": [
-      {"id": "meter.analog-multimeter", "title": "指针式万用表与磁电式表头", "scope": "磁电式表头结构；为什么只能直接测直流电流；欧姆档刻度反向且不均匀；欧姆调零。", "questions": ["A03", "A04", "B16", "C24"]},
-      {"id": "meter.digital-multimeter", "title": "数字万用表", "scope": "各档位用途（交直流电压、电阻、通断、二极管、电容、频率、温度）；真有效值；低阻抗档与感应电压；电流插孔误测电压的危险；常见误判。", "questions": ["B25"]},
-      {"id": "meter.clamp", "title": "钳形电流表", "scope": "互感器式与霍尔式原理（能否测直流）；只钳一根导线；测启动电流与运行电流并对比铭牌；钳 L 和 N 测漏电流。", "questions": ["B38"]},
-      {"id": "meter.pt-ct", "title": "电流互感器与电压互感器", "scope": "电流互感器接近短路运行、二次侧严禁开路；电压互感器接近空载运行、二次侧严禁短路；二次侧接地。", "questions": ["C01", "B71"]},
-      {"id": "meter.megger", "title": "兆欧表（绝缘电阻测试）", "scope": "按设备电压选测试电压；L、E 端子接法；绝缘电阻合格标准；测前测后放电；测试前必须断开变频器和电子板；受潮和冷媒对读数的影响。", "questions": ["A14", "B66", "C13", "C14"]},
-      {"id": "meter.earth-tester", "title": "接地电阻测试仪", "scope": "三极法的接线与探针距离；指针式与数字式测试仪；测量条件；结果与接地电阻要求的对照。", "questions": ["C12"]},
-      {"id": "meter.energy-meter", "title": "电能表", "scope": "单相电能表接线；三相电能表与经电流互感器接入；读数与倍率。新考纲实操项目包含单相电能表带照明接线。", "questions": []},
-      {"id": "meter.safety-cat", "title": "仪表安全等级与正确使用", "scope": "测量类别 CAT II、III、IV 与电压等级；表笔与熔断器的要求；测前在已知电源上验表；档位用错的后果。", "questions": []}
-    ]},
-    {"id": "ts", "title": "故障排查", "order": 10, "description": "从症状出发，按顺序测量，一步步缩小范围直到定位故障。", "kps": [
-      {"id": "ts.method", "title": "排故方法论", "scope": "先问、再看、后测；由外到内、由简到繁；电压法、电阻法、电流法；分段排除；断电测量与带电测量的界线；记录与复测。", "questions": []}
-    ], "trees": [
-      {"id": "ts.compressor-hum", "title": "压缩机嗡嗡响但不转", "scope": "以单相定速机为主，兼顾三相机缺相。"},
-      {"id": "ts.outdoor-fan", "title": "外机风扇不转", "scope": "交流 PSC 风机与直流 EC 风机两类都要覆盖。"},
-      {"id": "ts.short-cycling", "title": "频繁启停", "scope": "电气原因为主（过载保护器、温控、压力开关、接触不良），冷媒原因指出方向即可。"},
-      {"id": "ts.contactor-chatter", "title": "接触器不吸合或抖动", "scope": "线圈电压、控制回路串联元件、电压跌落、机械卡阻。"},
-      {"id": "ts.trip-on-power", "title": "一上电就跳闸", "scope": "区分断路器跳和漏电保护器跳；压缩机、风机、电加热、线路、主板逐一排查。"},
-      {"id": "ts.no-power", "title": "整机不上电、无显示", "scope": "电源、保险管、开关电源、变压器、显示板与线控器。"},
-      {"id": "ts.comm-error", "title": "室内外机通讯故障", "scope": "家用变频分体机与多联机都要覆盖；接线、地址、干扰、板子。"},
-      {"id": "ts.inverter-protect", "title": "变频外机过流或 IPM 保护", "scope": "压缩机、IPM 模块、驱动电路、电源电压、散热、冷媒系统负荷过大。"},
-      {"id": "ts.no-heating", "title": "制热时不换向", "scope": "四通阀线圈、线圈供电、主板继电器、阀体卡死，以及外机温度传感器误判。"}
-    ]},
-    {"id": "safe", "title": "安全", "order": 11, "description": "断电挂牌、验电、放电、接地和选型。这些规矩每一条都是事故换来的。", "kps": [
-      {"id": "safe.organizational", "title": "组织措施与技术措施", "scope": "工作票、工作许可、工作监护、工作间断转移和终结制度；停电、验电、装设接地线、悬挂标示牌和装设遮栏；安全色与安全标志；有限空间作业要点；应急条例相关考点。", "questions": ["B02", "A20"]},
-      {"id": "safe.loto", "title": "断电、验电与上锁挂牌", "scope": "隔离点的确认；上锁挂牌的步骤；验电三步法（先在已知带电体上验表，再验被测设备，再回到已知带电体复验）；验电器的要求；暖通现场的隔离开关和配电箱上锁。", "questions": ["B58"]},
-      {"id": "safe.capacitor-discharge", "title": "电容放电", "scope": "运行电容、启动电容、变频母线电容、补偿电容的残余电压风险；放电方法和工具；放电后测量确认；等待时间以设备标识为准。", "questions": []},
-      {"id": "safe.earthing-systems", "title": "接地系统：TN、TT、IT 与 MEN", "scope": "系统字母的含义；TN-C、TN-S、TN-C-S 的区别；三相五线制；重复接地；新西兰 MEN 系统与国内体制的对应；PEN 线不准断开。", "questions": ["C19", "C20", "C21"]},
-      {"id": "safe.protective-earthing", "title": "保护接地与接地电阻", "scope": "保护接地为什么能保护人（人体电阻与接地电阻并联分流）；接地电阻要求；保护接零；等电位联结；室外机和金属管道的接地。", "questions": ["C15", "B63"]},
-      {"id": "safe.hazardous-areas", "title": "爆炸危险场所供电与防爆电气", "scope": "爆炸危险场所的供电方式；防爆标志；可燃冷媒（R32、R290 等）对电气安全的要求和维修注意事项。", "questions": ["A08", "C48"]},
-      {"id": "safe.selv", "title": "安全特低电压", "scope": "特低电压的限值；安全电压等级；特殊场所应选用的电压；安全隔离变压器；暖通 24V 控制回路属于什么。", "questions": ["B22", "B04"]},
-      {"id": "safe.wire-sizing", "title": "线径与保护器选型", "scope": "导线载流量与敷设方式、环境温度的关系；长线路电压降校核；保护器额定值与导线载流量的配合；一台外机的选型示例；导线连接方式。", "questions": []},
-      {"id": "safe.tools-cables", "title": "手持电动工具与移动电缆", "scope": "Ⅰ、Ⅱ、Ⅲ类工具的区别；移动设备电源线的类型；使用前检查；配合漏电保护器使用。", "questions": ["B26", "A19"]},
-      {"id": "safe.wiring-practices", "title": "室内配线与照明安全", "scope": "穿管导线不准有接头；螺口灯头接线；开关控制相线；照明分路要求；屏护装置；导线连接与绝缘恢复。", "questions": ["C11", "B42", "B12", "B61"]},
-      {"id": "safe.temporary-power", "title": "临时用电", "scope": "临时用电采用 TN-S 系统；三级配电、两级保护；一机一闸一漏一箱；临时用电方案与档案。新考纲新增内容。", "questions": []},
-      {"id": "safe.lightning", "title": "防雷与防静电", "scope": "避雷针、避雷带、避雷线、避雷器（电涌保护器）的作用；屋面设备防雷；架空线路电杆；静电的危害与防护。", "questions": ["B10", "B01"]},
-      {"id": "safe.first-aid", "title": "触电急救", "scope": "低压和高压触电时让触电者脱离电源的方法与禁忌；判断意识和呼吸；心肺复苏与 AED 要点（以现行急救指南为准）。", "questions": ["A27"]}
-    ]},
-    {"id": "bas", "title": "中央空调与楼宇控制", "order": 12, "description": "冷水机组、水泵、风柜、风机盘管和 VAV 由 DDC 控制器联动，通过 BACnet 等协议接入楼宇自控系统。", "kps": [
-      {"id": "bas.overview", "title": "中央空调系统构成", "scope": "冷源、冷冻水与冷却水循环、末端设备；与多联机和分体机的对比；系统里有哪些电气设备。", "questions": []},
-      {"id": "bas.chiller", "title": "冷水机组电气与控制", "scope": "压缩机类型与启动方式；开机联锁顺序（冷却塔、冷却泵、冷冻泵、水流开关确认后启主机）；机组保护项目；控制柜组成。", "questions": []},
-      {"id": "bas.pumps-towers", "title": "水泵、冷却塔与变频控制", "scope": "水泵电机的启动与变频控制；压差控制；冷却塔风机按水温控制；风机水泵的相似定律；变频器常用参数。", "questions": []},
-      {"id": "bas.ahu", "title": "空调箱（AHU）控制", "scope": "送风温度控制与水阀调节；新风、回风、排风阀联动；过滤网压差开关；防冻保护；送风机变频；风机运行状态反馈。", "questions": []},
-      {"id": "bas.fcu", "title": "风机盘管", "scope": "三速 PSC 风机的抽头接线；通断型与比例型电动水阀；温控器接线；EC 风机盘管；常见故障。", "questions": []},
-      {"id": "bas.vav", "title": "变风量（VAV）系统", "scope": "VAV 末端的组成（风阀执行器、风量传感器、再热）；压力无关型控制；送风静压控制；末端控制器接线与通讯。", "questions": []},
-      {"id": "bas.ddc", "title": "DDC 控制器与控制逻辑", "scope": "DDC 点位类型；PID 控制与参数整定的思路；时间表、联锁和报警；点表的读法；现场 I/O 检查方法。", "questions": []},
-      {"id": "bas.plc", "title": "PLC 与触摸屏基础", "scope": "PLC 的组成；梯形图与继电器控制回路的对应；输入输出接线（源型与漏型）；触摸屏；与 DDC 的区别。新考纲要求的内容。", "questions": []},
-      {"id": "bas.bacnet", "title": "BACnet 协议基础", "scope": "对象、属性和服务；BACnet/IP 与 MS/TP；设备实例号；与 Modbus 的对比。", "questions": []},
-      {"id": "bas.vrf", "title": "多联机（VRF）电控", "scope": "室外机、室内机与通讯总线；地址设定；集中控制器与楼控网关；电源线与通讯线分开；常见电气问题。", "questions": []}
-    ]}
+    {
+      "id": "mind",
+      "title": "老师傅排故心法",
+      "description": "把 15 年顶级商业维修师傅的隐性直觉显性化为 6 套可执行现场排故算法。",
+      "order": 0,
+      "kps": [
+        {
+          "id": "mind.five-senses-30s",
+          "title": "五感前哨 30 秒：未掏仪表先判半壁江山"
+        },
+        {
+          "id": "mind.three-realms-cut",
+          "title": "风/水 → 电 → 氟三界切割铁律"
+        },
+        {
+          "id": "mind.half-split-search",
+          "title": "二分法切中点：4 笔锁定 20 个串联保护断口"
+        },
+        {
+          "id": "mind.cross-verify",
+          "title": "四角能量守恒交叉验真：拆穿传感器假报警"
+        },
+        {
+          "id": "mind.murderer-vs-victim",
+          "title": "替罪羊 vs 真凶二阶追凶：拒绝沦为换件工"
+        },
+        {
+          "id": "mind.cost-irreversible-gate",
+          "title": "测量成本梯度与不可逆操作红线"
+        }
+      ]
+    },
+    {
+      "id": "ref",
+      "title": "制冷热力与冷媒",
+      "description": "打通饱和 P-T、压焓图、过热度与过冷度九宫格、TXV/EEV、主流冷媒滑移及 CO₂ 临界边界。",
+      "order": 1,
+      "kps": [
+        {
+          "id": "ref.heat-pt",
+          "title": "显热、潜热与冷媒饱和压力—温度铁律"
+        },
+        {
+          "id": "ref.ph-cycle",
+          "title": "压焓图（lg P-h）四区演变与能量账本"
+        },
+        {
+          "id": "ref.sh-sc-matrix",
+          "title": "过热度（SH）与过冷度（SC）九宫格定诊矩阵"
+        },
+        {
+          "id": "ref.txv-eev",
+          "title": "热力膨胀阀（TXV）三力平衡与电子膨胀阀（EEV）"
+        },
+        {
+          "id": "ref.refrigerants-co2",
+          "title": "主流冷媒滑移充注、R32 防爆与跨临界 CO₂ 边界"
+        },
+        {
+          "id": "ref.oil-return",
+          "title": "POE 冷冻油吸湿酸蚀、回油弯与跑油预防"
+        },
+        {
+          "id": "ref.non-condensables",
+          "title": "不凝性气体（混空气）静态饱和温差判读"
+        },
+        {
+          "id": "ref.compressor-mech",
+          "title": "涡旋、半封闭活塞、螺杆与磁悬浮机械结构及液击抱轴"
+        }
+      ]
+    },
+    {
+      "id": "craft",
+      "title": "焊枪真空硬工艺",
+      "description": "掌握扩口扭矩、充氮保护银焊、氮气分级保压、500 Microns 深度抽空与定量充注规范。",
+      "order": 2,
+      "kps": [
+        {
+          "id": "craft.copper-flare-swage",
+          "title": "切管、倒角、45° 扩喇叭口与涨管防漏铁律"
+        },
+        {
+          "id": "craft.nitrogen-brazing",
+          "title": "充氮保护银钎焊（OFN Purge）全流程与防氧化皮"
+        },
+        {
+          "id": "craft.pressure-test",
+          "title": "高纯氮气分级保压检漏与环境温差补偿"
+        },
+        {
+          "id": "craft.deep-vacuum",
+          "title": "双级真空泵、500 Microns 微米表与衰减曲线判读"
+        },
+        {
+          "id": "craft.recovery-charging",
+          "title": "冷媒回收 80% 红线与电子秤液态定量充注"
+        },
+        {
+          "id": "craft.hotwork-confined",
+          "title": "商业机房动火证、感烟隔离与冷媒缺氧防线"
+        }
+      ]
+    },
+    {
+      "id": "chiller",
+      "title": "大冷机与水力报警",
+      "description": "商用冷水机组水压差、趋近温差、螺杆滑阀油路、离心喘振、VRF 与开利/麦克维尔报警实战。",
+      "order": 3,
+      "kps": [
+        {
+          "id": "chiller.hydronics-flow",
+          "title": "冷冻/冷却水压差流量、Y 型过滤器与水泵气蚀"
+        },
+        {
+          "id": "chiller.approach-temp",
+          "title": "趋近温差（Approach ΔT）：一招拆穿结垢与缺水"
+        },
+        {
+          "id": "chiller.screw-capacity-oil",
+          "title": "螺杆机能量滑阀加卸载与油压差回路排故"
+        },
+        {
+          "id": "chiller.centrifugal-maglev",
+          "title": "离心机导叶喘振急救与磁悬浮断电备电红线"
+        },
+        {
+          "id": "chiller.air-modular-freeze",
+          "title": "风冷模块热泵板式换热器防冻裂与冬季化霜"
+        },
+        {
+          "id": "chiller.oem-alarms",
+          "title": "开利 TouchPilot、麦克维尔与国祥高频报警及复位铁律"
+        },
+        {
+          "id": "chiller.vrf-diagnostics",
+          "title": "商业 VRF 多联机分歧管均油、四通阀串气与外机排故"
+        },
+        {
+          "id": "chiller.seasonal-pm",
+          "title": "商业冷冻站换季 PM 标准流程与双语工单留痕"
+        }
+      ]
+    },
+    {
+      "id": "coldchain",
+      "title": "商超冷链与突围",
+      "description": "对齐商超冷链与新西兰 42.2% 刚需：并联机组、Pump-down 抽空停机、化霜、温控器与 CO₂ Booster。",
+      "order": 4,
+      "kps": [
+        {
+          "id": "coldchain.coolroom-freezer",
+          "title": "高温保鲜库与低温冷冻库系统边界及平衡窗"
+        },
+        {
+          "id": "coldchain.parallel-racks",
+          "title": "比泽尔/谷轮商超并联机组吸气阶梯与均油排故"
+        },
+        {
+          "id": "coldchain.pumpdown-cycle",
+          "title": "抽空停机（Pump-down）电气控制链与内漏短周期"
+        },
+        {
+          "id": "coldchain.defrost-sequence",
+          "title": "电热/热气化霜四步时序、终止探头与滴水延时"
+        },
+        {
+          "id": "coldchain.display-cases-ctrl",
+          "title": "超市风幕柜/岛柜结冰不冷与通用冷库温控器参数"
+        },
+        {
+          "id": "coldchain.co2-booster-nz",
+          "title": "新西兰跨临界 CO₂ Booster 并联架构与高压泄放"
+        },
+        {
+          "id": "coldchain.field-interview-playbook",
+          "title": "60 秒看仓库验尸与中英双轨 20 秒面试绝杀口述"
+        }
+      ]
+    },
+    {
+      "id": "fund",
+      "title": "电工基础",
+      "description": "电位、交流电、电磁、阻容感、功率因数、三相电和导线色标，是读懂后面所有设备的底子。",
+      "order": 5,
+      "kps": [
+        {
+          "id": "fund.potential",
+          "title": "电位、电压与电动势"
+        },
+        {
+          "id": "fund.ohm",
+          "title": "欧姆定律与测量中的应用"
+        },
+        {
+          "id": "fund.ac",
+          "title": "正弦交流电：三要素、有效值与峰值"
+        },
+        {
+          "id": "fund.rlc",
+          "title": "电阻、电感、电容在交直流中的表现"
+        },
+        {
+          "id": "fund.power-factor",
+          "title": "有功、无功、视在功率与功率因数"
+        },
+        {
+          "id": "fund.three-phase",
+          "title": "三相电：星形、三角形与三相功率"
+        },
+        {
+          "id": "fund.color-codes",
+          "title": "导线颜色标识"
+        }
+      ]
+    },
+    {
+      "id": "motor",
+      "title": "电机",
+      "description": "暖通设备里转动的部件几乎都是电机：从单相风机到三相压缩机，再到 EC 直流风机。",
+      "order": 6,
+      "kps": [
+        {
+          "id": "motor.rotating-field",
+          "title": "旋转磁场、极数与同步转速"
+        },
+        {
+          "id": "motor.slip",
+          "title": "转差率与异步电机运行特性"
+        },
+        {
+          "id": "motor.speed-control",
+          "title": "异步电机调速"
+        },
+        {
+          "id": "motor.insulation",
+          "title": "电机绝缘结构与绝缘等级"
+        },
+        {
+          "id": "motor.starting",
+          "title": "直接启动与降压启动"
+        },
+        {
+          "id": "motor.reversing",
+          "title": "正反转、相序与防反接"
+        },
+        {
+          "id": "motor.single-phase-psc",
+          "title": "单相 PSC 电机（永久分相电容电机）"
+        },
+        {
+          "id": "motor.cap-start",
+          "title": "电容启动电机（CSIR 与 CSCR）"
+        },
+        {
+          "id": "motor.ec",
+          "title": "EC 电机（电子换向直流无刷电机）"
+        },
+        {
+          "id": "motor.nameplate",
+          "title": "电机铭牌与接线盒"
+        }
+      ]
+    },
+    {
+      "id": "comp",
+      "title": "压缩机电气",
+      "description": "压缩机是空调里最贵、最怕烧的部件。判断绕组、启动元件和保护器是排故的基本功。",
+      "order": 7,
+      "kps": [
+        {
+          "id": "comp.overview",
+          "title": "压缩机电气概览"
+        },
+        {
+          "id": "comp.csr",
+          "title": "单相压缩机 C/S/R 绕组判断"
+        },
+        {
+          "id": "comp.start-devices",
+          "title": "PTC 启动器与启动继电器"
+        },
+        {
+          "id": "comp.capacitors",
+          "title": "启动电容与运行电容"
+        },
+        {
+          "id": "comp.overload",
+          "title": "压缩机过载保护器"
+        },
+        {
+          "id": "comp.winding-test",
+          "title": "压缩机绕组与绝缘判断"
+        },
+        {
+          "id": "comp.crankcase-heater",
+          "title": "曲轴箱加热器"
+        }
+      ]
+    },
+    {
+      "id": "ctrl",
+      "title": "控制元件",
+      "description": "接触器、继电器、温控器和各种开关组成控制回路，决定设备什么时候开、什么时候停。",
+      "order": 8,
+      "kps": [
+        {
+          "id": "ctrl.contactor",
+          "title": "交流接触器"
+        },
+        {
+          "id": "ctrl.thermal-relay",
+          "title": "热继电器"
+        },
+        {
+          "id": "ctrl.relay",
+          "title": "中间继电器、时间继电器与电压电流继电器"
+        },
+        {
+          "id": "ctrl.thermostat",
+          "title": "温控器"
+        },
+        {
+          "id": "ctrl.pressure-switch",
+          "title": "高低压压力开关"
+        },
+        {
+          "id": "ctrl.solenoid-valve",
+          "title": "电磁阀与线圈"
+        },
+        {
+          "id": "ctrl.reversing-valve",
+          "title": "四通阀线圈"
+        }
+      ]
+    },
+    {
+      "id": "prot",
+      "title": "配电与保护电器",
+      "description": "开关、熔断器、断路器和漏电保护器负责隔离和保护，选错了就会烧线、烧机甚至伤人。",
+      "order": 9,
+      "kps": [
+        {
+          "id": "prot.overview",
+          "title": "配电电器与控制电器"
+        },
+        {
+          "id": "prot.isolator",
+          "title": "刀开关、隔离开关与组合开关"
+        },
+        {
+          "id": "prot.fuse",
+          "title": "熔断器"
+        },
+        {
+          "id": "prot.breaker",
+          "title": "低压断路器"
+        },
+        {
+          "id": "prot.rcd",
+          "title": "剩余电流保护器（漏电保护器）"
+        }
+      ]
+    },
+    {
+      "id": "inv",
+      "title": "变频系统",
+      "description": "变频空调把交流整成直流再逆变成可调频率的电去驱动压缩机，主板上的高压直流是最大的安全隐患。",
+      "order": 10,
+      "kps": [
+        {
+          "id": "inv.architecture",
+          "title": "变频空调电控架构"
+        },
+        {
+          "id": "inv.rectifier",
+          "title": "整流与滤波"
+        },
+        {
+          "id": "inv.pfc",
+          "title": "PFC 功率因数校正"
+        },
+        {
+          "id": "inv.dc-bus",
+          "title": "直流母线与电解电容"
+        },
+        {
+          "id": "inv.ipm",
+          "title": "IPM 模块与逆变"
+        },
+        {
+          "id": "inv.eev",
+          "title": "电子膨胀阀"
+        }
+      ]
+    },
+    {
+      "id": "sens",
+      "title": "传感器与通讯",
+      "description": "温度、压力传感器是控制板的眼睛，通讯线是各部件之间的神经。",
+      "order": 11,
+      "kps": [
+        {
+          "id": "sens.ntc",
+          "title": "NTC 热敏电阻"
+        },
+        {
+          "id": "sens.pressure-transducer",
+          "title": "压力传感器"
+        },
+        {
+          "id": "sens.signals",
+          "title": "模拟量与开关量信号"
+        },
+        {
+          "id": "sens.rs485",
+          "title": "RS-485 总线"
+        },
+        {
+          "id": "sens.modbus",
+          "title": "Modbus RTU 基础"
+        },
+        {
+          "id": "sens.unit-comm",
+          "title": "空调室内外机通讯"
+        }
+      ]
+    },
+    {
+      "id": "draw",
+      "title": "读图",
+      "description": "看懂原理图和接线图，才能在柜子里顺着线找到故障点。",
+      "order": 12,
+      "kps": [
+        {
+          "id": "draw.symbols",
+          "title": "电气图形符号与文字符号"
+        },
+        {
+          "id": "draw.control-circuit",
+          "title": "控制回路：自锁、互锁与失压欠压保护"
+        },
+        {
+          "id": "draw.typical-circuits",
+          "title": "典型回路：正反转、星三角与顺序控制"
+        },
+        {
+          "id": "draw.wiring-diagram",
+          "title": "原理图、接线图与端子图"
+        },
+        {
+          "id": "draw.hvac-schematic",
+          "title": "空调电气原理图读法"
+        }
+      ]
+    },
+    {
+      "id": "meter",
+      "title": "仪表",
+      "description": "万用表、钳形表、兆欧表的测法和读数判断，决定你能不能把故障说清楚。",
+      "order": 13,
+      "kps": [
+        {
+          "id": "meter.digital-multimeter",
+          "title": "数字万用表"
+        },
+        {
+          "id": "meter.clamp",
+          "title": "钳形电流表"
+        },
+        {
+          "id": "meter.megger",
+          "title": "兆欧表（绝缘电阻测试）"
+        },
+        {
+          "id": "meter.safety-cat",
+          "title": "仪表安全等级与正确使用"
+        }
+      ]
+    },
+    {
+      "id": "ts",
+      "title": "故障排查",
+      "description": "从症状出发，按顺序测量，一步步缩小范围直到定位故障。",
+      "order": 14,
+      "kps": [
+        {
+          "id": "ts.method",
+          "title": "排故方法论"
+        }
+      ],
+      "trees": [
+        {
+          "id": "ts.compressor-hum",
+          "title": "压缩机嗡嗡响但不转",
+          "scope": "以单相定速机为主，兼顾三相机缺相。"
+        },
+        {
+          "id": "ts.outdoor-fan",
+          "title": "外机风扇不转",
+          "scope": "交流 PSC 风机与直流 EC 风机两类都要覆盖。"
+        },
+        {
+          "id": "ts.short-cycling",
+          "title": "频繁启停",
+          "scope": "电气原因为主（过载保护器、温控、压力开关、接触不良），冷媒原因指出方向即可。"
+        },
+        {
+          "id": "ts.contactor-chatter",
+          "title": "接触器不吸合或抖动",
+          "scope": "线圈电压、控制回路串联元件、电压跌落、机械卡阻。"
+        },
+        {
+          "id": "ts.trip-on-power",
+          "title": "一上电就跳闸",
+          "scope": "区分断路器跳和漏电保护器跳；压缩机、风机、电加热、线路、主板逐一排查。"
+        },
+        {
+          "id": "ts.no-power",
+          "title": "整机不上电、无显示",
+          "scope": "电源、保险管、开关电源、变压器、显示板与线控器。"
+        },
+        {
+          "id": "ts.comm-error",
+          "title": "室内外机通讯故障",
+          "scope": "家用变频分体机与多联机都要覆盖；接线、地址、干扰、板子。"
+        },
+        {
+          "id": "ts.inverter-protect",
+          "title": "变频外机过流或 IPM 保护",
+          "scope": "压缩机、IPM 模块、驱动电路、电源电压、散热、冷媒系统负荷过大。"
+        },
+        {
+          "id": "ts.no-heating",
+          "title": "制热时不换向",
+          "scope": "四通阀线圈、线圈供电、主板继电器、阀体卡死，以及外机温度传感器误判。"
+        },
+        {
+          "id": "ts.txv-vs-charge",
+          "title": "制冷差：区分缺冷媒 vs 膨胀阀脏堵/感温包失效"
+        },
+        {
+          "id": "ts.high-head-pressure",
+          "title": "冷水机/商空冷凝高压跳机报警"
+        },
+        {
+          "id": "ts.chiller-flow-alarm",
+          "title": "冷水机组开机断水/水流开关报警"
+        },
+        {
+          "id": "ts.chiller-oil-fault",
+          "title": "螺杆机油压差低/油位报警锁机"
+        },
+        {
+          "id": "ts.liquid-slugging-low-sh",
+          "title": "吸气过热度过低与压缩机回液结霜液击"
+        },
+        {
+          "id": "ts.coolroom-high-temp",
+          "title": "超市冷库/风幕柜降温困难与盘管结冰"
+        },
+        {
+          "id": "ts.pumpdown-short-cycle",
+          "title": "冷库抽空停机后频繁短周期重启"
+        },
+        {
+          "id": "ts.vrf-oil-return",
+          "title": "商用 VRF 多联机排气超温与四通阀/回油异常"
+        }
+      ]
+    },
+    {
+      "id": "safe",
+      "title": "安全",
+      "description": "断电挂牌、验电、放电、接地和选型。这些规矩每一条都是事故换来的。",
+      "order": 15,
+      "kps": [
+        {
+          "id": "safe.loto",
+          "title": "断电、验电与上锁挂牌"
+        },
+        {
+          "id": "safe.capacitor-discharge",
+          "title": "电容放电"
+        },
+        {
+          "id": "safe.earthing-systems",
+          "title": "接地系统：TN、TT、IT 与 MEN"
+        },
+        {
+          "id": "safe.protective-earthing",
+          "title": "保护接地与接地电阻"
+        },
+        {
+          "id": "safe.hazardous-areas",
+          "title": "爆炸危险场所供电与防爆电气"
+        },
+        {
+          "id": "safe.selv",
+          "title": "安全特低电压"
+        },
+        {
+          "id": "safe.wire-sizing",
+          "title": "线径与保护器选型"
+        },
+        {
+          "id": "safe.first-aid",
+          "title": "触电急救"
+        }
+      ]
+    },
+    {
+      "id": "bas",
+      "title": "中央空调与楼宇控制",
+      "description": "冷水机组、水泵、风柜、风机盘管和 VAV 由 DDC 控制器联动，通过 BACnet 等协议接入楼宇自控系统。",
+      "order": 16,
+      "kps": [
+        {
+          "id": "bas.overview",
+          "title": "中央空调系统构成"
+        },
+        {
+          "id": "bas.chiller",
+          "title": "冷水机组电气与控制"
+        },
+        {
+          "id": "bas.pumps-towers",
+          "title": "水泵、冷却塔与变频控制"
+        },
+        {
+          "id": "bas.ahu",
+          "title": "空调箱（AHU）控制"
+        },
+        {
+          "id": "bas.fcu",
+          "title": "风机盘管"
+        },
+        {
+          "id": "bas.vav",
+          "title": "变风量（VAV）系统"
+        },
+        {
+          "id": "bas.ddc",
+          "title": "DDC 控制器与控制逻辑"
+        },
+        {
+          "id": "bas.plc",
+          "title": "PLC 与触摸屏基础"
+        },
+        {
+          "id": "bas.bacnet",
+          "title": "BACnet 协议基础"
+        },
+        {
+          "id": "bas.vrf",
+          "title": "多联机（VRF）电控"
+        }
+      ]
+    }
   ]
 }

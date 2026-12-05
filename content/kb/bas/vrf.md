@@ -5,7 +5,6 @@ summary: 梳理商用多联机一拖多室外机、室内机群与通讯总线�
 level: 2
 prereqs: [inv.architecture, inv.eev, sens.unit-comm, bas.overview]
 related: [bas.bacnet, sens.modbus, prot.rcd, comp.crankcase-heater]
-questions: []
 tags: [多联机, VRF, VRV, 地址拨码, 集中控制器, 统一供电]
 safety: high
 ---

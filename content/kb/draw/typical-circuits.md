@@ -5,7 +5,6 @@ summary: 拆解正反转双重互锁、星三角三接触器加时间继电器�
 level: 2
 prereqs: [motor.starting, motor.reversing, ctrl.relay, draw.control-circuit]
 related: [draw.hvac-schematic, draw.wiring-diagram, bas.chiller]
-questions: []
 tags: [正反转双重互锁, 星三角控制图, 时间继电器时序, 顺序联锁, 二次原理图]
 safety: high
 ---

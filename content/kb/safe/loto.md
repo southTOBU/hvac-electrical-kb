@@ -4,8 +4,7 @@ title: 断电、验电与上锁挂牌
 summary: 检修前切断可视隔离点、一人一锁一牌锁死能量源，并用“已知活电—被测端—复验活电”验电三步法确认零电压。
 level: 1
 prereqs: [prot.isolator, meter.safety-cat]
-related: [safe.organizational, safe.capacitor-discharge, ctrl.contactor, fund.color-codes]
-questions: [B58]
+related: [safe.capacitor-discharge, ctrl.contactor, fund.color-codes]
 tags: [上锁挂牌, LOTO, 验电三步法, Prove-Test-Prove, 验电器]
 safety: high
 ---
@@ -60,10 +59,6 @@ safety: high
 分体机与多联机外机“没设就地隔离开关”时怎么安全做 LOTO？
 1. 去室内配电箱找到对应空开拉下，套上几块钱一只的**卡扣式微型断路器安全锁夹（Pin-in / Pin-out MCB Lockout）**锁上你的挂锁（如果老式配电箱实在卡不上锁夹，在确认安全断电后拆脱空开下口相线并用绝缘压线帽封死包扎，锁好配电箱门并留人看守）；
 2. 爬出外机后，依然把所有电线先当成“活电”看待，老老实实走完 **Prove — Test — Prove 验电三步法** 再下螺丝刀！
-
-## 考点与易错
-
-**[[Q:B58]] 高压验电器的发光电压不应高于额定电压的百分之多少。** 选 **`25`**（C）%！想明白安全逻辑：报警门槛当然要足够灵敏才保命——额定 10kV 的验电器，哪怕母线上只有 2.5kV（25%）电压也必须立刻发光滴滴叫提醒你“有电别碰”！要是要等到 75% 才亮，几千伏早把人电死了。
 
 ## 记忆口诀
 

@@ -1,20 +1,20 @@
 import React from 'react';
-import { KP_BY_ID, QUESTION_BY_ID, TS_BY_ID } from '../data/contentStore';
+import { KP_BY_ID, TS_BY_ID } from '../data/contentStore';
 
 interface MarkdownSheetProps {
   markdown: string;
   footnotes: Record<string, string>;
   onSelectKp: (kpId: string) => void;
   onSelectTs: (tsId: string) => void;
-  onSelectQuestion: (qId: string) => void;
 }
 
 const CALLOUT_LABELS: Record<string, { cls: string; title: string }> = {
   DANGER: { cls: 'danger', title: 'DANGER · 致命高危红线' },
   WARNING: { cls: 'warning', title: 'WARNING · 操作安全警告' },
-  TIP: { cls: 'tip', title: 'TIP · 现场排故绝活' },
+  TIP: { cls: 'tip', title: 'TIP · 老师傅现场绝活' },
   NOTE: { cls: 'note', title: 'NOTE · 工程技术说明' },
-  NZ: { cls: 'nz', title: 'CN GB ↔ AS/NZS 3000 标准对照' },
+  NZ: { cls: 'nz', title: 'CN GB ↔ AS/NZS 3000/5149 标准对照' },
+  INTERVIEW: { cls: 'interview', title: 'INTERVIEW · 现场/面试 20 秒口述话术' },
 };
 
 export const MarkdownSheet: React.FC<MarkdownSheetProps> = ({
@@ -22,37 +22,18 @@ export const MarkdownSheet: React.FC<MarkdownSheetProps> = ({
   footnotes,
   onSelectKp,
   onSelectTs,
-  onSelectQuestion,
 }) => {
   const renderInline = (text: string, keyPrefix: string): React.ReactNode[] => {
-    const pattern =
-      /(\[\[[^\]]+\]\]|`[^`]+`|\*\*[^*]+\*\*|〔待核实[^〕]*〕|\[\^\w+\])/g;
+    const pattern = /(\[\[[^\]]+\]\]|`[^`]+`|\*\*[^*]+\*\*|〔待核实[^〕]*〕|\[\^\w+\])/g;
     const parts = text.split(pattern);
 
     return parts.map((part, idx) => {
       if (!part) return null;
       const key = `${keyPrefix}-${idx}`;
 
-      // Wiki link [[...]]
       if (part.startsWith('[[') && part.endsWith(']]')) {
         const inner = part.slice(2, -2);
         const [rawTarget, alias] = inner.split('|').map((s) => s.trim());
-
-        if (rawTarget.startsWith('Q:')) {
-          const qId = rawTarget.slice(2).trim();
-          const qObj = QUESTION_BY_ID[qId];
-          return (
-            <button
-              key={key}
-              type="button"
-              className="inline-ref q-ref"
-              title={qObj ? qObj.stem : `查看考题 ${qId}`}
-              onClick={() => onSelectQuestion(qId)}
-            >
-              {alias || `题 ${qId}`}
-            </button>
-          );
-        }
 
         if (TS_BY_ID[rawTarget]) {
           const ts = TS_BY_ID[rawTarget];
@@ -83,18 +64,15 @@ export const MarkdownSheet: React.FC<MarkdownSheetProps> = ({
         );
       }
 
-      // Inline code
       if (part.startsWith('`') && part.endsWith('`')) {
         return <code key={key}>{part.slice(1, -1)}</code>;
       }
 
-      // Bold **...** (may also contain nested [[...]] links!)
       if (part.startsWith('**') && part.endsWith('**')) {
         const inner = part.slice(2, -2);
         return <strong key={key}>{renderInline(inner, `${key}-b`)}</strong>;
       }
 
-      // Epistemic unverified marker 〔待核实...〕
       if (part.startsWith('〔待核实') && part.endsWith('〕')) {
         return (
           <span key={key} className="unverified-tag">
@@ -103,7 +81,6 @@ export const MarkdownSheet: React.FC<MarkdownSheetProps> = ({
         );
       }
 
-      // Footnote ref [^1]
       if (part.startsWith('[^') && part.endsWith(']')) {
         const fnKey = part.slice(2, -1);
         return (
@@ -135,7 +112,6 @@ export const MarkdownSheet: React.FC<MarkdownSheetProps> = ({
       continue;
     }
 
-    // Code block ```
     if (line.trim().startsWith('```')) {
       const codeLines: string[] = [];
       i += 1;
@@ -152,7 +128,6 @@ export const MarkdownSheet: React.FC<MarkdownSheetProps> = ({
       continue;
     }
 
-    // Headings ## / ### / ####
     const hMatch = line.match(/^(#{2,4})\s+(.+)$/);
     if (hMatch) {
       const level = hMatch[1].length;
@@ -172,57 +147,55 @@ export const MarkdownSheet: React.FC<MarkdownSheetProps> = ({
       continue;
     }
 
-    // Blockquote / Callout > [!TYPE]
     if (line.trim().startsWith('>')) {
       const quoteLines: string[] = [];
       while (i < lines.length && lines[i].trim().startsWith('>')) {
         quoteLines.push(lines[i].replace(/^\s*>\s?/, ''));
         i += 1;
       }
-      const first = quoteLines[0] ?? '';
-      const calloutMatch = first.match(/^\[!(DANGER|WARNING|TIP|NOTE|NZ)\]\s*(.*)$/);
-      if (calloutMatch) {
-        const kind = calloutMatch[1];
-        const restFirst = calloutMatch[2];
-        const spec = CALLOUT_LABELS[kind] ?? CALLOUT_LABELS.NOTE;
-        const bodyLines = restFirst ? [restFirst, ...quoteLines.slice(1)] : quoteLines.slice(1);
+      const first = quoteLines[0]?.trim() || '';
+      const calloutMatch = first.match(/^\[!([A-Z]+)\]$/);
+      if (calloutMatch && CALLOUT_LABELS[calloutMatch[1]]) {
+        const meta = CALLOUT_LABELS[calloutMatch[1]];
+        const bodyLines = quoteLines.slice(1).filter((l) => l.trim() !== '');
         blocks.push(
-          <aside key={`co-${i}`} className={`bp-callout ${spec.cls}`}>
-            <div className="bp-callout-hdr">{spec.title}</div>
-            {bodyLines
-              .filter((l) => l.trim().length > 0)
-              .map((bl, bi) => (
-                <p key={bi}>{renderInline(bl, `co-${i}-${bi}`)}</p>
-              ))}
-          </aside>
+          <div key={`callout-${i}`} className={`bp-callout ${meta.cls}`}>
+            <div className="bp-callout-hdr">{meta.title}</div>
+            {bodyLines.map((bl, bi) => (
+              <p key={bi} style={{ margin: bi === bodyLines.length - 1 ? 0 : '0 0 8px' }}>
+                {renderInline(bl, `co-${i}-${bi}`)}
+              </p>
+            ))}
+          </div>
         );
       } else {
         blocks.push(
-          <aside key={`bq-${i}`} className="bp-callout note">
-            {quoteLines.map((bl, bi) => (
-              <p key={bi}>{renderInline(bl, `bq-${i}-${bi}`)}</p>
+          <blockquote key={`bq-${i}`} className="bp-callout note">
+            {quoteLines.map((ql, qi) => (
+              <p key={qi} style={{ margin: qi === quoteLines.length - 1 ? 0 : '0 0 6px' }}>
+                {renderInline(ql, `bq-${i}-${qi}`)}
+              </p>
             ))}
-          </aside>
+          </blockquote>
         );
       }
       continue;
     }
 
-    // Markdown Table
-    if (line.includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|/.test(lines[i + 1])) {
-      const parseRow = (r: string) =>
-        r
-          .trim()
-          .replace(/^\||\|$/g, '')
-          .split('|')
-          .map((c) => c.trim());
-      const headers = parseRow(lines[i]);
-      i += 2; // skip separator
-      const rows: string[][] = [];
-      while (i < lines.length && lines[i].includes('|') && lines[i].trim() !== '') {
-        rows.push(parseRow(lines[i]));
+    if (line.trim().startsWith('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|/.test(lines[i + 1])) {
+      const tableLines: string[] = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        tableLines.push(lines[i].trim());
         i += 1;
       }
+      const parseRow = (row: string) =>
+        row
+          .replace(/^\|/, '')
+          .replace(/\|$/, '')
+          .split('|')
+          .map((c) => c.trim());
+      const headers = parseRow(tableLines[0]);
+      const rows = tableLines.slice(2).map(parseRow);
       blocks.push(
         <div key={`tbl-${i}`} className="bp-table-wrap">
           <table className="bp-table">
@@ -248,60 +221,70 @@ export const MarkdownSheet: React.FC<MarkdownSheetProps> = ({
       continue;
     }
 
-    // Unordered or Ordered List
-    if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
-      const isOrdered = /^\s*\d+\.\s+/.test(line);
+    if (/^\s*[-*]\s+/.test(line)) {
       const items: string[] = [];
-      while (i < lines.length && (/^\s*([-*]|\d+\.)\s+/.test(lines[i]) || /^\s{2,}\S/.test(lines[i]))) {
-        if (/^\s*([-*]|\d+\.)\s+/.test(lines[i])) {
-          items.push(lines[i].replace(/^\s*([-*]|\d+\.)\s+/, '').trim());
-        } else if (items.length > 0) {
-          items[items.length - 1] += ' ' + lines[i].trim();
-        }
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^\s*[-*]\s+/, '').trim());
         i += 1;
       }
-      const ListTag = isOrdered ? 'ol' : 'ul';
       blocks.push(
-        <ListTag key={`lst-${i}`}>
-          {items.map((it, li) => (
-            <li key={li}>{renderInline(it, `li-${i}-${li}`)}</li>
+        <ul key={`ul-${i}`} className="bp-list">
+          {items.map((it, ii) => (
+            <li key={ii}>{renderInline(it, `li-${i}-${ii}`)}</li>
           ))}
-        </ListTag>
+        </ul>
       );
       continue;
     }
 
-    // Paragraph
+    if (/^\s*\d+\.\s+/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^\s*\d+\.\s+/, '').trim());
+        i += 1;
+      }
+      blocks.push(
+        <ol key={`ol-${i}`} className="bp-list">
+          {items.map((it, ii) => (
+            <li key={ii}>{renderInline(it, `oli-${i}-${ii}`)}</li>
+          ))}
+        </ol>
+      );
+      continue;
+    }
+
     const paraLines: string[] = [];
     while (
       i < lines.length &&
       lines[i].trim() !== '' &&
       !lines[i].trim().startsWith('#') &&
-      !lines[i].trim().startsWith('```') &&
       !lines[i].trim().startsWith('>') &&
-      !/^\s*([-*]|\d+\.)\s+/.test(lines[i]) &&
-      !(lines[i].includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|/.test(lines[i + 1]))
+      !lines[i].trim().startsWith('```') &&
+      !lines[i].trim().startsWith('|') &&
+      !/^\s*[-*]\s+/.test(lines[i]) &&
+      !/^\s*\d+\.\s+/.test(lines[i])
     ) {
       paraLines.push(lines[i].trim());
       i += 1;
     }
-    blocks.push(
-      <p key={`p-${i}`}>{renderInline(paraLines.join(' '), `p-${i}`)}</p>
-    );
+    blocks.push(<p key={`p-${i}`}>{renderInline(paraLines.join(' '), `p-${i}`)}</p>);
   }
 
   const fnEntries = Object.entries(footnotes);
 
   return (
-    <div className="md-sheet">
+    <div className="bp-prose">
       {blocks}
       {fnEntries.length > 0 && (
-        <section style={{ marginTop: 32, paddingTop: 14, borderTop: '1px solid var(--rule)' }}>
-          <h2 style={{ fontSize: 16, marginTop: 0 }}>参考依据与标准出处</h2>
-          <ol style={{ fontSize: 13, color: 'var(--ink-3)', paddingLeft: 20 }}>
-            {fnEntries.map(([num, txt]) => (
-              <li key={num} id={`fn-${num}`} style={{ marginBottom: 4 }}>
-                {txt}
+        <section className="bp-footnotes">
+          <div className="bp-fn-hdr mono">参考依据与标准出处</div>
+          <ol className="bp-fn-list">
+            {fnEntries.map(([key, val]) => (
+              <li key={key} id={`fn-${key}`}>
+                <span className="mono" style={{ color: 'var(--cobalt)', marginRight: 6 }}>
+                  [{key}]
+                </span>
+                {val}
               </li>
             ))}
           </ol>

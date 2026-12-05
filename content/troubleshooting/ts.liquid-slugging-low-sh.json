@@ -1,0 +1,257 @@
+{
+  "id": "ts.liquid-slugging-low-sh",
+  "title": "吸气过热度过低与压缩机回液结霜液击",
+  "summary": "定位蒸发风量不足、感温包脱落、膨胀阀卡大、EEV 传感器漂移、过充冷媒与停机迁移冷启动液击。",
+  "appliesTo": "冷库冷风机、商用分体机/风管机、冷水机组及带机械 TXV 或电子膨胀阀 EEV 的制冷系统",
+  "level": 2,
+  "kps": [
+    "ref.sh-sc-matrix",
+    "comp.crankcase-heater",
+    "inv.eev",
+    "sens.ntc",
+    "coldchain.pumpdown-cycle"
+  ],
+  "symptoms": "压缩机吸气总管及曲轴箱壳体大面积结白霜、甚至压缩机发出“哐哐”金属液击敲击声，排气温度极低（仅比环境高十几度），曲轴箱视液镜翻滚泡沫或润滑油发白稀释。",
+  "safety": [
+    "压缩机正在发生剧烈金属液击敲击声时必须立即拍停急停或拉闸断电！液体不可压缩，继续运转数秒即可打碎涡旋盘或拉断连杆引发爆炸性损坏！",
+    "检查蒸发器风机电机、电控板 EEV 线圈及曲轴箱加热带电流前，须穿戴绝缘手套并遵守断电 LOTO 规程。"
+  ],
+  "faults": [
+    {
+      "id": "evap-fan-or-dirty-coil",
+      "title": "蒸发器风机停转或翅片严重脏堵/结冰（风量丧失）",
+      "likelihood": "high",
+      "explanation": "蒸发器风机电容烧坏、电机跳闸、或者翅片及过滤网被灰尘/厚冰彻底糊死，空气热量送不到盘管里，液态冷媒来不及吸热沸腾直接顺着吸气管倒灌回压缩机。",
+      "fix": "修复故障蒸发风机（换电容/风机）、彻底化霜并冲洗盘管翅片与滤网，恢复额定风量后复测吸气过热度恢复至 5～8K。",
+      "kps": [
+        "coldchain.display-cases-ctrl",
+        "comp.capacitors"
+      ]
+    },
+    {
+      "id": "txv-bulb-loose-or-uninsulated",
+      "title": "TXV 感温包从吸气管松脱或保温棉破损受热",
+      "likelihood": "high",
+      "explanation": "捆扎感温包的铜带松脱掉落悬在温暖空气里，或未用保温棉包严被暖风直吹，感温包误以为回气极热从而拼命把膨胀阀顶到最大开度，大量生液态冷媒直接灌穿蒸发器。",
+      "fix": "打磨清洁水平吸气管表面，将感温包按 4 点或 8 点钟方向用不锈钢喉箍死死紧贴管壁并用闭孔橡塑保温棉彻底包严防空气对流。",
+      "kps": [
+        "ref.sh-sc-matrix",
+        "coldchain.field-interview-playbook"
+      ]
+    },
+    {
+      "id": "txv-oversized-or-stuck-open",
+      "title": "膨胀阀选型过大、阀针卡大或过热度螺杆调反",
+      "likelihood": "medium",
+      "explanation": "感温包安装与风量全正常，但 TXV 阀芯卡在全开位、阀门吨位远超冷机负荷、或人为把过热度调节螺杆逆时针拧到底导致弹簧失效，即便把感温包放进冰水也关不小供液。",
+      "fix": "尝试顺时针微调过热度调节杆观察 SH 上升响应；若无效则回收冷媒更换匹配吨位的膨胀阀芯/整阀。",
+      "kps": [
+        "ref.sh-sc-matrix",
+        "coldchain.coolroom-freezer"
+      ]
+    },
+    {
+      "id": "eev-driver-or-sensor-drift",
+      "title": "电子膨胀阀（EEV）卡大或吸气 NTC/压力传感器漂移欺骗主板",
+      "likelihood": "medium",
+      "explanation": "主板依赖“吸气温度 NTC - 蒸发压力换算 SST”计算电子膨胀阀过热度；若吸气 NTC 阻值漂移虚高（实际 0℃ 它报 +15℃），或 EEV 步进电机缺相卡在大开度位，主板会疯狂开大阀门引发致命回液。",
+      "fix": "比对主板吸气传感器显示与实测温度/压力表偏差，更换漂移传感器；断电测 EEV 五/六线步进线圈阻值或重新上电校零。",
+      "kps": [
+        "inv.eev",
+        "sens.ntc"
+      ]
+    },
+    {
+      "id": "overcharge-refrigerant",
+      "title": "系统冷媒过量充注",
+      "likelihood": "medium",
+      "explanation": "此前修机反复盲目补氟造成系统冷媒总量严重超标，大量液态冷媒拥堵在冷凝器推高高压与过冷度（SC >12K），同时压迫蒸发器与吸气端出现低过热度回液高电流。",
+      "fix": "用冷媒回收机按标准逐步放出多余冷媒，直至冷凝过冷度 SC 回落至 4～8K、吸气过热度稳定在 5～8K。",
+      "kps": [
+        "ref.sh-sc-matrix",
+        "coldchain.field-interview-playbook"
+      ]
+    },
+    {
+      "id": "crankcase-heater-migration",
+      "title": "停机冷媒迁移至油池引发冷启动瞬间奔油液击",
+      "likelihood": "medium",
+      "explanation": "仅发生在长时间停机（或冬季夜间）刚启动后的前 30～90 秒：因为曲轴箱加热带断路或物业拉总闸停电致液态冷媒迁入油底，启动瞬间暴沸泡沫液击，跑稳十分钟后过热度其实正常。",
+      "fix": "测量更换损坏的曲轴箱加热器并恢复长通电保温；配合启用 Pump-down 抽空停机控制彻底杜绝停机冷媒迁移。",
+      "kps": [
+        "comp.crankcase-heater",
+        "coldchain.pumpdown-cycle"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-startup-vs-steady",
+      "title": "观察回液结霜与异响出现的时间窗口（冷启动瞬态 vs 稳态持续）",
+      "instrument": "visual",
+      "mode": "运行阶段与视液镜跟踪观察",
+      "live": true,
+      "how": "记录冷机刚刚启机前 60 秒的曲轴箱油镜起泡/敲击声，与连续运行 15 分钟稳态后吸气管结霜与过热度对比。",
+      "safety": "听诊液击敲击声时随时手按急停开关准备保护性切断。",
+      "cost": 1,
+      "normal": "启机平稳无敲击起泡，运行 15 分钟吸气管微凉凝露而不结白霜",
+      "outcomes": {
+        "crankcase-heater-migration": "仅在冷启动前 30～90 秒疯狂起白沫、发敲击声，跑稳 10 分钟后泡沫消失且吸气管结霜退去！"
+      }
+    },
+    {
+      "id": "t-evap-airflow-visual",
+      "title": "检查蒸发器风机运转风量及盘管结霜/脏堵状态",
+      "instrument": "visual",
+      "mode": "风机出风与盘管目视检查",
+      "live": true,
+      "how": "进入冷库或打开内机面板，核对所有蒸发风机是否全速转动吹风，查看翅片及回风过滤网是否被灰尘油污或实心冰块封死。",
+      "safety": "冷库地面湿滑防滑倒，手勿伸入风机风叶保护罩。",
+      "cost": 1,
+      "normal": "风机全部全速出风强劲，蒸发器翅片洁净通透仅见薄霜或均匀凝露",
+      "outcomes": {
+        "evap-fan-or-dirty-coil": "蒸发器风机不转/慢转，或翅片表面糊满厚灰、厚冰 brick 完全挡死风道"
+      }
+    },
+    {
+      "id": "t-crankcase-heater",
+      "title": "待机状态下钳测曲轴箱加热器电流并摸底壳温度",
+      "instrument": "clamp",
+      "mode": "微电流钳形表（AC A）+ 红外测温",
+      "live": true,
+      "how": "压缩机停机待机且总闸合闸时，钳测曲轴箱加热带引线电流并红外对比压缩机底部油池与顶部壳体温度。",
+      "safety": "带电钳表只钳单根细线，戴绝缘手套。",
+      "cost": 2,
+      "normal": "待机加热器电流 0.15～0.6 A，底壳油池比环温高约 10～15 ℃",
+      "outcomes": {
+        "crankcase-heater-migration": "曲轴箱加热带工作电流为 0.00 A（或曾被拉断总闸），底部油池冰凉与环境同温！"
+      }
+    },
+    {
+      "id": "t-sh-sc-steady",
+      "title": "稳态测量吸气过热度 SH、过冷度 SC 及压缩机运行电流",
+      "instrument": "gauge",
+      "mode": "高低压歧管表 + 温度探头 + 钳表",
+      "live": true,
+      "how": "在风量正常前提下读高低压换算 SST/SCT，测吸气管/液管温度算 SH、SC，同步钳测压缩机运行电流。",
+      "safety": "佩戴护目镜与防冻手套防冷媒喷溅。",
+      "cost": 2,
+      "normal": "SH 在 5～8 K、SC 在 4～8 K，电流在 RLA 以内",
+      "outcomes": {
+        "txv-bulb-loose-or-uninsulated": "SH 跌至 0～2 K（回气结霜），高压与 SC 正常偏低，排气温度大幅偏低",
+        "txv-oversized-or-stuck-open": "SH 跌至 0～2 K（回气结霜），高压与 SC 正常或偏低",
+        "eev-driver-or-sensor-drift": "SH 跌至 0～2 K（回气结霜），高压与 SC 正常或偏低",
+        "overcharge-refrigerant": "SH 极低（0～2 K）的同时，高压极高、过冷度 SC 飙破 13～20 K，运行电流显著超 RLA！"
+      }
+    },
+    {
+      "id": "t-txv-bulb-mount",
+      "title": "检查机械 TXV 感温包捆扎紧固度、方位及保温包裹",
+      "instrument": "visual",
+      "mode": "近距离外观与手感检查",
+      "live": false,
+      "how": "扒开吸气管保温层观察膨胀阀感温包是否脱开管壁悬空、装在最底部存油 6 点位置，或保温层破损暴露在热风里（注：若为 EEV 机型则查感温探头套管）。",
+      "safety": "",
+      "cost": 1,
+      "normal": "感温包紧贴水平吸气管 4 点或 8 点位置、卡箍锁紧且保温棉严密密封（或为 EEV 机型）",
+      "outcomes": {
+        "txv-bulb-loose-or-uninsulated": "感温包卡箍松脱悬空挂在空中，或完全没包保温棉被热空气直接烘烤！",
+        "eev-driver-or-sensor-drift": "本机使用电子膨胀阀（EEV），无机械感温包，由吸气传感器+驱动步进控制"
+      }
+    },
+    {
+      "id": "t-txv-ice-water-test",
+      "title": "将 TXV 感温包拆下浸入 0℃ 冰水杯观察能否关小阀门",
+      "instrument": "other",
+      "mode": "冰水热力标定试验",
+      "live": true,
+      "how": "保持系统运转，解下 TXV 感温包直接浸入装满碎冰水的杯中 1 分钟，盯紧低压吸气压力与回气过热度 SH 是否随之升高。",
+      "safety": "操作时小心避开旋转风机与高温管，试完务必将感温包重新绑牢包保温。",
+      "cost": 2,
+      "normal": "感温包遇 0℃ 冰水后 TXV 迅速关小，吸气压力明显下拉、SH 在 1 分钟内升破 6 K",
+      "outcomes": {
+        "txv-oversized-or-stuck-open": "感温包泡在冰水里超过 1 分钟，吸气压力与过热度 SH 依然纹丝不动贴在 0～1 K（阀芯卡开或完全调反失灵）！"
+      }
+    },
+    {
+      "id": "t-eev-sensor-check",
+      "title": "核对主板吸气传感器显示偏差及断电测 EEV 步进线圈阻值",
+      "instrument": "multimeter",
+      "mode": "表面测温比对 + 断电欧姆档",
+      "live": true,
+      "how": "在控制屏读出吸气温度 NTC 读数对比手持贴管温度计；再断电拔掉 EEV 插件用欧姆档测公共端对 4 组步进相线直流电阻。",
+      "safety": "测主板与插件插拔前须断电并等待变频直流电容放净电。",
+      "cost": 2,
+      "normal": "主板吸气读数与实测管温误差 <1.5 K，EEV 各相绕组阻值相等（典型 40～100 Ω）",
+      "outcomes": {
+        "eev-driver-or-sensor-drift": "主板显示的吸气温度比管壁真实冰凉温度虚高 10～20 ℃（NTC 漂移骗主板开大阀），或 EEV 步进线圈某相开路 OL 卡死！"
+      }
+    }
+  ],
+  "tree": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "test": "t-startup-vs-steady",
+        "why": "遇到压缩机结霜敲击，先按“瞬间”还是“持续”一刀劈开！冷启动刚 1 分钟泡沫敲击多半是停机冷媒迁移，持续回液才查风霜与膨胀阀。",
+        "branches": [
+          { "when": "仅冷启动前 1 分钟翻白沫液击，跑稳后恢复正常", "next": "n2" },
+          { "when": "稳定运行十余分钟仍持续结霜且吸气过热度过低", "next": "n3" }
+        ]
+      },
+      "n2": {
+        "test": "t-crankcase-heater",
+        "why": "确认曲轴箱加热器在停机时是否真有电流发热捂热油池。",
+        "branches": [
+          { "when": "待机加热器电流 0A 或油池冰冷", "next": "f:crankcase-heater-migration" },
+          { "when": "加热器完全正常，稳态其实仍轻微回液", "next": "n3" }
+        ]
+      },
+      "n3": {
+        "test": "t-evap-airflow-visual",
+        "why": "持续回液第一 suspects 永远是蒸发侧风量！先不接表，直接看蒸发风机转没转、盘管堵没堵死。",
+        "branches": [
+          { "when": "蒸发风机停转或盘管彻底被脏污/冰块堵死", "next": "f:evap-fan-or-dirty-coil" },
+          { "when": "蒸发风机风量强劲且翅片洁净通透", "next": "n4" }
+        ]
+      },
+      "n4": {
+        "test": "t-sh-sc-steady",
+        "why": "风量没问题还回液，用双表看 SC（过冷度）立刻筛出“系统过充冷媒”，过充时 SC 必然暴高并伴随高压高电流。",
+        "branches": [
+          { "when": "低 SH 配极高 SC（>12K）、高压与电流双高", "next": "f:overcharge-refrigerant" },
+          { "when": "低 SH 但高压与 SC 正常偏低（故障在节流控制）", "next": "n5" }
+        ]
+      },
+      "n5": {
+        "test": "t-txv-bulb-mount",
+        "why": "锁定节流元件过供液后，区分系统用的是 EEV 还是机械 TXV；若为 TXV，先看感温包有没有松脱没包保温。",
+        "branches": [
+          { "when": "TXV 感温包松脱悬空或无保温受热", "next": "f:txv-bulb-loose-or-uninsulated" },
+          { "when": "TXV 感温包捆扎保温严密仍持续回液", "next": "n6" },
+          { "when": "本机为电子膨胀阀（EEV）架构", "next": "n7" }
+        ]
+      },
+      "n6": {
+        "test": "t-txv-ice-water-test",
+        "why": "感温包绑得好好的还回液，用 0℃ 冰水浸泡感温包看阀芯还听不听使唤。",
+        "branches": [
+          { "when": "泡冰水超过 1 分钟吸气压力仍不动（阀卡开/调反）", "next": "f:txv-oversized-or-stuck-open" },
+          { "when": "泡冰水有效但复装发现紧固/隔热仍有漏洞", "next": "f:txv-bulb-loose-or-uninsulated" }
+        ]
+      },
+      "n7": {
+        "test": "t-eev-sensor-check",
+        "why": "电子膨胀阀回液必查两处：主板吸气温度传感器有没有漂移虚高欺骗主板，以及步进线圈是否断相卡住。",
+        "branches": [
+          { "when": "吸气 NTC 读数虚高或 EEV 线圈断相", "next": "f:eev-driver-or-sensor-drift" },
+          { "when": "传感器与线圈均正常，实为冷媒过量充注", "next": "f:overcharge-refrigerant" }
+        ]
+      }
+    }
+  },
+  "sources": [
+    "艾默生（Emerson / Copeland）压缩机应用指南：液击（Liquid Slugging）与回液根因鉴别",
+    "丹佛斯（Danfoss）TXV 感温包安装定位与过热度调试规范"
+  ]
+}

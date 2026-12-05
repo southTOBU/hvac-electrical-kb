@@ -5,7 +5,6 @@ summary: 掌握螺杆与离心冷水机组的启动方式、铁打的“塔—�
 level: 2
 prereqs: [motor.starting, comp.overview, ctrl.pressure-switch, bas.overview]
 related: [bas.pumps-towers, bas.ddc, draw.typical-circuits, comp.crankcase-heater]
-questions: []
 tags: [冷水机组, 螺杆机, 离心机, 开机联锁顺序, 水流开关, 防冻保护]
 safety: high
 ---

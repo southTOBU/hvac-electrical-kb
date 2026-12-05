@@ -5,7 +5,6 @@ summary: 梳理冷热源、冷冻水循环、冷却水循环与空气末端四�
 level: 1
 prereqs: [fund.three-phase, motor.rotating-field]
 related: [bas.chiller, bas.pumps-towers, bas.ahu, bas.fcu, bas.vav, bas.vrf]
-questions: []
 tags: [中央空调系统, 冷冻水循环, 冷却水循环, 水机与氟机, 楼宇自控]
 safety: none
 ---

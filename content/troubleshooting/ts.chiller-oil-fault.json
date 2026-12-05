@@ -1,0 +1,246 @@
+{
+  "id": "ts.chiller-oil-fault",
+  "title": "螺杆机油压差低/油位报警锁机",
+  "summary": "定位螺杆冷水机油分缺油、油滤堵塞、加热器失效致冷媒稀释奔油、供油电磁阀卡死及油压差开关误报。",
+  "appliesTo": "半封闭螺杆式冷水机组（Bitzer / Hanbell / York / Carrier）及带油压差保护的大型机头",
+  "level": 3,
+  "kps": [
+    "bas.chiller",
+    "comp.crankcase-heater",
+    "ctrl.solenoid-valve",
+    "ref.oil-return",
+    "coldchain.parallel-racks"
+  ],
+  "symptoms": "螺杆压缩机无法启动并提示“油温低预热等待”；或者运行几分钟至半小时后突然触发“油压差低 / 油位报警（Oil Level / Oil ΔP Fault）”强制锁机。",
+  "safety": [
+    "油分离器与油路处于高压（1.2～2.0 MPa）且油温高达 60～90℃！拆卸任何油过滤器或油压表口前必须先对压缩机隔离并完全泄压冷却，谨防高温热油喷射重度烫伤！",
+    "严禁在未查明油路前反复强行复位启动或短接油位/油压差开关！螺杆转子失油干磨几秒钟即可全机抱轴报废。"
+  ],
+  "faults": [
+    {
+      "id": "oil-filter-clogged",
+      "title": "内置或外置油过滤器脏堵（压降过大）",
+      "likelihood": "high",
+      "explanation": "系统内杂质或碳化油泥糊死油过滤器滤芯，虽然油分离器底部油位充足、压力也高，但流经油滤芯后压力暴跌，无法在轴承处建立有效供油压差触发保护。",
+      "fix": "隔离并泄压后更换全新原厂油过滤器滤芯（注意核对滤芯精度及 O 形密封圈），放净脏油并补足同型号 POE/矿物冷冻油。",
+      "kps": [
+        "ref.oil-return",
+        "bas.chiller"
+      ]
+    },
+    {
+      "id": "oil-level-low-loss",
+      "title": "系统真实缺油（回油不良或漏失）",
+      "likelihood": "high",
+      "explanation": "由于低负荷长期运行、蒸发器回油管路存油或曾经修漏放氟带走冷冻油，油分离器底部存油耗尽，视液镜空空如也导致吸空报警。",
+      "fix": "核查油分底部及管路并适量补加同品牌同黏度冷冻油至视液镜 1/2～2/3 处；同时排查低负荷回油策略与蒸发器过热度。",
+      "kps": [
+        "ref.oil-return",
+        "coldchain.parallel-racks"
+      ]
+    },
+    {
+      "id": "refrigerant-flooding-oil",
+      "title": "冷媒大量溶解稀释冷冻油（开机翻白沫奔油）",
+      "likelihood": "medium",
+      "explanation": "停机期间大量液态冷媒迁移并溶入油槽，或膨胀阀控制过低造成回液；开机降压一瞬间冷冻油像开香槟一样沸腾起满镜白沫，油压无法建立并把油全吹进系统。",
+      "fix": "检查修复曲轴箱油加热器与预热联锁、恢复液管电磁阀停机关闭及核对蒸发器吸气过热度 ≥5K。",
+      "kps": [
+        "comp.crankcase-heater",
+        "coldchain.pumpdown-cycle"
+      ]
+    },
+    {
+      "id": "oil-heater-fault-cold-oil",
+      "title": "油槽加热器烧断或断电刚送电未预热",
+      "likelihood": "medium",
+      "explanation": "插入式油加热棒开路烧毁、接触器未供电或刚合总电闸未等够 8～12 小时，油温低于安全阈值（油温未比环境高 ≥10℃），控制屏直接拒绝启动并报油温低故障。",
+      "fix": "断电测油加热棒直流电阻与 500V 绝缘，更换烧断的加热棒；冬季断电后再上电务必待油槽连续预热满 8～12 小时再开机。",
+      "kps": [
+        "comp.crankcase-heater",
+        "bas.chiller"
+      ]
+    },
+    {
+      "id": "oil-solenoid-or-float-stuck",
+      "title": "供油电磁阀线圈烧毁或阀芯卡闭",
+      "likelihood": "medium",
+      "explanation": "外置油分到螺杆压机间的供油电磁阀线圈断路、未得电或阀内脏堵卡闭，造成油分里装满油却死活进不到压机轴承腔。",
+      "fix": "测供油电磁阀供电与线圈阻值，套强磁试开或泄压拆洗、更换供油电磁阀组件。",
+      "kps": [
+        "ctrl.solenoid-valve",
+        "coldchain.parallel-racks"
+      ]
+    },
+    {
+      "id": "oil-dp-switch-or-sensor",
+      "title": "光电油位开关或油压差传感器误报警",
+      "likelihood": "low",
+      "explanation": "机械压力表实测油滤后供油压差完全充足、视液镜油液清澈满镜，但光电油位开关镜片挂污或电子压差传感器漂移给主板输出虚假断油报警。",
+      "fix": "核对传感器电源及触点信号，泄压擦拭/更换光学油位探头或校准油压差传感器。",
+      "kps": [
+        "sens.pressure-transducer",
+        "coldchain.parallel-racks"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-oil-sight-glass",
+      "title": "观察油分离器及压缩机视液镜油位与气泡状态",
+      "instrument": "visual",
+      "mode": "视液镜强光手电目视",
+      "live": true,
+      "how": "用手电贴近油分离器上下视液镜及机头油镜，观察停机静置与运行前 60 秒内的油面高度和清晰度。",
+      "safety": "保持身体侧向站在视液镜旁，勿正对压紧法兰。",
+      "cost": 1,
+      "normal": "油液清澈琥珀色无泡沫，静置油面稳定在视液镜 1/2～2/3 线",
+      "outcomes": {
+        "oil-level-low-loss": "无论开机还是停机，油分视液镜完全见底无油（<1/4 或全空）",
+        "refrigerant-flooding-oil": "开机降压瞬间油镜剧烈翻滚浓厚乳白色泡沫，液位忽高忽低随后冲空",
+        "oil-heater-fault-cold-oil": "视液镜看似满油甚至偏高分层（冷媒沉在油底），油体冰凉粘稠"
+      }
+    },
+    {
+      "id": "t-oil-temp-heater",
+      "title": "查控制屏油温读数并钳测油加热器待机电流",
+      "instrument": "clamp",
+      "mode": "微电流钳形表 + 面板温度读数",
+      "live": true,
+      "how": "在压机停机待机状态下读主机控制屏油槽温度（对比环温/冷凝温度），并用高分辨率钳形表单独钳测插入式油加热棒引线电流。",
+      "safety": "在控制柜内操作戴绝缘手套，只钳单根加热引线。",
+      "cost": 1,
+      "normal": "待机油温比环温高 ≥10℃（典型 35～50℃），加热棒通电工作电流正常（0.5～1.5A）",
+      "outcomes": {
+        "refrigerant-flooding-oil": "油温极低与环境同温（仅 10～15℃），钳测加热器电流为 0.00 A 或加热继电器未闭合",
+        "oil-heater-fault-cold-oil": "油温读数逼近冷冰环境温度（<20℃），且加热器供电端有电但实测电流 0.00 A！"
+      }
+    },
+    {
+      "id": "t-oil-heater-ohm",
+      "title": "断电测油加热棒直流电阻与 500V 对壳绝缘",
+      "instrument": "multimeter",
+      "mode": "欧姆档（Ω）+ 500V 兆欧档",
+      "live": false,
+      "how": "断电上锁验电后拆开油加热器端子线，测两线阻值对照 R = U²/P 估算值，并用 500V 兆欧表测对压缩机壳绝缘电阻。",
+      "safety": "",
+      "cost": 2,
+      "normal": "电阻符合功率计算值（如 200W/220V 约 242 Ω），对壳绝缘 ≥ 5 MΩ",
+      "outcomes": {
+        "oil-heater-fault-cold-oil": "加热棒两线开路（OL）烧断，或对壳绝缘击穿漏电导致加热器空开跳闸"
+      }
+    },
+    {
+      "id": "t-oil-dp-gauge",
+      "title": "双表头实测油过滤网前后压力与供油压差",
+      "instrument": "gauge",
+      "mode": "精密耐震压力表（油滤前/油滤后/吸气）",
+      "live": true,
+      "how": "分别接入油分离器（油滤前）、油滤出口（进入轴承前）与吸气检修角阀，运行测“油滤前后压差”和“油滤后 - 吸气压力”。",
+      "safety": "热油压表管务必拧紧并戴长袖防烫耐油手套护目镜，泄压务必缓慢！",
+      "cost": 3,
+      "normal": "油滤前后压降 < 0.5 bar；供油压力高于吸气/排气中间腔压差 > 2.0 bar",
+      "outcomes": {
+        "oil-filter-clogged": "油滤前压力极高（等于排气压），但油滤出口压力暴跌——油滤前后压差高达 3～8 bar 以上！",
+        "oil-level-low-loss": "油滤前后均失去油柱缓冲，油压表针随空泡剧烈下掉跌近吸气压",
+        "oil-solenoid-or-float-stuck": "油分端压力充足，但下游油滤及供油点压力完全上不去且供油管冷冰",
+        "oil-dp-switch-or-sensor": "机械表实测油滤前后压降 <0.4 bar 且供油压差稳稳高于吸气 2.5 bar 以上！"
+      }
+    },
+    {
+      "id": "t-oil-solenoid-check",
+      "title": "测供油电磁阀供电电压、线圈阻值及阀体吸力",
+      "instrument": "multimeter",
+      "mode": "AC/DC 电压档 + 断电欧姆档",
+      "live": true,
+      "how": "运行指令发出时测供油电磁阀插头有无额定电压；再用检磁笔查磁吸并摸阀前后油管温差；断电测线圈阻值。",
+      "safety": "戴绝缘手套测插头电压，断电测阻时确保已隔离并防高温油管烫伤。",
+      "cost": 2,
+      "normal": "电磁阀有额定供电、线圈阻值正常且阀前后温热一致通油顺畅",
+      "outcomes": {
+        "oil-solenoid-or-float-stuck": "有额定供电电压但线圈阻值开路 OL，或有磁吸但阀前滚烫阀后冰凉死堵不流油"
+      }
+    },
+    {
+      "id": "t-oil-sensor-output",
+      "title": "核查光电油位开关或电子油压差开关供电与报警输出",
+      "instrument": "multimeter",
+      "mode": "电压档与控制状态比对",
+      "live": true,
+      "how": "测光电油位开关/OPS 供电（常见 24V AC）是否达标；在机械表压差与油镜均正常时，核对开关报警干接点/数字通讯输出状态。",
+      "safety": "测弱电端子严防表笔短接烧主板保险。",
+      "cost": 2,
+      "normal": "供电 24V 正常，油位/压差达标时报警触点处于正常待机闭合态",
+      "outcomes": {
+        "oil-dp-switch-or-sensor": "油镜与机械压差表全在满分正常窗，传感器自身供电正常却持续锁死发出缺油报警信号！"
+      }
+    }
+  ],
+  "tree": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "test": "t-oil-sight-glass",
+        "why": "螺杆机报油故障第一件事绝对不是硬复位！先强光看视液镜：一秒分清是“根本没油（空镜）”、“冷媒泡油（满白沫）”还是“油位充足却报故障”。",
+        "branches": [
+          { "when": "油分离器及机头视液镜完全见底空油", "next": "f:oil-level-low-loss" },
+          { "when": "油镜在启动瞬间狂翻乳白泡沫或液位混浊翻滚", "next": "n2" },
+          { "when": "油镜清澈油位充足（1/2～2/3）却仍报警或拒启", "next": "n3" }
+        ]
+      },
+      "n2": {
+        "test": "t-oil-temp-heater",
+        "why": "油镜翻白沫铁定是大量冷媒溶进油里！查油温读数与加热器电流确认根源是停机未预热。",
+        "branches": [
+          { "when": "油温冷冰且加热器电流 0.00 A", "next": "n4" },
+          { "when": "加热器正常工作，实为运行中回液稀释沸腾", "next": "f:refrigerant-flooding-oil" }
+        ]
+      },
+      "n3": {
+        "test": "t-oil-temp-heater",
+        "why": "油位满却拒启或报警，先排除“油温没预热达标”的低温等待锁机，再查油路物理通断。",
+        "branches": [
+          { "when": "油温低于安全起点（<20℃）且加热器未工作", "next": "n4" },
+          { "when": "油温已达标（≥35℃），进一步测油路压差", "next": "n5" }
+        ]
+      },
+      "n4": {
+        "test": "t-oil-heater-ohm",
+        "why": "断电测油加热棒电阻，锁定是加热器自身烧断还是未等预热。",
+        "branches": [
+          { "when": "加热棒开路 OL 或绝缘漏电跳闸", "next": "f:oil-heater-fault-cold-oil" },
+          { "when": "加热棒电阻正常仅需等待预热或曾发生冷媒迁移", "next": "f:refrigerant-flooding-oil" }
+        ]
+      },
+      "n5": {
+        "test": "t-oil-dp-gauge",
+        "why": "热油温已正常却报油压差低！挂机械表直接量油滤前后压差与供油压力，劈开“油滤堵”、“电磁阀关死”和“传感器误报”。",
+        "branches": [
+          { "when": "油滤前压力高、油滤后暴跌（油滤前后压差 > 3 bar）", "next": "f:oil-filter-clogged" },
+          { "when": "油分有压但供油管冷冰、油滤前压力上不去", "next": "n6" },
+          { "when": "油滤前后压降正常且机械供油压差 > 2.5 bar", "next": "n7" }
+        ]
+      },
+      "n6": {
+        "test": "t-oil-solenoid-check",
+        "why": "供油半路没流过来，测供油电磁阀电压与阻值核实阀体是否打开。",
+        "branches": [
+          { "when": "线圈烧断 OL、无吸力或阀前后明显冷热卡堵", "next": "f:oil-solenoid-or-float-stuck" },
+          { "when": "电磁阀全开畅通，压力全损在滤芯后端", "next": "f:oil-filter-clogged" }
+        ]
+      },
+      "n7": {
+        "test": "t-oil-sensor-output",
+        "why": "机械油路满分，只剩最后一种可能——电子油压差开关或光电探头误报警。",
+        "branches": [
+          { "when": "供电正常但开关/传感器仍锁死发出误报警信号", "next": "f:oil-dp-switch-or-sensor" },
+          { "when": "开关接触瞬断伴随隐蔽供油阀波动", "next": "f:oil-solenoid-or-float-stuck" }
+        ]
+      }
+    }
+  },
+  "sources": [
+    "比泽尔（Bitzer）CSH / CSH95 系列半封闭螺杆压缩机油路及压差监控手册",
+    "GB 50274-2010《制冷设备、空气分离设备安装工程施工及验收规范》油温预热与试车规定"
+  ]
+}

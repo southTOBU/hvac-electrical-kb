@@ -4,7 +4,12 @@
   "summary": "排查热泵空调冬季开制热却吹冷风（外机吹热风）或死活不化霜：区分温控极性、主板继电器、四通阀线圈、缺氟无压差、卡死串气与NTC误判。",
   "appliesTo": "冷暖分体热泵空调、商用风管热泵及多联机系统",
   "level": 2,
-  "kps": ["ctrl.reversing-valve", "ctrl.thermostat", "sens.ntc", "ctrl.solenoid-valve"],
+  "kps": [
+    "ctrl.reversing-valve",
+    "ctrl.thermostat",
+    "sens.ntc",
+    "ctrl.solenoid-valve"
+  ],
   "symptoms": "冬季开启制热模式，压缩机已正常启动运转，但室内机防冷风延时后不吹热风（甚至一直吹冷风，室外机反而呼呼吹热风），或外机结满厚冰不化霜。",
   "safety": [
     "国产机四通阀端子（4V）带 AC 220V 市电，且紧邻 90℃ 滚烫排气管与旋转风扇，测压与摸四管冷热时严防触电、烫伤与打手！",
@@ -17,7 +22,11 @@
       "likelihood": "high",
       "explanation": "国产机开制热时外机 4V 端子根本没收到 AC 220V（内机板小继电器触点开路或穿墙 4V 线断）；或新换美式 24V 温控器把 O（制冷得电）与 B（制热得电）选反了，导致制热反而运行在制冷管路流向！",
       "fix": "测外机 4V 端子无对应激励电压后，查穿墙线通断、更换内机板 12V 小继电器，或进 24V 温控器菜单反转 O/B 设置。",
-      "kps": ["ctrl.reversing-valve", "ctrl.thermostat", "ctrl.relay"]
+      "kps": [
+        "ctrl.reversing-valve",
+        "ctrl.thermostat",
+        "ctrl.relay"
+      ]
     },
     {
       "id": "rv-coil-open",
@@ -25,7 +34,10 @@
       "likelihood": "high",
       "explanation": "外机接线排 4V 对 N 已有稳定的 AC 220V，但套在先导阀上的电磁线圈内部漆包线断路，不产生磁场吸动先导阀。",
       "fix": "断电上锁拔下线圈插头测阻值为 OL（正常 AC 220V 线圈约 1～2kΩ），拧下一颗固定螺丝免放氟直接换新同电压线圈。",
-      "kps": ["ctrl.reversing-valve", "ctrl.solenoid-valve"]
+      "kps": [
+        "ctrl.reversing-valve",
+        "ctrl.solenoid-valve"
+      ]
     },
     {
       "id": "low-refrigerant-dp",
@@ -33,7 +45,9 @@
       "likelihood": "medium",
       "explanation": "四通阀属于先导式阀门，主滑块必须靠 0.2～0.3MPa 以上的高低压差才能推过去！系统漏氟后压缩机空抽无压差，先导阀虽“咔哒”吸合，主滑块却纹丝不动。",
       "fix": "挂高低压表见运行压力极低、运行电流不到额定一半，查漏补焊抽真空定量充注冷媒后换向立刻恢复清脆“噗嗤”声。",
-      "kps": ["ctrl.reversing-valve"]
+      "kps": [
+        "ctrl.reversing-valve"
+      ]
     },
     {
       "id": "rv-stuck-or-bypass",
@@ -41,7 +55,9 @@
       "likelihood": "medium",
       "explanation": "供电 220V 正常、线圈阻值与磁吸力正常、冷媒量也充足，但焊渣氧化皮卡死先导孔或主滑块（停在制冷端则外热内冷；卡在半道串气则下排中间回气管 S 异常发烫、高低压拉不开）。",
       "fix": "反复通断线圈电瞬间用木柄轻敲阀体助推（严禁铁锤砸瘪铜筒！）；无效或已串气则回收冷媒，拆下线圈用冰湿布包裹充氮焊换新四通阀。",
-      "kps": ["ctrl.reversing-valve"]
+      "kps": [
+        "ctrl.reversing-valve"
+      ]
     },
     {
       "id": "ntc-false-high-temp",
@@ -49,7 +65,10 @@
       "likelihood": "medium",
       "explanation": "内盘管 NTC 受潮阻值缩水谎报“内盘管已达 58℃ 高温”，主板进入防过载卸载或停外机；或外盘管 NTC 谎报“+12℃”，冬天外机冻成实心冰坨死活不进除霜模式，吸不到一点热量！",
       "fix": "断电拔下室内外盘管 NTC 插头离线测阻值对照温度表（或查点检菜单实时温度），更换阻值漂小的感温包。",
-      "kps": ["sens.ntc", "ctrl.reversing-valve"]
+      "kps": [
+        "sens.ntc",
+        "ctrl.reversing-valve"
+      ]
     }
   ],
   "tests": [
@@ -150,48 +169,84 @@
         "test": "t-outdoor-visual-frost",
         "why": "先到外机前看一眼：是外机冻成大冰坨不化霜，还是外机呼呼吹热风完全跑反成了制冷流向。",
         "branches": [
-          { "when": "外机冻成厚冰坨从不化霜（或刚热两分钟就提前卸载停机）", "next": "n2" },
-          { "when": "外机吹热风、内机吹冷风，或全程无冷热换向声", "next": "n3" }
+          {
+            "when": "外机冻成厚冰坨从不化霜（或刚热两分钟就提前卸载停机）",
+            "next": "n2"
+          },
+          {
+            "when": "外机吹热风、内机吹冷风，或全程无冷热换向声",
+            "next": "n3"
+          }
         ]
       },
       "n2": {
         "test": "t-ntc-offline",
         "why": "外机结厚冰不化霜或假高温停机，离线拔测盘管 NTC 感温包一抓一个准。",
         "branches": [
-          { "when": "NTC 探头进水受潮阻值大幅偏小谎报高温", "next": "f:ntc-false-high-temp" },
-          { "when": "NTC 正常，实为四通阀换向异常，转查四通阀供电", "next": "n3" }
+          {
+            "when": "NTC 探头进水受潮阻值大幅偏小谎报高温",
+            "next": "f:ntc-false-high-temp"
+          },
+          {
+            "when": "NTC 正常，实为四通阀换向异常，转查四通阀供电",
+            "next": "n3"
+          }
         ]
       },
       "n3": {
         "test": "t-4v-voltage",
         "why": "查四通阀换向失败，第一步量外机 4V 端子有没有拿到主板送来的换向电压。",
         "branches": [
-          { "when": "4V 端子无制热供电（或 24V 温控 O/B 逻辑设反）", "next": "f:ob-logic-or-no-drive" },
-          { "when": "4V 端子激励电压完全正常", "next": "n4" }
+          {
+            "when": "4V 端子无制热供电（或 24V 温控 O/B 逻辑设反）",
+            "next": "f:ob-logic-or-no-drive"
+          },
+          {
+            "when": "4V 端子激励电压完全正常",
+            "next": "n4"
+          }
         ]
       },
       "n4": {
         "test": "t-rv-coil-ohm-mag",
         "why": "有电却不换向，断电拔插头测四通阀电磁线圈断没断。",
         "branches": [
-          { "when": "线圈开路 OL 无磁力", "next": "f:rv-coil-open" },
-          { "when": "线圈阻值与先导“咔哒”磁吸正常，病在氟路压差或阀体", "next": "n5" }
+          {
+            "when": "线圈开路 OL 无磁力",
+            "next": "f:rv-coil-open"
+          },
+          {
+            "when": "线圈阻值与先导“咔哒”磁吸正常，病在氟路压差或阀体",
+            "next": "n5"
+          }
         ]
       },
       "n5": {
         "test": "t-pressure-clamp",
         "why": "先导阀已动作主滑块却没动，挂表看系统还有没有冷媒建立最小换向压差。",
         "branches": [
-          { "when": "冷媒漏光、压力电流极低无换向压差", "next": "f:low-refrigerant-dp" },
-          { "when": "冷媒总量充足，用四管温差法确认阀体卡死或串气", "next": "n6" }
+          {
+            "when": "冷媒漏光、压力电流极低无换向压差",
+            "next": "f:low-refrigerant-dp"
+          },
+          {
+            "when": "冷媒总量充足，用四管温差法确认阀体卡死或串气",
+            "next": "n6"
+          }
         ]
       },
       "n6": {
         "test": "t-touch-4-pipes",
         "why": "测四通阀四根铜管温差，定性机械卡死或下中管发烫串气。",
         "branches": [
-          { "when": "卡死在制冷端或下中回气管 S 发烫串气", "next": "f:rv-stuck-or-bypass" },
-          { "when": "管温正常仅内盘管 NTC 漂移致风速温度失调", "next": "f:ntc-false-high-temp" }
+          {
+            "when": "卡死在制冷端或下中回气管 S 发烫串气",
+            "next": "f:rv-stuck-or-bypass"
+          },
+          {
+            "when": "管温正常仅内盘管 NTC 漂移致风速温度失调",
+            "next": "f:ntc-false-high-temp"
+          }
         ]
       }
     }

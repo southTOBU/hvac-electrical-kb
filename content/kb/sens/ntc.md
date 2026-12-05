@@ -5,7 +5,6 @@ summary: 阻值随温度升高呈指数下降的半导体探头；代换须同�
 level: 2
 prereqs: [fund.ohm, fund.potential]
 related: [sens.pressure-transducer, sens.signals, ctrl.thermostat, inv.eev, ts.no-heating, meter.digital-multimeter]
-questions: []
 tags: [NTC, 热敏电阻, 感温包, 标称阻值, B值, 分压电路]
 safety: low
 ---

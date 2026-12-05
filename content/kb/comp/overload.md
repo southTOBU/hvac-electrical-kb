@@ -5,7 +5,6 @@ summary: 双金属碟片同时感应运行大电流与壳体高温而跳开；�
 level: 2
 prereqs: [comp.overview, comp.csr]
 related: [comp.capacitors, comp.winding-test, ctrl.thermal-relay, ts.compressor-hum, ts.short-cycling]
-questions: []
 tags: [过载保护器, 碟式热保护, 内置保护器, 电流温度双控, 误判开路]
 safety: low
 ---

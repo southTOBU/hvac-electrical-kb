@@ -5,7 +5,6 @@ summary: 三相及变频压缩机 U/V/W 阻值须高度对称，500V 兆欧表�
 level: 2
 prereqs: [motor.insulation, comp.csr]
 related: [comp.overview, comp.overload, meter.megger, inv.ipm, ts.trip-on-power]
-questions: []
 tags: [绕组阻值, 三相平衡, 绝缘电阻, 兆欧表, POE冷冻油, 匝间短路]
 safety: high
 ---

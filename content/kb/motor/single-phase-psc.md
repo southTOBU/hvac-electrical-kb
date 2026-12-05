@@ -5,7 +5,6 @@ summary: 单相电流只有脉振磁场无启动转矩；靠空间差90°的主�
 level: 2
 prereqs: [fund.rlc, motor.rotating-field]
 related: [motor.cap-start, comp.csr, comp.capacitors, bas.fcu, ts.outdoor-fan]
-questions: []
 tags: [单相电机, PSC电机, 主副绕组, 运行电容, 多速抽头]
 safety: high
 ---

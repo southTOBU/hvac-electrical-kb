@@ -1,0 +1,261 @@
+{
+  "id": "ts.vrf-oil-return",
+  "title": "商用 VRF 多联机排气超温与四通阀/回油异常",
+  "summary": "定位 VRF 多联机缺氟、电子膨胀阀卡闭、四通阀高压串气、回油电磁阀堵塞、Td 传感器漂移及外机散热不良。",
+  "appliesTo": "商用直流变频多联机系统（Daikin VRV / Gree GMV / Midea V8 / Mitsubishi VRF）",
+  "level": 3,
+  "kps": [
+    "bas.vrf",
+    "ctrl.reversing-valve",
+    "inv.eev",
+    "ref.oil-return",
+    "sens.ntc",
+    "ts.method"
+  ],
+  "symptoms": "变频多联机在低频或高负荷运行一段时间后报“排气温度过高保护（如 E4 / H3 / F6）”、压缩机降频停机；摸回气管要么异常发烫，要么外机油镜缺油。",
+  "safety": [
+    "变频多联机外机主板与压缩机带有 310V/540V 直流母线高压电容！拆检外机 EEV 插件、回油电磁阀线圈或 Td 传感器前必须彻底断电 LOTO 并等待 5～10 分钟测直流母线放电至 < 36V！",
+    "排气总管在故障状态下温度可达 115～135℃，测量四通阀或排气管温差时严防裸手烫伤。"
+  ],
+  "faults": [
+    {
+      "id": "discharge-temp-sensor-drift",
+      "title": "排气温度传感器（Td NTC）阻值漂移误报超温",
+      "likelihood": "medium",
+      "explanation": "高压传感器与真实管温均处于正常工况（实测排气管仅 75℃），但插在排气管套管里的 Td 热敏电阻因高温老化阻值漂小，让外机主板误以为排气已飙破 118℃ 触发假超温保护。",
+      "fix": "断电拆下 Td 传感器用常温或已知水温校验阻值对照表，更换原厂耐高温型（常见 50kΩ @ 25℃ 或对应规格）Td 传感器并涂抹导热硅脂复位。",
+      "kps": [
+        "sens.ntc",
+        "bas.vrf"
+      ]
+    },
+    {
+      "id": "outdoor-fan-or-coil-fouled",
+      "title": "外机冷凝翅片脏堵或外机直流风机异常引发高压连带高温",
+      "likelihood": "high",
+      "explanation": "外机散热被柳絮油烟堵死或百叶窗热风短路、或外机 EC/直流风机失速停转，冷凝高压飙升迫使压比增大、排气温度随冷凝温度水涨船高一同超温。",
+      "fix": "清洗外机散热翅片并拆除遮挡，核查直流风机绕组、供电电压及调速反馈信号，恢复正常冷凝压温。",
+      "kps": [
+        "bas.vrf",
+        "motor.ec",
+        "inv.architecture"
+      ]
+    },
+    {
+      "id": "four-way-valve-internal-leak",
+      "title": "四通换向阀滑块卡滞串气（高压热气直窜吸气管）",
+      "likelihood": "medium",
+      "explanation": "四通阀滑块未压实到端位卡在中间，高温高压排气蒸汽（D 管）直接通过阀腔跨漏到低温低压吸气管（S 管），热回气再次进入压缩机压缩导致排气温度滚雪球式飙升且制冷/制热全废。",
+      "fix": "测量四通阀四根接管温差（S 管与 C/E 管全烫手且压差小），尝试反复换向冲击复位无效后，充氮保护焊更换新四通阀。",
+      "kps": [
+        "ctrl.reversing-valve",
+        "bas.vrf"
+      ]
+    },
+    {
+      "id": "eev-clogged-or-coil-open",
+      "title": "主回路/内机电子膨胀阀（EXV/EEV）卡关或线圈断路",
+      "likelihood": "high",
+      "explanation": "变频压缩机运行但外机主过冷膨胀阀或某内机 EEV 步进电机断相卡死在极小开度、或阀芯脏堵，吸气极度饥饿过热，压缩机因缺少足够回气冷媒冷却而排气狂飙超温。",
+      "fix": "断电测 EEV 步进线圈多相电阻与驱动插头，用强磁转子手动尝试复位；若阀芯机械卡死或滤网堵则焊换全新电子膨胀阀。",
+      "kps": [
+        "inv.eev",
+        "bas.vrf"
+      ]
+    },
+    {
+      "id": "undercharge-refrigerant",
+      "title": "多联机系统冷媒缺氟泄漏（过冷度跌近 0K）",
+      "likelihood": "high",
+      "explanation": "分歧管焊点或室内机喇叭口慢漏导致系统冷媒不足，高压并不高甚至偏低、过冷度几乎为零，所有内机全部制冷疲软，吸气过热度飙高导致压缩机失去吸气冷却而排气超温。",
+      "fix": "分段氮气保压查出漏点修复，双级泵抽真空至 <500 microns 后按管道总长精确计算追加冷媒总重并电子秤定量充注。",
+      "kps": [
+        "ref.sh-sc-matrix",
+        "craft.deep-vacuum",
+        "bas.vrf"
+      ]
+    },
+    {
+      "id": "oil-return-solenoid-blocked",
+      "title": "外机油分回油电磁阀/毛细管堵或回油失败致失油高温",
+      "likelihood": "medium",
+      "explanation": "多联机长时间低频运行后需要通过定期“强制回油程序”把油分和管路里的油抽回压机；若油分回油毛细管脏堵或回油电磁阀线圈损坏，压缩机失油摩擦剧增，引发外壳与排气双双过热甚至低油位报警。",
+      "fix": "在点检模式启动强制回油测试，检查回油电磁阀供电与线圈阻值，清洗或更换堵塞的回油毛细管与油分滤芯并核对油位。",
+      "kps": [
+        "ref.oil-return",
+        "ctrl.solenoid-valve",
+        "bas.vrf"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-discharge-pipe-verify",
+      "title": "表面热电偶实测排气管真实温度对比主板监控 Td 读数",
+      "instrument": "other",
+      "mode": "表面贴片热电偶 + 点检软件/数码管读取",
+      "live": true,
+      "how": "在压缩机排气管距压机顶盖 10cm 保温层下紧贴表面热电偶测温，同时对比外机点检面板或调试软件读取的 Td 传感器显示温度。",
+      "safety": "排气管极端烫手（可达 120℃），测量时戴隔热手套避开外机高压直流板区域。",
+      "cost": 1,
+      "normal": "主板 Td 显示温度与贴管实测温度偏差 < 3 ℃，稳态排气温度 ≤ 95 ℃",
+      "outcomes": {
+        "discharge-temp-sensor-drift": "贴管真实温度只有温热的 72 ℃，但主板点检显示 Td 已高达 118 ℃ 报警（传感器严重漂移）！"
+      }
+    },
+    {
+      "id": "t-outdoor-coil-fan",
+      "title": "巡视外机冷凝翅片脏堵状况及直流风机运转转速",
+      "instrument": "visual",
+      "mode": "外机风道与转速检查",
+      "live": true,
+      "how": "查看多联机外机四面（或双面）翅片是否被柳絮灰尘堵死、百叶格栅是否热风回流；观察顶出风直流风机是否全速顺畅旋转。",
+      "safety": "禁止把手伸入顶出风网罩。",
+      "cost": 1,
+      "normal": "翅片洁净通透，所有直流风机按频率正常全速排风、风量大",
+      "outcomes": {
+        "outdoor-fan-or-coil-fouled": "外机翅片糊满棉絮、热风排不出去，或一只/全部直流风机报错停转低速"
+      }
+    },
+    {
+      "id": "t-vrf-gauges-sh-sc",
+      "title": "挂表及读点检数据查高低压、过热度 SH 与过冷度 SC",
+      "instrument": "gauge",
+      "mode": "高低压歧管表 + 调试点检参数",
+      "live": true,
+      "how": "接高低压服务阀读数，结合点检画面过冷板换前后温度与总吸气温度，核查冷凝高压 SCT、吸气 SST、过热度 SH 与过冷度 SC。",
+      "safety": "戴防冻手套护目镜，变频外机拆装服务面板须避开高压整流模块。",
+      "cost": 2,
+      "normal": "高低压均处于正常工况窗，总吸气 SH 约 3～6 K，过冷度 SC 约 5～10 K",
+      "outcomes": {
+        "outdoor-fan-or-coil-fouled": "冷凝高压极高（如 R410A >3.4 MPa / SCT >56℃），连带排气飙高",
+        "four-way-valve-internal-leak": "高压偏低而吸气异常偏高（高低压差极度缩水），压缩比很低",
+        "eev-clogged-or-coil-open": "吸气压力很低，SH 极高（>15 K），但高压正常且液管过冷度 SC 偏高（>10 K）",
+        "undercharge-refrigerant": "吸气低压偏低、高压亦偏低，SH 飙高（>15 K）且液管过冷度 SC 暴跌近 0 K（视液镜翻泡）！",
+        "oil-return-solenoid-blocked": "高低压及 SH/SC 在刚开始尚且接近正常，但长时间低频运行后壳温与排气逐步偏高"
+      }
+    },
+    {
+      "id": "t-four-way-temps",
+      "title": "红外测温/手背对比四通换向阀四根铜管温度分布",
+      "instrument": "touch",
+      "mode": "四通阀四端温差对比",
+      "live": true,
+      "how": "在制冷稳定状态下用测温枪点测四通阀 D（压缩机排气口）、C（去冷凝器）、E（接蒸发器总回气）和 S（回压缩机吸气口）四根管表面温度。",
+      "safety": "高压侧管路极烫，使用非接触测温枪或在保温棉切口快速点测防烫伤。",
+      "cost": 1,
+      "normal": "制冷时 D=C 滚烫高温（约 70～90℃），E=S 冰凉低温（约 8～15℃），高低压温差界限分明",
+      "outcomes": {
+        "four-way-valve-internal-leak": "应该冰凉的回气 S 管和 E 管变得温热甚至烫手（可达 35～50℃），高低压两根管几乎没温差！"
+      }
+    },
+    {
+      "id": "t-forced-oil-return",
+      "title": "手动触发外机强制回油程序，查回油阀得电与回油管温升",
+      "instrument": "other",
+      "mode": "点检按键强制回油 + 测温",
+      "live": true,
+      "how": "按多联机外机主板点检键激活强制回油程序（Forced Oil Return），在电磁阀线圈试磁吸并摸油分离器旁回油毛细管是否由凉变温热油流通过。",
+      "safety": "在带电主板按点检键须用绝缘按棒或戴绝缘手套，勿碰高压电解电容区！",
+      "cost": 2,
+      "normal": "回油电磁阀发出清脆吸合声（或有强磁吸），回油毛细管在 30 秒内明显升温有油流脉动",
+      "outcomes": {
+        "oil-return-solenoid-blocked": "强制回油启动时回油电磁阀无动作（无吸力/阻值开路）或有电吸合但回油毛细管始终冰冷死堵无热油流过！"
+      }
+    },
+    {
+      "id": "t-eev-coil-ohm",
+      "title": "彻底断电放电后拔插件测 EEV 步进线圈阻值及上电复位声",
+      "instrument": "multimeter",
+      "mode": "断电欧姆档（Ω）",
+      "live": false,
+      "how": "断开外机总电源并等待 5～10 分钟用万用表测直流母线电容确系 <36V 后，拔开主/支路 EEV 5线或6线插头测公共端对各相阻值，复插重新送电听有没有“咔咔”步进归零声。",
+      "safety": "",
+      "cost": 2,
+      "normal": "各相线圈阻值平衡约 40～100 Ω，重新送电可听见清脆“咔咔咔”归零步进声",
+      "outcomes": {
+        "eev-clogged-or-coil-open": "EEV 线圈某相开路（OL）或短路烧毁，或阻值正常但送电全无步进声且拆磁头转动卡死"
+      }
+    },
+    {
+      "id": "t-td-ntc-ohm",
+      "title": "断电拔出 Td 传感器测量当前温度下的实际电阻对照厂家曲线",
+      "instrument": "multimeter",
+      "mode": "断电千欧/兆欧档（kΩ）",
+      "live": false,
+      "how": "断电放完母线电后拔下 Td 传感器插头，在已知温度（如 25℃ 室温或水浴）下实测热敏电阻阻值并比对厂家 NTC 分度表。",
+      "safety": "",
+      "cost": 2,
+      "normal": "实测阻值与对应温度分度表误差在 ±5% 以内",
+      "outcomes": {
+        "discharge-temp-sensor-drift": "常温下实测阻值严重偏小漂移（例如 25℃ 应为 50 kΩ 却只剩 8 kΩ），造成主板高温误判！"
+      }
+    }
+  ],
+  "tree": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "test": "t-discharge-pipe-verify",
+        "why": "多联机报排气超温第一步必须做“真假核验”！热电偶贴排气管一量对比主板 Td 读数，三秒钟剔除“传感器假超温”。",
+        "branches": [
+          { "when": "贴管真实温热仅 70℃ 出头，主板 Td 却虚报 >110℃", "next": "n6" },
+          { "when": "贴管真实温度同样烫破 105～125℃（真超温）", "next": "n2" }
+        ]
+      },
+      "n2": {
+        "test": "t-outdoor-coil-fan",
+        "why": "确认真超温后先查最显眼的外机散热！脏堵或直流风机降速会让冷凝压力连带排气一并爆表。",
+        "branches": [
+          { "when": "外机翅片严重糊死或外机直流风机停转/降速", "next": "f:outdoor-fan-or-coil-fouled" },
+          { "when": "外机翅片干净且直流风机风量呼呼正常", "next": "n3" }
+        ]
+      },
+      "n3": {
+        "test": "t-four-way-temps",
+        "why": "不用急着查复杂数据，先点测四通阀四根管温差：如果回气管 S 竟然跟着烫手，十有八九是四通阀内部串气了！",
+        "branches": [
+          { "when": "回气管 S 异常烫手（35～50℃），阀两侧温差大幅坍塌", "next": "f:four-way-valve-internal-leak" },
+          { "when": "四通阀高压侧滚烫、回气管 S 低温正常界限分明", "next": "n4" }
+        ]
+      },
+      "n4": {
+        "test": "t-vrf-gauges-sh-sc",
+        "why": "挂表看高低压和 SH/SC：一刀劈开“整机缺氟（SC 跌近 0K）”、“电子膨胀阀卡死（高 SH + 高 SC）”以及“压机油路摩擦升温（压力常规）”。",
+        "branches": [
+          { "when": "高低压均偏低，高 SH + 极低 SC（近 0K）", "next": "f:undercharge-refrigerant" },
+          { "when": "吸气低、高 SH（>15K）但高压及 SC 偏高", "next": "n5" },
+          { "when": "高低压与 SH/SC 尚可，随低频久跑后外壳异常过热", "next": "n7" }
+        ]
+      },
+      "n5": {
+        "test": "t-eev-coil-ohm",
+        "why": "断电放完母线电，测电子膨胀阀线圈阻值与步进动作，确认节流卡闭故障。",
+        "branches": [
+          { "when": "EEV 线圈某相开路 OL 或阀体步进卡死", "next": "f:eev-clogged-or-coil-open" },
+          { "when": "主回路 EEV 完好，实为隐藏少氟引发局部高过热", "next": "f:undercharge-refrigerant" }
+        ]
+      },
+      "n6": {
+        "test": "t-td-ntc-ohm",
+        "why": "断电测量 Td 传感器实测阻值，实锤热敏电阻漂移。",
+        "branches": [
+          { "when": "传感器阻值大幅偏离厂家 NTC 曲线", "next": "f:discharge-temp-sensor-drift" },
+          { "when": "传感器阻值正常，需复测贴管位置看实为真超温", "next": "n2" }
+        ]
+      },
+      "n7": {
+        "test": "t-forced-oil-return",
+        "why": "点检激活强制回油，查回油电磁阀吸力及毛细管是否堵死造成失油超温。",
+        "branches": [
+          { "when": "回油电磁阀无动作或回油毛细管始终冰冷堵塞", "next": "f:oil-return-solenoid-blocked" },
+          { "when": "回油畅通正常，实为系统微漏冷媒不足", "next": "f:undercharge-refrigerant" }
+        ]
+      }
+    }
+  },
+  "sources": [
+    "大金（Daikin VRV）/ 格力（GMV）商用变频多联机系统调试与故障代码排故手册",
+    "GB/T 18837-2015《多联式空调（热泵）机组》性能与安全运行规范"
+  ]
+}

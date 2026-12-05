@@ -5,7 +5,6 @@ summary: 热泵借四通阀线圈驱动先导阀，靠冷媒压差推动主滑�
 level: 2
 prereqs: [ctrl.solenoid-valve, ctrl.relay]
 related: [ctrl.thermostat, ts.no-heating, draw.hvac-schematic, sens.ntc]
-questions: []
 tags: [四通阀, 换向阀, 先导阀, 串气, 热泵制热, 除霜]
 safety: high
 ---
