@@ -1,0 +1,216 @@
+{
+  "id": "ts.outdoor-fan",
+  "title": "外机风扇不转",
+  "summary": "覆盖定频交流 PSC 风机与变频五线/一体式直流无刷 EC 风机不转或转几秒即停的全套排查流程。",
+  "appliesTo": "定频与直流变频分体空调室外机、商用多联机及风冷热泵冷凝风机",
+  "level": 2,
+  "kps": ["motor.single-phase-psc", "motor.ec", "comp.capacitors", "inv.dc-bus"],
+  "symptoms": "压缩机已启动（或变频外机尝试开机），但室外机冷凝风扇纹丝不动，或慢吞吞无力、或转 5 秒停下连试三次报“直流风机失速”故障，伴随冷凝器滚烫跳高压保护。",
+  "safety": [
+    "严禁在通电状态下用手或螺丝刀伸进护网拨动“嗡嗡响”的交流风扇扇叶——脉振磁场一旦借外力起转会瞬间打伤手指！",
+    "插拔变频外机五线直流风机插头前，必须断电并实测主板 310V/540V 直流母线电容电压降至接近 0V，严禁带电插拔烧毁芯片，严禁拿 220V 交流电直捅五线直流风机试转！"
+  ],
+  "faults": [
+    {
+      "id": "bearing-seized",
+      "title": "风机轴承缺油锈死或异物卡死扇叶",
+      "likelihood": "high",
+      "explanation": "室外风吹雨淋导致电机含油轴承或滚珠轴承干涸卡死，或结冰、树枝、脱落保温棉卡住轴流风叶。",
+      "fix": "断电清理异物；若轴承涩重卡滞有异响，直接更换同型号防水风机电机（交流机顺手换新风扇电容）。",
+      "kps": ["motor.single-phase-psc"]
+    },
+    {
+      "id": "psc-cap-dead",
+      "title": "交流 PSC 风机运行电容失容或开路",
+      "likelihood": "high",
+      "explanation": "2～6μF 的风机 CBB61/CBB65 运行电容衰减至 1μF 以下或开路，交流风机失去移相转矩原地闷响发烫。",
+      "fix": "断电放电拆线实测微法容量，更换同微法值（±5%）、450V AC 风机运行电容（切勿盲目换大两倍烧副绕组）。",
+      "kps": ["motor.single-phase-psc", "comp.capacitors"]
+    },
+    {
+      "id": "psc-thermal-fuse-open",
+      "title": "交流 PSC 风机绕组或内埋一次性热保险烧断",
+      "likelihood": "medium",
+      "explanation": "因电容长期失容闷车过热，嵌在定子线包内部的 130℃/135℃ 一次性热熔断器熔断，导致公共端对所有引线开路。",
+      "fix": "离线测风机绕组确系永久开路（壳体已凉透）后，更换同转向交流风机电机并必须同步更换新风扇电容。",
+      "kps": ["motor.single-phase-psc"]
+    },
+    {
+      "id": "relay-no-supply",
+      "title": "主板风机继电器未输出 220V（交流机）或连接线断路",
+      "likelihood": "medium",
+      "explanation": "定频内机或外机板上的风机小型继电器触点烧断，或内外机连接束中的 FAN 控制线被老鼠咬断，电机根本未拿到电。",
+      "fix": "用交流电压档查出无 220V 送达后，检修穿墙连接线或更换主板上的 12V DC 风机控制继电器。",
+      "kps": ["ctrl.relay", "draw.hvac-schematic"]
+    },
+    {
+      "id": "bldc-ic-short",
+      "title": "五线直流无刷风机内部驱动芯片击穿（常连带烧断主板 15V 供电）",
+      "likelihood": "high",
+      "explanation": "雷击浪涌或带电插拔导致五线直流电机内置 IPM 驱动芯片击穿短路，手转扇叶有一格一格电磁抱死感，且常把主板 +15V 限流保险电阻拉断。",
+      "fix": "断电放净母线电，必须【电机与主板 +15V 稳压支路双查双修】，确认主板空载 Vm(310V) 与 Vcc(15V) 正常后再插新直流风机！",
+      "kps": ["motor.ec", "inv.architecture"]
+    },
+    {
+      "id": "bldc-fg-lost",
+      "title": "直流风机霍尔转速反馈（FG 蓝线）丢失导致转几秒即停",
+      "likelihood": "medium",
+      "explanation": "主板已给出 310V、15V 和 Vsp 调速电压，风机能起转几秒，但因电机内部霍尔损坏或插头蓝线氧化，主板收不到 FG 转速脉冲，误判风机卡死而保护停机。",
+      "fix": "检查五芯插头针脚氧化松动，待机慢转扇叶测 FG 脚无高低脉冲跳变且主板侧上拉电压正常时，更换直流风机。",
+      "kps": ["motor.ec"]
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-hand-spin",
+      "title": "断电放净余电后手拨扇叶查阻力与电磁顿挫感",
+      "instrument": "touch",
+      "mode": "机械手感与永磁短路制动感检查",
+      "live": false,
+      "how": "彻底切断电源并等待母线放电完毕后，用绝缘杆或戴手套轻拨风叶，区分顺滑空转、机械锈死与拔插头后仍一格一格电磁抱死。",
+      "safety": "",
+      "cost": 1,
+      "normal": "扇叶轻盈顺滑可连转数圈（直流无刷电机仅有极轻微均匀齿槽磁感）",
+      "outcomes": {
+        "bearing-seized": "无论插不插线扇叶均极度干涩卡死或有刺耳轴承摩擦声",
+        "bldc-ic-short": "拔下五线插头后手拨扇叶依然像踩了刹车一样一格一格强烈电磁顿挫卡滞！"
+      }
+    },
+    {
+      "id": "t-identify-type-supply",
+      "title": "确认交流/直流机型并测风机供电与控制电压",
+      "instrument": "multimeter",
+      "mode": "交流电压档（AC风机）或直流电压档（五线DC风机）",
+      "live": true,
+      "how": "开机状态下：交流风机测 FAN 线对 N 线有无 AC 220V；五线直流风机黑表笔接黑线 GND，依次测红 Vm(310V DC)、白 Vcc(15V DC)、黄 Vsp(2～5V DC)。",
+      "safety": "五线直流风机红线带 310V～380V 高压直流且与市电热地直连！套好短露尖表笔护帽，严防相邻针脚碰触短路！",
+      "cost": 2,
+      "normal": "交流机有稳定 AC 220V；直流机 Vm≈310V、Vcc≈15V、开机瞬间 Vsp 有 2.5～5V DC",
+      "outcomes": {
+        "relay-no-supply": "交流风机电源端实测为 0V AC（主板继电器未输出或连接线断）",
+        "bldc-ic-short": "直流风机插座红线有 310V DC，但白线 Vcc 15V 被拉死为 0V（主板 15V 保险电阻已烧断）"
+      }
+    },
+    {
+      "id": "t-fan-cap",
+      "title": "测交流风机运行电容微法值",
+      "instrument": "multimeter",
+      "mode": "电容档（μF）",
+      "live": false,
+      "how": "针对交流 PSC 风机：断电放电后拔开小电容一脚，测实际微法容量并与外壳标称（常见 2.5～5μF）比对。",
+      "safety": "",
+      "cost": 2,
+      "normal": "容量符合标称 ±5%（或当前为无运行电容的直流无刷机型）",
+      "outcomes": {
+        "psc-cap-dead": "标称 3.5μF 的风扇电容实测仅剩 0.3μF"
+      }
+    },
+    {
+      "id": "t-psc-winding",
+      "title": "测交流 PSC 风机绕组电阻通断",
+      "instrument": "multimeter",
+      "mode": "电阻档（Ω）",
+      "live": false,
+      "how": "断电待交流电机外壳完全凉透后，拔下电机引线按机身接线贴纸测主绕组、副绕组阻值（常见几十至几百欧）。",
+      "safety": "",
+      "cost": 2,
+      "normal": "主副绕组均导通（如 110Ω 与 180Ω，相加等于两电容端总阻值）",
+      "outcomes": {
+        "psc-thermal-fuse-open": "电机已彻底冰凉，但公共端对主副绕组引线全部显示无穷大 OL（内部热熔断丝已烧断）"
+      }
+    },
+    {
+      "id": "t-bldc-diode-fg",
+      "title": "测五线直流风机离线引脚短路及待机手转 FG 脉冲",
+      "instrument": "multimeter",
+      "mode": "二极管档（离线）+ 直流电压档（待机慢转测 FG 蓝线）",
+      "live": true,
+      "how": "先断电放净母线电拔插头测 Vm/Vcc 对 GND 是否短路；若未短路，插回上电待机，黑表笔接黑 GND、红表笔接蓝 FG，极慢拨动扇叶看电压是否高低翻转。",
+      "safety": "待机测 FG 时手握绝缘扇叶边缘慢拨，严禁开机状态下触碰扇叶，表笔严防滑碰 310V 红脚。",
+      "cost": 2,
+      "normal": "离线 Vm/Vcc 对 GND 无短路；慢拨扇叶时蓝线 FG 电压在 0V 与 5V（或 15V）间规律交替跳变",
+      "outcomes": {
+        "bldc-ic-short": "离线测风机插头 Vcc(15V) 或 Vm(310V) 对 GND 正反向均近 0Ω 短路击穿",
+        "bldc-fg-lost": "开机总是转 6 秒停机再试，慢拨扇叶测蓝线 FG 恒停在 5V 纹丝不动无脉冲反馈"
+      }
+    },
+    {
+      "id": "t-observe-start",
+      "title": "观察开机最初 15 秒扇叶动态与故障表现",
+      "instrument": "visual",
+      "mode": "目视与听诊观察",
+      "live": true,
+      "how": "站在护网安全距离外上电开机，观察扇叶是完全不动、原地嗡鸣，还是能正常起转几秒后自己停下。",
+      "safety": "保持安全距离，只看不摸。",
+      "cost": 1,
+      "normal": "扇叶平稳起转并持续高速排风",
+      "outcomes": {
+        "bearing-seized": "扇叶死卡不动，交流机伴随沉闷嗡声",
+        "psc-cap-dead": "交流风机原地“嗡嗡”微震不转（大风吹动时偶能缓慢顺风转起）",
+        "psc-thermal-fuse-open": "交流风机彻底无声无震动一动不动",
+        "relay-no-supply": "交流风机彻底无声无供电迹象",
+        "bldc-ic-short": "直流风机一动不动（或外机整板电源灯打嗝闪烁不亮）",
+        "bldc-fg-lost": "直流风机每次能起转跑 5～10 秒，随后停转歇十几秒再转，连试三次锁死报错！"
+      }
+    }
+  ],
+  "tree": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "test": "t-hand-spin",
+        "why": "断电放净余电后先花 5 秒盘一下扇叶，零成本直接筛出机械抱轴和直流风机功率管击穿电磁抱死。",
+        "branches": [
+          { "when": "轴承干涩卡死或异物卡住", "next": "f:bearing-seized" },
+          { "when": "拔插头后五线直流风机仍有一格格强烈电磁制动顿挫", "next": "f:bldc-ic-short" },
+          { "when": "扇叶转动轻盈顺畅，进入电气分流检测", "next": "n2" }
+        ]
+      },
+      "n2": {
+        "test": "t-observe-start",
+        "why": "观察开机最初 15 秒扇叶表现并确认是三线/多速交流 PSC 风机还是五线直流无刷风机。",
+        "branches": [
+          { "when": "直流风机起转 5～10 秒即停、连试三次报失速故障", "next": "n5" },
+          { "when": "直流风机纹丝不动", "next": "n5" },
+          { "when": "交流 PSC 风机完全不转（有嗡声或无声）", "next": "n3" }
+        ]
+      },
+      "n3": {
+        "test": "t-identify-type-supply",
+        "why": "交流风机不转，先量 FAN 端子对 N 有没有 AC 220V 送达。",
+        "branches": [
+          { "when": "FAN 端子为 0V AC（主板继电器未输出或连接线断）", "next": "f:relay-no-supply" },
+          { "when": "已有 AC 220V 供电仍不转，继续查电容与绕组", "next": "n4" }
+        ]
+      },
+      "n4": {
+        "test": "t-fan-cap",
+        "why": "交流风机有电却不转，断电放电测风扇电容微法值。",
+        "branches": [
+          { "when": "风扇运行电容失容或开路", "next": "f:psc-cap-dead" },
+          { "when": "电容容量完好，测电机绕组与内置热保险", "next": "n6" }
+        ]
+      },
+      "n5": {
+        "test": "t-bldc-diode-fg",
+        "why": "针对五线直流无刷风机，离线查引脚短路并待机慢拨扇叶查蓝线 FG 脉冲反馈。",
+        "branches": [
+          { "when": "离线引脚短路或主板 +15V 被拉死", "next": "f:bldc-ic-short" },
+          { "when": "起转几秒即停、慢拨扇叶无 FG 脉冲跳变", "next": "f:bldc-fg-lost" }
+        ]
+      },
+      "n6": {
+        "test": "t-psc-winding",
+        "why": "确认交流电机已彻底凉透后测公共端对主副绕组通断。",
+        "branches": [
+          { "when": "冷态公共端对各引线开路 OL（内置热熔断丝烧断）", "next": "f:psc-thermal-fuse-open" },
+          { "when": "绕组正常但风扇插头松脱未接实", "next": "f:relay-no-supply" }
+        ]
+      }
+    }
+  },
+  "sources": [
+    "汤蕴璆《电机学》（第 5 版）单相电容运转电机与永磁无刷电机章节",
+    "变频与定频房间空调器室外风扇电机检修技术规范"
+  ]
+}

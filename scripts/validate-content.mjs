@@ -203,6 +203,11 @@ for (const [id, meta] of KP) {
   const defs = new Set([...noCode.matchAll(/^\[\^([^\]]+)\]:/gm)].map((m) => m[1]));
   for (const r of refs) if (!defs.has(r)) err(file, `脚注 [^${r}] 没有定义`);
   for (const d of defs) if (!refs.has(d)) warn(file, `脚注 [^${d}] 定义了但没被引用`);
+  for (const m of noCode.matchAll(/^\[\^([^\]]+)\]:[ \t]*(.*)$/gm)) {
+    const t = m[2].trim();
+    if (!t || [...t].length < 6 || /^(待补|待查|待填|待定|待核实|TODO|TBD|FIXME|xxx)/i.test(t))
+      err(file, `脚注 [^${m[1]}] 没有写出处（"${t}"），找不到依据就删掉这条脚注，并在正文标〔待核实〕`);
+  }
   const refSec = clean.split(/^## 参考依据\s*$/m)[1] || '';
   if (!refSec.trim()) err(file, '"## 参考依据" 是空的');
 

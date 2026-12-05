@@ -1,46 +1,166 @@
-export type StarTier = 3 | 2 | 1;
+export type SafetyLevel = 'none' | 'low' | 'high';
 
 export type QuestionType = 'choice' | 'judge';
 
+export type AppView = 'atlas' | 'reader' | 'circuit-lab' | 'ts-sim' | 'qbank';
+
+export interface DomainSpec {
+  id: string;
+  title: string;
+  summary: string;
+  order: number;
+}
+
+export interface KbSection {
+  heading: string;
+  content: string;
+}
+
+export interface KnowledgePoint {
+  id: string;
+  domain: string;
+  domainTitle: string;
+  slug: string;
+  title: string;
+  summary: string;
+  level: 1 | 2 | 3;
+  prereqs: string[];
+  dependents: string[];
+  related: string[];
+  questions: string[];
+  troubleshootingIds: string[];
+  tags: string[];
+  safety: SafetyLevel;
+  body: string;
+  sections: KbSection[];
+  footnotes: Record<string, string>;
+  dagLayer: number;
+  dagRow: number;
+}
+
+export interface KbQuestion {
+  id: string;
+  kp: string;
+  domain: string;
+  type: QuestionType;
+  source: string;
+  tier: 1 | 2 | 3;
+  stem: string;
+  options: Record<string, string>;
+  answer: string;
+  explanation: string;
+  mnemonic: string;
+  fieldUse: string;
+  trap: string;
+  standardNote: string;
+  related: string[];
+}
+
+export interface TsFault {
+  id: string;
+  title: string;
+  likelihood: 'high' | 'medium' | 'low';
+  explanation: string;
+  fix: string;
+  kps: string[];
+}
+
+export interface TsTest {
+  id: string;
+  title: string;
+  instrument: 'multimeter' | 'clamp' | 'megger' | 'visual' | 'listen' | 'touch' | 'gauge' | 'other';
+  mode?: string;
+  live: boolean;
+  how: string;
+  safety: string;
+  cost: 1 | 2 | 3;
+  normal: string;
+  outcomes: Record<string, string>;
+}
+
+export interface TsBranch {
+  when: string;
+  next: string; // node id or "f:<faultId>"
+}
+
+export interface TsTreeNode {
+  test: string;
+  why: string;
+  branches: TsBranch[];
+}
+
+export interface TroubleshootingTree {
+  id: string;
+  title: string;
+  summary: string;
+  appliesTo: string;
+  level: 1 | 2 | 3;
+  kps: string[];
+  symptoms: string;
+  safety: string[];
+  faults: TsFault[];
+  tests: TsTest[];
+  tree: {
+    start: string;
+    nodes: Record<string, TsTreeNode>;
+  };
+  sources: string[];
+}
+
+export interface FsrsCardState {
+  questionId: string;
+  reps: number;
+  lapses: number;
+  stability: number;
+  difficulty: number;
+  dueAt: number;
+  lastReviewedAt?: number;
+  lastGrade?: 'again' | 'hard' | 'good' | 'easy';
+}
+
+export interface WrongBookEntry {
+  questionId: string;
+  wrongCount: number;
+  correctStreak: number;
+  lastWrongChoice: string;
+  lastWrongAt: number;
+  mastered: boolean;
+}
+
+export interface SearchHit {
+  kind: 'kp' | 'ts' | 'question';
+  id: string;
+  title: string;
+  subtitle: string;
+  snippet: string;
+  domain?: string;
+  score: number;
+}
+
+/* Legacy v1 compatibility types */
+export type StarTier = 3 | 2 | 1;
 export type BatchId = 'A' | 'B' | 'C';
-
-export type NavTab =
-  | 'atlas'
-  | 'reader'
-  | 'labs'
-  | 'qbank'
-  | 'appliances'
-  | 'nz-hub';
-
-export type LabId =
-  | 'ac-phasor'
-  | 'rlc-pfc'
-  | 'star-delta'
-  | 'self-latch'
-  | 'megger-est';
+export type NavTab = 'atlas' | 'reader' | 'labs' | 'qbank' | 'appliances' | 'nz-hub';
+export type LabId = 'ac-phasor' | 'rlc-pfc' | 'star-delta' | 'self-latch' | 'megger-est';
 
 export interface ExamQuestion {
-  id: string; // 'A01'..'A27', 'B01'..'B74', 'C01'..'C52'
-  sourceRef: string; // e.g. '早间 5/27' or '题库 417/1382'
+  id: string;
+  sourceRef: string;
   batch: BatchId;
-  questionType?: QuestionType; // defaults to 'choice'
+  questionType?: QuestionType;
   stem: string;
-  options: {
-    A: string;
-    B: string;
-    C?: string;
-  };
+  options: { A: string; B: string; C?: string };
   answer: 'A' | 'B' | 'C';
   starTier: StarTier;
   volumeId: string;
-  sectionCode: string; // e.g. '1.2', '3.4'
+  sectionCode: string;
   tags: string[];
   mnemonic: string;
   derivation: string;
   hvacApplication: string;
-  examTrap?: string; // 面向应试的防坑审题心法与错因拆解
-  relatedIds?: string[]; // 同源衍射与互推双胞胎题号
-  isDuplicateConcept?: boolean; // true = 已有核心概念的变体/判断衍生题
+  examTrap?: string;
+  relatedIds?: string[];
+  isDuplicateConcept?: boolean;
 }
 
 export interface AxiomStep {
@@ -71,11 +191,7 @@ export interface JudgeTrapArchetype {
   patternName: string;
   mechanism: string;
   counterRule: string;
-  examplePairs: {
-    wrongTrap: string;
-    truthAnchor: string;
-    questionIds: string[];
-  }[];
+  examplePairs: { wrongTrap: string; truthAnchor: string; questionIds: string[] }[];
 }
 
 export interface SyllabusPillar {
@@ -89,22 +205,11 @@ export interface SyllabusPillar {
   sectionCodes: string[];
 }
 
-export interface FsrsCardState {
-  questionId: string;
-  reps: number;
-  lapses: number;
-  stability: number; // days
-  difficulty: number; // 1..10
-  dueAt: number; // timestamp ms
-  lastReviewedAt?: number;
-  lastGrade?: 'again' | 'hard' | 'good' | 'easy';
-}
-
 export interface ApplianceEntry {
   id: string;
   nameZh: string;
   nameEn: string;
-  symbolCode: string; // IEC symbol like KM, QF, FR, KA, SQ, NTC, IPM
+  symbolCode: string;
   category: '配电与保护' | '电机与驱动' | '二次控制与传感' | '变频主板电子';
   voltageDomain: string;
   corePrinciple: string;
@@ -121,8 +226,8 @@ export interface TopologyNode {
   code: string;
   title: string;
   subtitle: string;
-  layer: number; // 0..4 Sugiyama left-to-right column
-  slot: number; // vertical rank within column
+  layer: number;
+  slot: number;
   sectionCode: string;
   labId?: LabId;
   questionCount: number;
@@ -136,7 +241,7 @@ export interface TopologyEdge {
 }
 
 export interface ParsedSection {
-  id: string; // e.g. '1.1', '2.4', 'intro'
+  id: string;
   code: string;
   title: string;
   volumeId: string;

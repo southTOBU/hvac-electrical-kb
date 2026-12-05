@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>暖通空调电气知识库 v2 — 三方向视觉与交互设计稿选型台</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+    background: #111317; color: #F1F5F9;
+  }
+  .bar {
+    height: 52px; padding: 0 20px; background: #181C23; border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .tabs { display: flex; gap: 8px; }
+  .tab {
+    height: 34px; padding: 0 14px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.14);
+    background: #222832; color: #CBD5E1; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .tab.active { background: #F59E0B; color: #111317; border-color: #FBBF24; }
+  iframe { width: 100%; height: calc(100vh - 52px); border: 0; display: block; background: #fff; }
+</style>
+</head>
+<body>
+  <header class="bar">
+    <strong>ELECTRO-HVAC v2 设计方向比选台（均可直接交互测试电路、万用表与深浅色）</strong>
+    <div class="tabs">
+      <button class="tab active" onclick="loadDemo('direction-a-fluke-bench.html', this)">方案 A · 精密仪器实验台 (Braun × Fluke)</button>
+      <button class="tab" onclick="loadDemo('direction-b-iec-blueprint.html', this)">方案 B · 瑞士工程制图大典 (IEC Blueprint)</button>
+      <button class="tab" onclick="loadDemo('direction-c-scada-cockpit.html', this)">方案 C · 楼宇自控数字孪生舱 (SCADA Cockpit)</button>
+    </div>
+  </header>
+  <iframe id="frame" src="direction-a-fluke-bench.html" title="设计方案预览"></iframe>
+  <script>
+    function loadDemo(url, btn) {
+      document.getElementById('frame').src = url;
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+    }
+  </script>
+</body>
+</html>

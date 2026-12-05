@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>方案 C · 楼宇自控数字孪生舱 — ELECTRO-HVAC 暖通空调电气知识体系</title>
+<style>
+  :root {
+    --bg: #0A0D12;
+    --panel: #11161E;
+    --panel-elev: #171E28;
+    --panel-inset: #070A0E;
+    --ink: #EEF2F6;
+    --ink-2: #A2B0C0;
+    --ink-3: #687788;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-hi: rgba(255, 255, 255, 0.18);
+    --emerald: #10B981;
+    --emerald-dim: rgba(16, 185, 129, 0.14);
+    --cyan: #06B6D4;
+    --cyan-dim: rgba(6, 182, 212, 0.14);
+    --amber: #F59E0B;
+    --amber-dim: rgba(245, 158, 11, 0.15);
+    --crimson: #F43F5E;
+    --crimson-dim: rgba(244, 63, 94, 0.15);
+    --font-sans: "PingFang SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  }
+  html[data-theme="light"] {
+    --bg: #EEF2F6;
+    --panel: #FFFFFF;
+    --panel-elev: #F8FAFC;
+    --panel-inset: #E5EBF1;
+    --ink: #0F172A;
+    --ink-2: #334155;
+    --ink-3: #64748B;
+    --border: rgba(15, 23, 42, 0.10);
+    --border-hi: rgba(15, 23, 42, 0.22);
+    --emerald: #059669;
+    --emerald-dim: rgba(5, 150, 105, 0.11);
+    --cyan: #0891B2;
+    --cyan-dim: rgba(8, 145, 178, 0.11);
+    --amber: #D97706;
+    --amber-dim: rgba(217, 119, 6, 0.12);
+    --crimson: #E11D48;
+    --crimson-dim: rgba(225, 29, 72, 0.11);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  ::selection { background: var(--emerald-dim); color: var(--emerald); }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: var(--font-sans); font-size: 15px; line-height: 1.6;
+    overflow-x: hidden;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* Cockpit Shell */
+  .cockpit { max-width: 1360px; margin: 0 auto; padding: 16px 20px 56px; }
+
+  /* Floating Top Command Bar */
+  .cmd-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 16px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .cockpit-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+  .pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 0 4px var(--emerald-dim); }
+  .seg-nav {
+    display: flex; gap: 4px; background: var(--panel-inset);
+    padding: 4px; border-radius: 7px; border: 1px solid var(--border);
+  }
+  .seg-btn {
+    min-height: 34px; padding: 0 14px; border: 0; border-radius: 5px;
+    background: transparent; color: var(--ink-2); font-size: 13px; font-weight: 600;
+  }
+  .seg-btn.active { background: var(--panel-elev); color: var(--ink); border: 1px solid var(--border-hi); }
+  .cmd-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .cmd-pill {
+    min-height: 36px; padding: 0 12px; border-radius: 6px;
+    background: var(--panel-inset); border: 1px solid var(--border);
+    font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 6px;
+    white-space: nowrap; flex-shrink: 0;
+  }
+
+  /* Domain Mastery Matrix Strip */
+  .domain-matrix {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 16px;
+  }
+  .dm-tile {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px; text-align: left;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+  }
+  .dm-tile.active { border-color: var(--emerald); background: var(--emerald-dim); }
+  .dm-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+  .dm-bar { height: 4px; background: var(--panel-inset); border-radius: 2px; overflow: hidden; }
+  .dm-fill { height: 100%; background: var(--emerald); }
+
+  /* Main Asymmetric Bento Cockpit */
+  .bento-stage {
+    display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 16px;
+  }
+  .bento-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+  .card-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px; gap: 10px; flex-wrap: wrap;
+  }
+  .card-h2 { font-size: 17px; font-weight: 700; margin: 0; letter-spacing: -0.015em; }
+  .telemetry-tag {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    padding: 3px 9px; border-radius: 5px;
+    background: var(--emerald-dim); color: var(--emerald);
+  }
+  .telemetry-tag.danger { background: var(--crimson-dim); color: var(--crimson); }
+
+  /* Inverter Power Chain Interactive Diagram */
+  .inv-fault-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .inv-chip {
+    min-height: 34px; padding: 0 11px; border-radius: 6px;
+    background: var(--panel-inset); border: 1px solid var(--border);
+    font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+  }
+  .inv-chip.active { border-color: var(--amber); background: var(--amber-dim); color: var(--amber); }
+
+  .svg-stage {
+    background: var(--panel-inset); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px; margin-bottom: 14px;
+  }
+  .hud-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  }
+  .hud-box {
+    background: var(--panel-inset); border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px 12px; cursor: pointer;
+  }
+  .hud-box.selected { border-color: var(--cyan); background: var(--cyan-dim); }
+  .hud-lbl { font-size: 11.5px; color: var(--ink-3); display: block; }
+  .hud-val { font-family: var(--font-mono); font-size: 18px; font-weight: 800; margin-top: 2px; display: block; }
+
+  /* Blind-Test Troubleshooting Simulator (Right Column) */
+  .sim-score {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px; border-radius: 6px;
+    background: var(--panel-inset); border: 1px solid var(--border);
+    font-size: 12.5px; margin-bottom: 12px;
+  }
+  .test-action-list { display: grid; gap: 7px; margin-bottom: 12px; }
+  .test-action-btn {
+    min-height: 42px; padding: 8px 11px; border-radius: 6px;
+    background: var(--panel-elev); border: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    text-align: left; font-size: 13px;
+  }
+  .cost-tag {
+    font-family: var(--font-mono); font-size: 11px;
+    padding: 2px 6px; border-radius: 4px; background: var(--panel-inset); color: var(--ink-3);
+  }
+  .log-console {
+    background: var(--panel-inset); border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px 12px;
+    font-family: var(--font-mono); font-size: 12px; color: var(--cyan);
+    min-height: 76px; margin-bottom: 12px;
+  }
+
+  /* Lower Knowledge + Wrong-Book Bento */
+  .lower-bento {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px;
+  }
+  .kp-prose p { color: var(--ink-2); font-size: 14.5px; margin: 0 0 10px; }
+  .callout-danger {
+    padding: 10px 12px; border-radius: 6px;
+    background: var(--crimson-dim); border: 1px solid rgba(244,63,94,0.32);
+    font-size: 13px; margin-bottom: 12px;
+  }
+
+  @media (hover: hover) {
+    .dm-tile:hover, .test-action-btn:hover, .inv-chip:hover, .cmd-pill:hover { border-color: var(--border-hi); }
+  }
+  @media (max-width: 1040px) {
+    .cockpit { padding: 12px 12px 40px; }
+    .cockpit-brand { font-size: 13.5px; }
+    .seg-nav { display: none; }
+    .domain-matrix { grid-template-columns: repeat(2, 1fr); }
+    .bento-stage, .lower-bento { grid-template-columns: 1fr; }
+    .hud-grid { grid-template-columns: repeat(2, 1fr); }
+    .dm-top { font-size: 12px; gap: 4px; }
+    .dm-top .mono { white-space: nowrap; }
+  }
+</style>
+</head>
+<body>
+  <div class="cockpit">
+    <!-- Top Spatial Command Header -->
+    <header class="cmd-header">
+      <div class="cockpit-brand">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>HVAC 数字孪生舱 · 方案 C</span>
+      </div>
+
+      <nav class="seg-nav" aria-label="核心模块切换">
+        <button class="seg-btn active" onclick="setSeg(this)">变频与电路仿真舱</button>
+        <button class="seg-btn" onclick="setSeg(this)">91 知识点图谱</button>
+        <button class="seg-btn" onclick="setSeg(this)">9 棵盲测排故靶场</button>
+        <button class="seg-btn" onclick="setSeg(this)">错题本 &amp; FSRS 复习</button>
+      </nav>
+
+      <div class="cmd-right">
+        <button class="cmd-pill" onclick="alert('瞬时全局指令面板 Ctrl+K：支持跳转知识点、搜标准号、抽查错题')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="mono">Ctrl+K</span>
+        </button>
+        <button class="cmd-pill" id="cockpitTheme" aria-label="切换日间/夜间舱体模式">日/夜切换</button>
+      </div>
+    </header>
+
+    <!-- 12-Domain Mastery Overview Strip (Showing top 6 + expandable) -->
+    <section class="domain-matrix" aria-label="知识领域掌握度矩阵">
+      <button class="dm-tile"><div class="dm-top"><span>电工基础</span><span class="mono" style="color:var(--ink-3)">8 KP</span></div><div class="dm-bar"><div class="dm-fill" style="width:88%"></div></div></button>
+      <button class="dm-tile"><div class="dm-top"><span>电机与压缩机</span><span class="mono" style="color:var(--ink-3)">18 KP</span></div><div class="dm-bar"><div class="dm-fill" style="width:76%"></div></div></button>
+      <button class="dm-tile"><div class="dm-top"><span>控制与保护</span><span class="mono" style="color:var(--ink-3)">15 KP</span></div><div class="dm-bar"><div class="dm-fill" style="width:82%"></div></div></button>
+      <button class="dm-tile active"><div class="dm-top"><span>变频电控系统</span><span class="mono" style="color:var(--emerald)">7 KP</span></div><div class="dm-bar"><div class="dm-fill" style="width:100%"></div></div></button>
+      <button class="dm-tile"><div class="dm-top"><span>传感·读图·仪表</span><span class="mono" style="color:var(--ink-3)">19 KP</span></div><div class="dm-bar"><div class="dm-fill" style="width:65%"></div></div></button>
+      <button class="dm-tile"><div class="dm-top"><span>安全·中央空调楼控</span><span class="mono" style="color:var(--ink-3)">24 KP</span></div><div class="dm-bar"><div class="dm-fill" style="width:70%"></div></div></button>
+    </section>
+
+    <!-- Main Interactive Stage -->
+    <div class="bento-stage">
+      <!-- Left: Inverter的交直交五站电路故障仿真 + 虚拟万用表 HUD -->
+      <section class="bento-card">
+        <div class="card-hdr">
+          <h1 class="card-h2">变频外机“交—直—交”能量链与虚拟万用表遥测台</h1>
+          <span class="telemetry-tag" id="invBadge">加载运行 · 65Hz / PFC 激活</span>
+        </div>
+
+        <div class="inv-fault-bar" role="group" aria-label="切换变频板元件故障">
+          <button class="inv-chip active" onclick="setInvFault('ok', this)">正常加载工况</button>
+          <button class="inv-chip" onclick="setInvFault('ptcRelay', this)">旁路继电器未吸合</button>
+          <button class="inv-chip" onclick="setInvFault('pfcOff', this)">有源 PFC 停振</button>
+          <button class="inv-chip" onclick="setInvFault('ipmShort', this)">IPM W相下桥击穿</button>
+        </div>
+
+        <div class="svg-stage">
+          <svg viewBox="0 0 680 165" width="100%" aria-label="变频外机五站电控拓扑图">
+            <!-- Connecting Bus Lines -->
+            <line x1="95" y1="82" x2="145" y2="82" stroke="var(--emerald)" stroke-width="2.5"/>
+            <line x1="245" y1="82" x2="295" y2="82" stroke="var(--amber)" stroke-width="2.5" id="wireRect"/>
+            <line x1="395" y1="82" x2="445" y2="82" stroke="var(--amber)" stroke-width="3" id="wirePfc"/>
+            <line x1="535" y1="82" x2="580" y2="82" stroke="var(--cyan)" stroke-width="2.5" id="wireIpm"/>
+
+            <!-- Stage 1: AC 220V + Precharge -->
+            <rect x="12" y="46" width="83" height="72" rx="6" fill="var(--panel)" stroke="var(--border-hi)"/>
+            <text x="53" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">AC 220V</text>
+            <text x="53" y="94" text-anchor="middle" font-size="10" font-family="monospace" fill="var(--ink-3)" id="svgPrecharge">RY旁路吸合</text>
+
+            <!-- Stage 2: Bridge Rectifier -->
+            <rect x="145" y="46" width="100" height="72" rx="6" fill="var(--panel)" stroke="var(--border-hi)"/>
+            <text x="195" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">桥式整流</text>
+            <text x="195" y="94" text-anchor="middle" font-size="10" font-family="monospace" fill="var(--amber)">√2×220≈311V</text>
+
+            <!-- Stage 3: Boost PFC -->
+            <rect x="295" y="46" width="100" height="72" rx="6" fill="var(--panel)" stroke="var(--amber)"/>
+            <text x="345" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Boost PFC</text>
+            <text x="345" y="94" text-anchor="middle" font-size="10" font-family="monospace" fill="var(--emerald)" id="svgPfcTxt">PF = 0.99</text>
+
+            <!-- Stage 4: DC Bus + SMPS -->
+            <rect x="445" y="34" width="90" height="96" rx="6" fill="var(--panel)" stroke="var(--border-hi)"/>
+            <text x="490" y="64" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">直流母线</text>
+            <text x="490" y="84" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="var(--amber)" id="svgBusV">380V DC</text>
+            <text x="490" y="112" text-anchor="middle" font-size="9.5" font-family="monospace" fill="var(--cyan)">SMPS +15V/+5V</text>
+
+            <!-- Stage 5: IPM + Compressor -->
+            <rect x="580" y="46" width="88" height="72" rx="6" fill="var(--panel)" stroke="var(--cyan)"/>
+            <text x="624" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">IPM 逆变</text>
+            <text x="624" y="94" text-anchor="middle" font-size="10" font-family="monospace" fill="var(--cyan)" id="svgIpmTxt">U/V/W 对称</text>
+          </svg>
+        </div>
+
+        <div class="hud-grid" role="group" aria-label="虚拟万用表四通道同步遥测">
+          <div class="hud-box selected">
+            <span class="hud-lbl">DC V · 母线 P—N</span>
+            <span class="hud-val" id="hudBus" style="color:var(--amber)">380.2 V</span>
+          </div>
+          <div class="hud-box">
+            <span class="hud-lbl">AC V · 旁路触点压降</span>
+            <span class="hud-val" id="hudRy">0.02 V</span>
+          </div>
+          <div class="hud-box">
+            <span class="hud-lbl">DC V · 驱动 +15V 轨</span>
+            <span class="hud-val" id="hud15v" style="color:var(--cyan)">15.04 V</span>
+          </div>
+          <div class="hud-box">
+            <span class="hud-lbl">二极管档 · N→W 压降</span>
+            <span class="hud-val" id="hudDiode" style="color:var(--emerald)">0.482 V</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Blind-Test Troubleshooting Simulator -->
+      <aside class="bento-card">
+        <div class="card-hdr">
+          <h2 class="card-h2">盲测排故靶场 · ts.inverter-protect</h2>
+          <span class="mono" style="font-size:12px;color:var(--amber);">隐藏故障已载入</span>
+        </div>
+
+        <div class="sim-score">
+          <span>症状：外机升频 3 秒急停报 <strong>P0 (IPM 保护)</strong></span>
+          <span class="mono">耗时成本: <strong id="costVal">0</strong> pt</span>
+        </div>
+
+        <div class="test-action-list">
+          <button class="test-action-btn" onclick="runBlindTest(2, '二极管档六步测 IPM：上下桥六只续流管均为 0.48V 对称完好（模块未物理击穿！）')">
+            <span>拔压缩机线，二极管档六步测 IPM</span><span class="cost-tag">耗时 +2</span>
+          </button>
+          <button class="test-action-btn" onclick="runBlindTest(2, '监测加载瞬间母线 P—N：待机 310V 正常，压缩机刚起转瞬间母线暴跌至 138V DC！旁路继电器两端量出 165V 压降！')">
+            <span>带电监测加载瞬间直流母线 P—N</span><span class="cost-tag">耗时 +2</span>
+          </button>
+          <button class="test-action-btn" onclick="runBlindTest(3, '拆检 IPM 散热片背面：导热硅脂湿润完好，外风机风量强劲。')">
+            <span>断电拆散热器检查导热硅脂</span><span class="cost-tag">耗时 +3</span>
+          </button>
+        </div>
+
+        <div class="log-console" id="simLog">点击上方测量步骤获取虚拟万用表实测读数，用最少步骤锁定真凶…</div>
+
+        <button class="cmd-pill" style="width:100%;justify-content:center;background:var(--emerald);color:#04130D;font-weight:700;border:0;" onclick="alert('恭喜一击命中！隐藏故障为：预充电旁路继电器未吸合（大电流硬走 PTC 导致母线塌陷触发欠压/IPM保护），综合评分 S 级！')">
+          提交最终诊断结论
+        </button>
+      </aside>
+    </div>
+
+    <!-- Lower Knowledge Summary + Spaced Repetition Wrong-Book -->
+    <div class="lower-bento">
+      <article class="bento-card kp-prose">
+        <div class="card-hdr">
+          <h2 class="card-h2">inv.dc-bus · 直流母线与预充电限流要点</h2>
+          <span class="mono" style="font-size:12px;color:var(--ink-3)">知识关联: inv.rectifier → inv.pfc → inv.ipm</span>
+        </div>
+        <div class="callout-danger">
+          <strong>高压残电红线</strong>：越是开关电源停振黑屏的坏板，母线电容越放不掉电！手摸或换二极管档前必须用 DC 1000V 档实测 P—N 接近 0V。
+        </div>
+        <p>单相 220V 待机母线约 <span class="mono">311V DC</span>（有源 PFC 加载升至 <span class="mono">370～390V DC</span>）；三相 380V 商用机高达 <span class="mono">537V DC</span>，必须采用两颗 450V 电解电容<strong>串联配均压泄放电阻</strong>。上电头 2 秒经 PTC/水泥电阻缓充，随后旁路继电器必须吸合接管运行大电流。</p>
+      </article>
+
+      <section class="bento-card">
+        <div class="card-hdr">
+          <h2 class="card-h2">错题本与 FSRS 记忆曲线复盘</h2>
+          <span class="telemetry-tag">今日待斩 3 题</span>
+        </div>
+        <p style="font-weight:600;margin:0 0 10px;">[[Q:C28]] 判断：在断电之后，电动机停转，当电网再次来电，电动机能自行起动的运行方式称为失压保护。</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="test-action-btn" onclick="this.style.borderColor='var(--crimson)';document.getElementById('c28Ans').style.display='block'"><span>A. 正确</span><span class="mono">×</span></button>
+          <button class="test-action-btn" onclick="this.style.borderColor='var(--emerald)';document.getElementById('c28Ans').style.display='block'"><span>B. 错误（防来电自启才叫失压保护！）</span><span class="mono">✓</span></button>
+        </div>
+        <div id="c28Ans" style="display:none;margin-top:10px;font-size:13px;color:var(--ink-2);">
+          <strong>防坑记忆</strong>：题库 584(C28) 与 671(C46) 双重设伏！来电<strong>不能</strong>自行启动防卷人伤亡才叫失压保护；电压过低自动脱扣防闷烧叫欠压保护（C47 正确）。
+        </div>
+      </section>
+    </div>
+  </div>
+
+<script>
+  const INV_STATES = {
+    ok: { badge: ['加载运行 · 65Hz / PFC 激活', false], pre: 'RY旁路吸合', pfc: 'PF = 0.99', bus: '380V DC', ipm: 'U/V/W 对称', hBus: '380.2 V', hRy: '0.02 V', h15: '15.04 V', hDio: '0.482 V' },
+    ptcRelay: { badge: ['故障停机 · 母线带载暴跌!', true], pre: 'RY触点开路!', pfc: '欠压退出', bus: '138V DC!', ipm: 'FO 封锁保护', hBus: '138.4 V', hRy: '172.0 V!', h15: '14.90 V', hDio: '0.482 V' },
+    pfcOff: { badge: ['降额异常 · PFC 未升压', true], pre: 'RY旁路吸合', pfc: 'PFC 停振!', bus: '284V DC', ipm: '高频出力受限', hBus: '284.5 V', hRy: '0.03 V', h15: '15.01 V', hDio: '0.482 V' },
+    ipmShort: { badge: ['严重短路 · 炸前级保险!', true], pre: '保险管熔断', pfc: '无电', bus: '0.0V DC', ipm: 'W下桥 0.00V!', hBus: '0.0 V', hRy: '0.00 V', h15: '0.00 V', hDio: '0.002 V!' }
+  };
+  function setInvFault(k, btn) {
+    document.querySelectorAll('.inv-chip').forEach(b => b.classList.toggle('active', b === btn));
+    const s = INV_STATES[k];
+    const b = document.getElementById('invBadge');
+    b.textContent = s.badge[0];
+    b.classList.toggle('danger', s.badge[1]);
+    document.getElementById('svgPrecharge').textContent = s.pre;
+    document.getElementById('svgPfcTxt').textContent = s.pfc;
+    document.getElementById('svgBusV').textContent = s.bus;
+    document.getElementById('svgIpmTxt').textContent = s.ipm;
+    document.getElementById('hudBus').textContent = s.hBus;
+    document.getElementById('hudRy').textContent = s.hRy;
+    document.getElementById('hud15v').textContent = s.h15;
+    document.getElementById('hudDiode').textContent = s.hDio;
+  }
+  let totalCost = 0;
+  function runBlindTest(c, msg) {
+    totalCost += c;
+    document.getElementById('costVal').textContent = totalCost;
+    document.getElementById('simLog').textContent = '> ' + msg;
+  }
+  function setSeg(btn) {
+    document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+  }
+  document.getElementById('cockpitTheme').addEventListener('click', () => {
+    const h = document.documentElement;
+    h.dataset.theme = h.dataset.theme === 'dark' ? 'light' : 'dark';
+  });
+</script>
+</body>
+</html>

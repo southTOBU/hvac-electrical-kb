@@ -1,0 +1,213 @@
+{
+  "id": "ts.contactor-chatter",
+  "title": "接触器不吸合或抖动",
+  "summary": "定位交流接触器拒不吸合、吸合瞬间打机关枪式“哒哒”跳动或吸合后刺耳嗡鸣的电气与磁路病因。",
+  "appliesTo": "水泵控制柜、冷水机组电控箱、商用风管机及屋顶机交流接触器回路",
+  "level": 2,
+  "kps": ["ctrl.contactor", "draw.control-circuit", "fund.magnetism", "fund.ohm"],
+  "symptoms": "下达开机指令后接触器毫无动静；或吸合瞬间发出“哒哒哒”连续拍击打火声；或吸合后发出刺耳的 100Hz 嗡嗡巨响且线圈迅速滚烫。",
+  "safety": [
+    "接触器连续“哒哒”剧烈抖动时严禁任其持续通电——主触头每秒拉弧数十次，10 秒内就会烧焊粘死甚至炸裂压缩机接线柱，发现抖动立即断电！",
+    "单极接触器停机时另一相直通带电，拆检极面与线圈前必须拉断上级隔离开关并验电（LOTO）。"
+  ],
+  "faults": [
+    {
+      "id": "safety-switch-open",
+      "title": "上游串联安全链某只保护开关断开（A1—A2 为 0V）",
+      "likelihood": "high",
+      "explanation": "串联在接触器线圈上游的热继电器 95-96、高压手动复位开关、低压开关、水流开关或相序保护器处于断开状态，控制电被拦在半路。",
+      "fix": "用对零点折半测压法找出前有电、后无电的那只安全开关，彻底排除对应的过载、散热或断水故障后复位。",
+      "kps": ["draw.control-circuit", "ctrl.pressure-switch", "ctrl.thermal-relay"]
+    },
+    {
+      "id": "coil-open",
+      "title": "接触器电磁线圈烧断或线圈电压等级装错",
+      "likelihood": "medium",
+      "explanation": "A1—A2 两端已实测拿到满额控制电压（24V 或 220V），但内部细漆包线圈已断路，或维修工误拿 AC 380V 线圈装进了 AC 220V 回路导致吸力不足。",
+      "fix": "断电拆开 A1 引线测线圈直流电阻（OL 即烧断），核对线圈骨架钢印电压（24V/220V/380V）更换匹配接触器。",
+      "kps": ["ctrl.contactor"]
+    },
+    {
+      "id": "shading-ring-broken",
+      "title": "铁芯端面分磁短路环断裂或极面油泥锈垢垫起气隙（吸合后刺耳嗡鸣）",
+      "likelihood": "high",
+      "explanation": "线圈电压饱满且已吸下，但因硅钢片极面嵌装的紫铜短路环断裂，或防锈油混铁屑灰尘垫在极面间留有气隙，50Hz 交流磁通过零时吸力归零，引发每秒 100 次剧烈拍击震响。",
+      "fix": "断电拆开接触器：极面油污可用酒精布擦净（严禁锉削极面！）；若紫铜短路环断裂则整只更换接触器。",
+      "kps": ["ctrl.contactor", "fund.magnetism"]
+    },
+    {
+      "id": "transformer-sag-chatter",
+      "title": "控制变压器容量不足或控制回路高阻虚接引发“吸合跌压—弹开升压”机关枪抖动",
+      "likelihood": "medium",
+      "explanation": "未吸合时量电压够 24V，接触器刚吸动瞬间励磁涌流是保持电流的 5～10 倍，把老化的 24V 小变压器或氧化的温控/压力开关触点压降拉塌到 14V 以下，吸不住弹开；一弹开电流变小电压又回升再吸，形成恐怖的“哒哒哒”连发抖动！",
+      "fix": "开启万用表 MIN 极值抓吸合瞬间 A1—A2 压降，排查串联开关接触电阻（>1Ω 即换）或更换足容量（≥40～60VA）控制变压器。",
+      "kps": ["fund.ohm", "ctrl.contactor"]
+    },
+    {
+      "id": "mech-jam",
+      "title": "接触器动触头支架机械卡阻或外挂辅助触点块卡死",
+      "likelihood": "low",
+      "explanation": "电线硬折顶死动支架、异物掉入滑槽或顶部外挂辅助触点卡扣装歪卡死，线圈得电后衔铁吸不到底，励磁电流暴涨几分钟即冒烟烧线圈。",
+      "fix": "断电上锁后用绝缘螺丝刀试按顶部动触头测试窗，感受行程是否顺畅到底，排除卡阻或换新接触器。",
+      "kps": ["ctrl.contactor", "fund.rlc"]
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-listen-symptom",
+      "title": "听诊并观察下达开机指令时接触器动作形态",
+      "instrument": "listen",
+      "mode": "声音与衔铁动作观察",
+      "live": true,
+      "how": "保持安全距离发开机信号，分清是“一点动静没有”、“哒哒哒连发弹跳打火（立即关机！）”还是“已吸合但发出持续刺耳 100Hz 嗡嗡巨响”。",
+      "safety": "若出现连发打火抖动，观察 1 秒定性后立即切电，防止焊死主触头烧压缩机。",
+      "cost": 1,
+      "normal": "“啪”一声干脆吸合，随后安静无杂音",
+      "outcomes": {
+        "safety-switch-open": "寂静无声，衔铁纹丝不动",
+        "coil-open": "寂静无声（或装错高压线圈仅极其微弱颤动吸不下）",
+        "shading-ring-broken": "能吸合供上主电，但发出像电推子/电钻一样刺耳的持续嗡嗡震响",
+        "transformer-sag-chatter": "衔铁像打机关枪一样“哒哒哒”高速反复吸放跳动、主触点火光闪烁！",
+        "mech-jam": "发出沉闷电磁憋劲声、衔铁卡在半程下不去，线圈迅速发烫冒味"
+      }
+    },
+    {
+      "id": "t-coil-voltage",
+      "title": "测接触器线圈 A1—A2 稳态与吸合瞬态电压",
+      "instrument": "multimeter",
+      "mode": "交流电压档（配 MIN 最小值捕捉）",
+      "live": true,
+      "how": "红黑表笔直接跨接在线圈 A1 与 A2 端子上（注意核对铭牌是 AC 24V 还是 AC 220V/380V），观察开机时的真实电压。",
+      "safety": "确认仪表档位正确，手不碰裸铜排。",
+      "cost": 1,
+      "normal": "稳定在额定线圈电压的 85%～110%（如 220V 线圈实测 218V，24V 线圈实测 25V）",
+      "outcomes": {
+        "safety-switch-open": "A1—A2 两端实测电压为 0.0 V",
+        "transformer-sag-chatter": "未吸时 24V，吸合瞬间电压剧烈跳水跌至 12V～15V 反复波动！"
+      }
+    },
+    {
+      "id": "t-trace-safety-chain",
+      "title": "对公共零线逐站测串联安全链断点",
+      "instrument": "multimeter",
+      "mode": "交流电压档",
+      "live": true,
+      "how": "黑表笔固定接控制回路公共零端（N 或 24V C），红表笔从控制保险出口依次测相序继电器、水流开关、HPS、LPS、热继 95-96。",
+      "safety": "使用短露尖护帽表笔防打滑短路。",
+      "cost": 2,
+      "normal": "沿途所有闭合触点出口均有全额控制电压直达 A1",
+      "outcomes": {
+        "safety-switch-open": "在热继电器 95 端（或高压开关进端）有 220V，出口 96 端变为 0V！",
+        "transformer-sag-chatter": "某只氧化微动开关前后在吸合瞬间出现近 10V 异常压降（或变压器二次出口直接塌陷）"
+      }
+    },
+    {
+      "id": "t-mech-press",
+      "title": "断电手动按压接触器测试杆查机械行程",
+      "instrument": "touch",
+      "mode": "断电手感行程检查",
+      "live": false,
+      "how": "彻底断电上锁验无电后，用绝缘螺丝刀垂直按下接触器正中央动触头支架，感受是否顺滑到底并干脆弹回。",
+      "safety": "",
+      "cost": 1,
+      "normal": "按压顺畅到底无刮擦，松手清脆弹回",
+      "outcomes": {
+        "mech-jam": "按到一半被外挂辅助块或异物死死顶住按不下去！"
+      }
+    },
+    {
+      "id": "t-coil-ohm",
+      "title": "断电拆线测线圈 A1—A2 直流电阻并核对铭牌电压",
+      "instrument": "multimeter",
+      "mode": "电阻档（Ω）",
+      "live": false,
+      "how": "断电拆开 A1 一端引线，测 A1—A2 阻值并核对线圈边缘印字额定电压是否与控制电源一致。",
+      "safety": "",
+      "cost": 2,
+      "normal": "24V AC 线圈约十几至几十欧，220V AC 线圈约数百至两千欧，且铭牌电压匹配",
+      "outcomes": {
+        "coil-open": "A1—A2 阻值显示无穷大 OL（或错将 AC 380V 线圈装在了 220V 电路里）"
+      }
+    },
+    {
+      "id": "t-inspect-pole-face",
+      "title": "断电拆检 E 型硅钢片铁芯极面与分磁短路环",
+      "instrument": "visual",
+      "mode": "拆检铁芯极面与紫铜环",
+      "live": false,
+      "how": "断电拆开接触器卡扣，检查上下铁芯吸合端面有无油泥铁锈异物，嵌装的闭合紫铜短路环有无裂断。",
+      "safety": "",
+      "cost": 3,
+      "normal": "铁芯极面光洁平整严密贴合，紫铜短路环完好无裂纹",
+      "outcomes": {
+        "shading-ring-broken": "铁芯端面一侧紫铜短路环震断翘起（或极面糊满硬化防锈油泥垫出缝隙）"
+      }
+    }
+  ],
+  "tree": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "test": "t-listen-symptom",
+        "why": "一听声音就能把故障大类劈成三路：完全不动、机关枪连跳抖动、还是吸合后刺耳嗡鸣。",
+        "branches": [
+          { "when": "“哒哒哒”机关枪式连发吸放跳动", "next": "n2" },
+          { "when": "已吸合但持续发出刺耳 100Hz 嗡嗡巨响", "next": "n5" },
+          { "when": "不吸合（完全无声或半程憋住）", "next": "n3" }
+        ]
+      },
+      "n2": {
+        "test": "t-coil-voltage",
+        "why": "跨测 A1—A2 抓拍吸合瞬间的电压塌陷，坐实变压器带载不足或串联开关高阻虚接。",
+        "branches": [
+          { "when": "吸合瞬间线圈电压大幅跌落", "next": "f:transformer-sag-chatter" },
+          { "when": "电压稳定不跌却震响（实为极面失磁嗡鸣）", "next": "n5" }
+        ]
+      },
+      "n3": {
+        "test": "t-coil-voltage",
+        "why": "接触器不吸合，一表量 A1—A2 有没有电，一秒分清锅在上游控制链还是接触器自己身上。",
+        "branches": [
+          { "when": "A1—A2 为 0V（控制电没送过来）", "next": "n4" },
+          { "when": "A1—A2 已有足额额定电压仍不吸到底", "next": "n6" }
+        ]
+      },
+      "n4": {
+        "test": "t-trace-safety-chain",
+        "why": "顺着安全链查哪只保护开关拦断了控制电。",
+        "branches": [
+          { "when": "查出某只安全保护开关进有电、出 0V", "next": "f:safety-switch-open" },
+          { "when": "串联触点高阻虚接压降过大", "next": "f:transformer-sag-chatter" }
+        ]
+      },
+      "n5": {
+        "test": "t-inspect-pole-face",
+        "why": "电压正常却刺耳嗡鸣，断电拆开看铁芯极面脏污与紫铜短路环。",
+        "branches": [
+          { "when": "紫铜短路环断裂或极面油泥生锈", "next": "f:shading-ring-broken" },
+          { "when": "滑槽内掉入异物顶住铁芯合不严", "next": "f:mech-jam" }
+        ]
+      },
+      "n6": {
+        "test": "t-mech-press",
+        "why": "有额定电却吸不下，断电按一下动支架分清是机械卡死还是线圈烧断。",
+        "branches": [
+          { "when": "机械卡死按不下去", "next": "f:mech-jam" },
+          { "when": "按压顺畅无阻，继续测线圈阻值确诊开路或电压错配", "next": "n7" }
+        ]
+      },
+      "n7": {
+        "test": "t-coil-ohm",
+        "why": "离线测 A1—A2 电阻并核对线圈额定电压钢印。",
+        "branches": [
+          { "when": "线圈开路 OL 或线圈额定电压高于回路电压", "next": "f:coil-open" },
+          { "when": "线圈完好但行程底部隐蔽异物卡滞", "next": "f:mech-jam" }
+        ]
+      }
+    }
+  },
+  "sources": [
+    "GB/T 14048.4《低压开关设备和控制设备 接触器和电动机起动器》",
+    "秦曾煌《电工学（上册·电工技术）》交流电磁铁与继电接触控制章节"
+  ]
+}

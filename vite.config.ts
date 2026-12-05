@@ -10,4 +10,22 @@ export default defineConfig({
       allow: ['..'],
     },
   },
+  preview: {
+    host: '127.0.0.1',
+    port: 5188,
+  },
+  build: {
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) return 'vendor';
+          if (id.includes('/content/kb/')) return 'kb-articles';
+          if (id.includes('/content/questions/') || id.includes('/content/troubleshooting/')) {
+            return 'kb-data';
+          }
+        },
+      },
+    },
+  },
 });

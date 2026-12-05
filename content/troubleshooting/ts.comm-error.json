@@ -1,0 +1,216 @@
+{
+  "id": "ts.comm-error",
+  "title": "室内外机通讯故障",
+  "summary": "覆盖家用变频分体机 L/N/S 直流脉动环路与商用多联机 RS-485/HBS 总线失联、重号、单内机掉电及外机死机排查。",
+  "appliesTo": "家用直流变频分体挂机/柜机及商用 VRF 多联机系统",
+  "level": 2,
+  "kps": ["sens.unit-comm", "sens.rs485", "bas.vrf", "inv.architecture"],
+  "symptoms": "开机 1～3 分钟后室内机（或线控器）跳出通讯故障代码（如 E1、E6、U4 等），室外机完全不启动，或商用多联机整套系统锁机报内外机失联。",
+  "safety": [
+    "家用变频分体机的 N—S 通讯环路与 220V 市电零线直通非隔离！若墙插火零反接，S 线对金属外壳直接带 220V 致命强电，带电测 N—S 必须严格防触电！",
+    "商用多联机低压通讯端子（P/Q 或 F1/F2）绝对严禁误触碰 220V 电源线，否则瞬间团灭整条链路所有主板！"
+  ],
+  "faults": [
+    {
+      "id": "outdoor-pcb-no-power",
+      "title": "“假通讯、真死机”——室外机主板根本未上电工作",
+      "likelihood": "high",
+      "explanation": "占家用变频报通讯故障的近一半！外机保险管被整流桥/IPM 击穿烧断，或外机开关电源损坏无 +5V，外机单片机彻底死机当然没法给内机回话，内机傻等两分钟后报“通讯故障”！",
+      "fix": "切忌上来就拆通讯光耦！先看外机主板电源灯亮不亮、测 L-N 供电与 P-N 310V/5V 电源树，修复外机功率/电源故障。",
+      "kps": ["inv.architecture", "sens.unit-comm"]
+    },
+    {
+      "id": "ln-polarity-or-wire-open",
+      "title": "家用变频机 L/N 火零极性接反或穿墙 S 信号线断路/泡水漏电",
+      "likelihood": "high",
+      "explanation": "新装或改插座把 L 和 N 拧反破坏了半波过零同步，或穿墙管加长线铜铝接头腐蚀断路、泡在冷凝水里把 S 信号拉死。",
+      "fix": "核正 L、N、S、PE 一一对应极性，测 DC V 档 N-S 恒卡高值或 0V 后分段摘开 S 线，更换整根无接头优质铜连接线。",
+      "kps": ["sens.unit-comm", "fund.color-codes"]
+    },
+    {
+      "id": "optocoupler-comm-circuit",
+      "title": "内机或外机主板通讯光耦、稳压管或降压电阻损坏",
+      "likelihood": "medium",
+      "explanation": "内外机供电与连接线均 100% 完好，但雷击感应或静电击穿了某侧主板通讯环路上的发送/接收光电耦合器或 24V/56V 稳压二极管。",
+      "fix": "断电摘开 S 线单测主板通讯供电端，离线用二极管档排查通讯光耦、贴片限流电阻与稳压管并更换。",
+      "kps": ["sens.unit-comm", "inv.semiconductors"]
+    },
+    {
+      "id": "vrf-indoor-power-off",
+      "title": "商用多联机某台室内机被单独拉闸断电导致在线台数缺失",
+      "likelihood": "high",
+      "explanation": "写字楼某空置房间装修工单独拉掉了该房间内机电源，外机点名发现实到内机台数少于记忆台数（或掉电内机拉乱总线阻抗），触发全系统 U4/通讯锁机。",
+      "fix": "在外机数码管查当前在线内机台数对比竣工图，找到断电房间恢复统一常供电，严禁单拉单台内机电源。",
+      "kps": ["bas.vrf"]
+    },
+    {
+      "id": "vrf-address-or-polarity",
+      "title": "多联机内机地址码重复、P/Q 极性接反或星形乱并终端电阻",
+      "likelihood": "medium",
+      "explanation": "两台内机拨成了同一个地址码抢答撞车；或有极性 RS-485（P/Q）某台接反、走成蜘蛛网星形拓扑、多台中间内机误拨了 120Ω 终端电阻。",
+      "fix": "断电测总线等效电阻（核查终端拨码），重查各内机地址唯一性，纠正 P/Q 反接并整改星形分支。",
+      "kps": ["sens.rs485", "bas.vrf"]
+    },
+    {
+      "id": "vrf-transceiver-short",
+      "title": "某台内机通讯芯片击穿短路锁死整条多联机总线（或强弱电同管干扰）",
+      "likelihood": "medium",
+      "explanation": "单颗 485/HBS 收发芯片遭感应雷击穿把总线电压死钳在 0V；或施工把通讯线与 380V 变频动力线穿进同一根管，升频时强干扰淹没信号。",
+      "fix": "测 F1-F2 无 16V（或 P-Q 死卡 0V），用二分拦腰断线法迅速定位拉死总线的那一台中毒内机更换通讯小板，整改同管强电。",
+      "kps": ["sens.rs485", "sens.unit-comm"]
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-outdoor-power-led",
+      "title": "检查室外机进线供电、L/N 极性与外机主板电源指示灯",
+      "instrument": "multimeter",
+      "mode": "交流电压档 + 目视外机主板 LED 灯",
+      "live": true,
+      "how": "在外机端子排测 L-N（或三相）电压、L-PE 与 N-PE 极性，并观察外机主板电源指示灯（或七段数码管）是否正常点亮。",
+      "safety": "外机带强电，只看不摸板件，防触电。",
+      "cost": 1,
+      "normal": "L-PE≈220V、N-PE≈0V 极性正确，外机主板电源灯/数码管正常点亮",
+      "outcomes": {
+        "outdoor-pcb-no-power": "外机端子已有 220V/380V，但外机主板所有指示灯漆黑全灭（外机未上电死机）！",
+        "ln-polarity-or-wire-open": "实测 L-PE 为 0V 而 N-PE 高达 220V（火零线被装反了！或加长线 N/S 断路）"
+      }
+    },
+    {
+      "id": "t-ns-dc-pulse",
+      "title": "家用变频机：DC V 档在线测 N—S 之间直流跳变电压",
+      "instrument": "multimeter",
+      "mode": "直流电压档（DC V）",
+      "live": true,
+      "how": "针对 L/N/S 三线变频分体机，刚上电前两分钟内用直流电压档搭在 N 与 S 端子上，观察数字跳变范围。",
+      "safety": "N-S 与市电非隔离，手握护指环后方严防触电。",
+      "cost": 1,
+      "normal": "直流电压在宽幅区间（如 +6V ～ +32V 或 +15V ～ +50V）有规律连续来回欢快跳变",
+      "outcomes": {
+        "outdoor-pcb-no-power": "N—S 电压为 0V（外机供电型）或死卡在单侧高电压纹丝不动",
+        "ln-polarity-or-wire-open": "内机侧跳变而外机侧 0V，或穿墙接头断开使电压死卡在 52V 最高值一动不动！",
+        "optocoupler-comm-circuit": "连接线直通完好、外机电源灯也亮，但 N—S 电压死卡不动或恒为 0.5V 不发脉冲"
+      }
+    },
+    {
+      "id": "t-disconnect-s-wire",
+      "title": "家用变频机：断电摘开 S 信号线分段测连接线与两侧主板口",
+      "instrument": "multimeter",
+      "mode": "电阻档测连接线 + DC V 档单测主板空载 S 口",
+      "live": true,
+      "how": "断电拆下内外机之间的 S 信号线测其通断与对地绝缘，再上电单独测外机板（或内机板）空载 N-S 桩头输出电压。",
+      "safety": "拆装 S 线必须在拉闸断电状态下操作！",
+      "cost": 2,
+      "normal": "穿墙 S 线导通 <0.5Ω 且对铜管绝缘无穷大；主板空载口输出正常待机通讯电压",
+      "outcomes": {
+        "ln-polarity-or-wire-open": "扒开穿墙包扎带发现铜铝驳接处长满绿毛断路（或泡在冷凝水里对铜管漏电）！",
+        "optocoupler-comm-circuit": "S 连接线完好无损，但单独测主板通讯口无基准电压或光耦开路损坏"
+      }
+    },
+    {
+      "id": "t-vrf-count-check",
+      "title": "商用多联机：查看外机数码管检索到的在线内机台数与地址",
+      "instrument": "visual",
+      "mode": "外机七段数码管按键点检",
+      "live": true,
+      "how": "针对 VRF 多联机，按外机板点检键查询系统当前识别到的在线室内机数量，与实际安装台数核对。",
+      "safety": "用绝缘笔尖轻按微动键，手远离高压母线电容与散热片。",
+      "cost": 1,
+      "normal": "显示在线内机台数与实际安装台数分毫不差，无地址冲突代码",
+      "outcomes": {
+        "vrf-indoor-power-off": "实际装了 12 台内机，外机数码管仅识别到 9 台（那 3 间房配电箱内机空开被人拉掉了）！",
+        "vrf-address-or-polarity": "外机报地址重复代码，或新装某单台内机始终搜不到（P/Q 接反）",
+        "vrf-transceiver-short": "外机识别在线内机数为 0 台，全网失联！"
+      }
+    },
+    {
+      "id": "t-vrf-bus-voltage-ohm",
+      "title": "商用多联机：测 F1/F2（或 P/Q）总线电压与断电等效电阻",
+      "instrument": "multimeter",
+      "mode": "上电 DC V 档 + 断电 Ω 档",
+      "live": true,
+      "how": "上电测 F1-F2 是否有约 16V DC（或 P-Q 正常差分微跳变）；异常时断电测总线电阻核查终端电阻乱拨或短路。",
+      "safety": "断电测阻前确认总线两端已脱电。",
+      "cost": 2,
+      "normal": "HBS 总线稳定约 16V DC；RS-485 断电首尾匹配电阻约 60～120Ω",
+      "outcomes": {
+        "vrf-address-or-polarity": "断电测总线电阻仅 12Ω（沿途 10 台内机终端电阻全被误拨到了 ON！），或某支路 P/Q 极性反接",
+        "vrf-transceiver-short": "上电测总线电压被死死拉低至 0.1V，拔掉外机插头测外机口立刻恢复 16V（外线或某内机芯片短路）！"
+      }
+    },
+    {
+      "id": "t-vrf-binary-split",
+      "title": "商用多联机：菊花链中点二分法拆线定位故障节点",
+      "instrument": "multimeter",
+      "mode": "分段拆开后半截通讯线观察前半截是否恢复",
+      "live": false,
+      "how": "在第 6 台内机处拧开去往第 7～12 台的后半截通讯线，上电看前 6 台是否恢复正常通讯，折半逼近故障机。",
+      "safety": "",
+      "cost": 3,
+      "normal": "全段畅通",
+      "outcomes": {
+        "vrf-transceiver-short": "拆开第 8 台内机分支后前 7 台瞬间全部恢复正常，锁定第 8 台内机通讯芯片击穿短路！"
+      }
+    }
+  ],
+  "tree": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "test": "t-outdoor-power-led",
+        "why": "不论分体机还是多联机，报通讯故障第一步永远先看外机主板活没活、L/N 极性对不对！",
+        "branches": [
+          { "when": "外机主板指示灯全灭（外机死机未上电）", "next": "f:outdoor-pcb-no-power" },
+          { "when": "家用变频机 L/N 火零极性接反", "next": "f:ln-polarity-or-wire-open" },
+          { "when": "外机上电亮灯，属家用 L/N/S 三线变频分体机", "next": "n2" },
+          { "when": "外机上电亮灯，属商用 VRF 多联机总线系统", "next": "n4" }
+        ]
+      },
+      "n2": {
+        "test": "t-ns-dc-pulse",
+        "why": "家用变频机用直流电压档看 N—S 跳变特征，判断环路是断了还是板子不发波。",
+        "branches": [
+          { "when": "N—S 死卡高值或 0V 不跳变，进一步摘开 S 线切分线与板", "next": "n3" },
+          { "when": "偶发跳变异常，摘线查穿墙接头", "next": "n3" }
+        ]
+      },
+      "n3": {
+        "test": "t-disconnect-s-wire",
+        "why": "摘开连接线 S 一刀切清：是穿墙加长线断路漏电，还是主板光耦通讯电路坏了。",
+        "branches": [
+          { "when": "穿墙连接线断路或接头泡水漏电", "next": "f:ln-polarity-or-wire-open" },
+          { "when": "连接线完好，主板通讯口光耦或稳压电路损坏", "next": "f:optocoupler-comm-circuit" }
+        ]
+      },
+      "n4": {
+        "test": "t-vrf-count-check",
+        "why": "多联机先看外机数码管识别到的在线内机台数与故障子码。",
+        "branches": [
+          { "when": "部分房间内机被拉闸断电导致在线台数缺失", "next": "f:vrf-indoor-power-off" },
+          { "when": "报地址重号或仅单台新机失联", "next": "f:vrf-address-or-polarity" },
+          { "when": "整条总线全网失联（在线台数为 0）", "next": "n5" }
+        ]
+      },
+      "n5": {
+        "test": "t-vrf-bus-voltage-ohm",
+        "why": "测多联机总线电压与断电等效电阻，分清是终端电阻全拨错了还是芯片击穿拉死总线。",
+        "branches": [
+          { "when": "中间多台乱开终端电阻或主干极性接反", "next": "f:vrf-address-or-polarity" },
+          { "when": "总线电压被拉死为 0V，用二分法捉短路内鬼", "next": "n6" }
+        ]
+      },
+      "n6": {
+        "test": "t-vrf-binary-split",
+        "why": "沿菊花链折半拆线，迅速定位击穿锁死总线的那一台内机。",
+        "branches": [
+          { "when": "定位到某台内机通讯芯片击穿（或强电同管串扰）", "next": "f:vrf-transceiver-short" },
+          { "when": "前半段恢复，锁定后半段短路点", "next": "f:vrf-transceiver-short" }
+        ]
+      }
+    }
+  },
+  "sources": [
+    "GB/T 18837《多联式空调（热泵）机组》与主流变频分体机/多联机通讯排故手册",
+    "Modbus / TIA-485 串行总线工程实施指南"
+  ]
+}

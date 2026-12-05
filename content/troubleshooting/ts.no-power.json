@@ -1,0 +1,208 @@
+{
+  "id": "ts.no-power",
+  "title": "整机不上电、无显示",
+  "summary": "顺着“供电进线—保险管—变压器/整流母线—开关电源低压轨—线控显示板”电源树逐级追踪黑屏无反应故障。",
+  "appliesTo": "家用分体空调、商用风管机、多联机线控器与冷水机组控制柜",
+  "level": 1,
+  "kps": ["inv.architecture", "prot.fuse", "sens.pressure-transducer", "ctrl.thermostat"],
+  "symptoms": "合上配电箱开关后，室内机显示屏漆黑、蜂鸣器无上电“滴”声、按遥控或线控器毫无反应（或商用机线控屏黑屏无字）。",
+  "safety": [
+    "面板黑屏无显示绝不等于主板没电！如果只是开关电源低压侧坏了，主板前半截依然躺着 220V 交流电和 310V/540V 致命直流母线高压！",
+    "切到电阻档测保险或变压器绕组前，必须拉闸验电并确认高压滤波电容已放电归 0V。"
+  ],
+  "faults": [
+    {
+      "id": "no-mains-input",
+      "title": "配电插座无电、空开跳脱或电源进线端子虚接断路",
+      "likelihood": "high",
+      "explanation": "上级漏保跳闸未推到位、墙壁空调插座内部簧片烧断，或接线排压在了电线绝缘皮上，220V/380V 根本没进机器。",
+      "fix": "用万用表交流电压档从插座/隔离开关一路测到主板 L-N 插片，修复断线或更换烧蚀插座。",
+      "kps": ["fund.potential", "safe.wiring-practices"]
+    },
+    {
+      "id": "blown-pcb-fuse",
+      "title": "主板玻璃/陶瓷保险管或 24V 低压插片保险烧断",
+      "likelihood": "high",
+      "explanation": "电网瞬时过压（错接 380V 压敏电阻击穿保命炸断前级 3.15A 保险），或 24V 温控线碰壳烧断了内机板上的 3A/5A 汽车插片保险。",
+      "fix": "切勿直接换保险盲送电！先用电阻/二极管档确认压敏电阻、整流桥及 24V 外线无短路后，换同安数同慢断（T型）规格保险。",
+      "kps": ["prot.fuse", "inv.architecture"]
+    },
+    {
+      "id": "transformer-open",
+      "title": "工频控制变压器一次侧内置温度保险丝烧断（老款及 24V 商用机）",
+      "likelihood": "medium",
+      "explanation": "采用线性变压器降压的机型，变压器初级线圈内贴有一颗 115℃～130℃ 微型热保险，夏季过热或过流熔断后初级电阻呈无穷大 OL，次级无 AC 12V/24V 输出。",
+      "fix": "断电测变压器初级插头为 OL、次级几欧导通即确诊，更换同输入输出电压及 VA 容量的控制变压器。",
+      "kps": ["fund.magnetism", "ctrl.thermostat"]
+    },
+    {
+      "id": "smps-dead",
+      "title": "开关电源芯片损坏、启动电阻开路或预充电断路致无 +5V/+12V 输出",
+      "likelihood": "high",
+      "explanation": "现代空调主板普遍采用高频开关电源：预充电水泥电阻断路导致无 310V 母线，或电源管理 IC（如 VIPer / TNY 系列）击穿、启动大电阻开路、次级稳压管短路，导致 +12V 与 +5V 全为 0V。",
+      "fix": "先测大电容有无 310V DC，再断电放电查预充电电阻、次级二极管与开关电源芯片，修复或更换主板。",
+      "kps": ["inv.architecture", "inv.dc-bus", "inv.semiconductors"]
+    },
+    {
+      "id": "sensor-pull-down-5v",
+      "title": "外接三线压力传感器或直流风机短路把主板 +5V/+15V 拉死打嗝",
+      "likelihood": "medium",
+      "explanation": "主板开关电源本身完好，但外挂的三线 5V 压力传感器、电子膨胀阀或五线直流风机内部芯片对地短路，触发开关电源过流打嗝保护，表现为整板灯全灭装死！",
+      "fix": "拔掉主板上所有外设小插头（压传、直流风机、显示板）空板通电：若主板电源灯瞬间点亮、+5V 恢复正常，逐个插回揪出短路外设换新！",
+      "kps": ["sens.pressure-transducer", "motor.ec"]
+    },
+    {
+      "id": "display-wire-fault",
+      "title": "主板 +5V 工作正常，仅线控器连线断路或显示接收小板受潮损坏",
+      "likelihood": "medium",
+      "explanation": "内机主板电源灯已亮、+5V 稳稳当当（按应急机械按键甚至能开机吹风！），只是去面板显示盒或墙面线控器的排线被老鼠咬断、冷凝水泡蚀按键显示板。",
+      "fix": "测线控器端子有无 DC 12V/5V 供电，修复被咬断的扁平排线或吹干更换受潮的显示接收小板。",
+      "kps": ["inv.architecture"]
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-mains-at-board",
+      "title": "测主板电源进线端 L—N 交流电压（或 24V 变压器进线）",
+      "instrument": "multimeter",
+      "mode": "交流电压档（AC V）",
+      "live": true,
+      "how": "红黑表笔直接搭在室内机/控制柜主板的交流输入 L 与 N 插片上，核实市电是否真正进了板子。",
+      "safety": "带电测量防手滑触碰金属壳。",
+      "cost": 1,
+      "normal": "稳定读出 AC 220V～235V（三相柜相电压 220V、线电压 380V）",
+      "outcomes": {
+        "no-mains-input": "主板输入端实测为 0.0 V AC（查插座或上级空开下口掉线）"
+      }
+    },
+    {
+      "id": "t-fuse-check",
+      "title": "测主板管状保险丝与 24V 低压保险通断及后级短路",
+      "instrument": "multimeter",
+      "mode": "断电电阻档（Ω）",
+      "live": false,
+      "how": "断电验无电后，测板上 AC 保险管及低压插片保险两端阻值；若已断路，顺手测压敏电阻与整流桥输入端是否 0Ω 短路。",
+      "safety": "",
+      "cost": 1,
+      "normal": "保险丝阻值 < 0.3Ω 完好导通",
+      "outcomes": {
+        "blown-pcb-fuse": "保险丝阻值无穷大 OL 已烧断（压敏电阻炸裂或 24V 外线碰地引起）"
+      }
+    },
+    {
+      "id": "t-dc-bus-or-xfmr",
+      "title": "测工频变压器次级低压 AC 或开关电源前级 310V DC 母线",
+      "instrument": "multimeter",
+      "mode": "线性板用 AC V 档测次级；开关电源板用 DC V 档测大电容两端",
+      "live": true,
+      "how": "若有工频控制变压器，测次级插头有无 AC 12V/24V；若为开关电源板，测主滤波电解电容正负极有无约 310V DC（三相板 537V DC）。",
+      "safety": "310V/537V 直流高压危险，使用短露尖表笔稳点焊盘。",
+      "cost": 2,
+      "normal": "线性变压器次级有 AC 12V/24V；开关电源大电容上有约 310V DC",
+      "outcomes": {
+        "transformer-open": "变压器初级有 220V AC，次级输出 0V AC（断电测初级绕组热保险 OL 断路）"
+      }
+    },
+    {
+      "id": "t-5v-rail",
+      "title": "测主板单片机供电轨 +5V DC（及 +12V DC）",
+      "instrument": "multimeter",
+      "mode": "直流电压档（DC V）",
+      "live": true,
+      "how": "黑表笔接主板弱电 GND（如 7805 散热片或感温包地脚），红表笔测 7805 输出脚或传感器 +5V 供电脚。",
+      "safety": "部分单相板 GND 为非隔离热地，严禁手摸板件或接机壳测量。",
+      "cost": 2,
+      "normal": "稳定输出 DC 4.95V ～ 5.05V，主板运行指示灯闪烁",
+      "outcomes": {
+        "smps-dead": "+5V 与 +12V 均为 0.0V DC",
+        "sensor-pull-down-5v": "+5V 被拉低在 0.3V～1.8V 之间轻微跳变（开关电源打嗝保护声）"
+      }
+    },
+    {
+      "id": "t-unplug-peripherals",
+      "title": "拔空全部外设小插头（压传、直流风机、面板）空板重测 +5V",
+      "instrument": "multimeter",
+      "mode": "断电拔外设后上电测 +5V DC",
+      "live": true,
+      "how": "断电放净余电，拔掉主板上所有三线传感器、电子膨胀阀、五线直流风机与显示排线，只留电源线上电测 +5V。",
+      "safety": "拔插五线直流风机前务必确认 310V 电容已放完电。",
+      "cost": 2,
+      "normal": "拔不拔外设 +5V 均正常（非外设拉死）",
+      "outcomes": {
+        "sensor-pull-down-5v": "一拔掉外设，主板蜂鸣器立刻“滴”一声响起，+5V 瞬间恢复标准 5.00V！",
+        "smps-dead": "拔光所有外设空板上电，+5V 依然死死为 0.0V DC！"
+      }
+    },
+    {
+      "id": "t-emergency-btn-wire",
+      "title": "按内机应急开关键并测去往显示板/线控器的供电连线",
+      "instrument": "multimeter",
+      "mode": "机械按键测试 + DC V 测显示/线控供电",
+      "live": true,
+      "how": "掀开内机面板按一下应急运行小按键看能否开机，并用 DC V 档测线控器背面 12V/5V 电源脚看连线是否断路。",
+      "safety": "小心轻触绝缘微动钮。",
+      "cost": 1,
+      "normal": "显示与按键均正常响应",
+      "outcomes": {
+        "display-wire-fault": "主板按应急键能正常制冷运转！但去往显示盒/线控器的排线被咬断无 5V/12V（或显示板受潮腐蚀）"
+      }
+    }
+  ],
+  "tree": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "test": "t-mains-at-board",
+        "why": "顺着电源树第一站：先确认 220V/380V 市电到底进没进主板端子。",
+        "branches": [
+          { "when": "主板进线端为 0V AC", "next": "f:no-mains-input" },
+          { "when": "主板进线端 220V/380V 正常", "next": "n2" }
+        ]
+      },
+      "n2": {
+        "test": "t-fuse-check",
+        "why": "市电已进板，第二站断电查板上强弱电保险丝通不通。",
+        "branches": [
+          { "when": "保险管或低压插片保险已熔断 OL", "next": "f:blown-pcb-fuse" },
+          { "when": "保险丝完好导通", "next": "n3" }
+        ]
+      },
+      "n3": {
+        "test": "t-dc-bus-or-xfmr",
+        "why": "第三站看线性变压器次级有无低压交流，或开关电源前级有无 310V 直流母线。",
+        "branches": [
+          { "when": "工频控制变压器初级通 220V、次级 0V（初级热保险断）", "next": "f:transformer-open" },
+          { "when": "次级 AC 或 310V DC 母线检验通过（或无 310V 属开关电源前级预充断）", "next": "n4" }
+        ]
+      },
+      "n4": {
+        "test": "t-5v-rail",
+        "why": "第四站测单片机命脉 +5V DC，一刀切开是“主板真没电”还是“主板早就活了只是屏幕坏了”。",
+        "branches": [
+          { "when": "+5V DC 稳稳正常，仅屏幕不亮", "next": "n6" },
+          { "when": "+5V 为 0V 或打嗝偏低", "next": "n5" }
+        ]
+      },
+      "n5": {
+        "test": "t-unplug-peripherals",
+        "why": "最关键防冤案动作：拔空所有外设插头试上电，分清是主板开关电源自己坏了，还是被短路压传/直流风机拖下水了！",
+        "branches": [
+          { "when": "拔空外设后 +5V 立刻复活亮灯", "next": "f:sensor-pull-down-5v" },
+          { "when": "拔光外设后 +5V 依然为 0V", "next": "f:smps-dead" }
+        ]
+      },
+      "n6": {
+        "test": "t-emergency-btn-wire",
+        "why": "主板 +5V 完好，验证应急键与显示/线控排线，锁定面板显示支路故障。",
+        "branches": [
+          { "when": "应急键能开机，显示排线断路或显示小板受潮损坏", "next": "f:display-wire-fault" },
+          { "when": "线控供电断线", "next": "f:display-wire-fault" }
+        ]
+      }
+    }
+  },
+  "sources": [
+    "GB 4706.32《家用和类似用途电器的安全 热泵、空调器和除湿机的特殊要求》",
+    "空调器电控主板开关电源与控制电路检修规范"
+  ]
+}

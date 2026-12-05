@@ -1,13 +1,23 @@
-# AGENTS.md — ELECTRO-HVAC ATLAS 智能暖通与低压电控知识工作台
+# AGENTS.md — 暖通空调与低压电控工程图典 (ELECTRO-HVAC ATLAS v2)
 
 ## Commands
 - Install dependencies: `npm.cmd install --prefer-offline --registry=https://registry.npmmirror.com`
+- Validate content layer (91 KPs + 9 troubleshooting trees + 153 questions): `node scripts/validate-content.mjs`
 - Start dev server (`http://127.0.0.1:5188`): `npm.cmd run dev`
-- Typecheck & production build: `npm.cmd run build`
+- Typecheck & production static build (`dist/`): `npm.cmd run build`
+- Serve production static bundle (`http://127.0.0.1:5188`): `npm.cmd run preview` (or double-click `启动本地预览.bat`)
 
-## Architecture & Extensibility (153 → 1400 Questions + Axiom Derivation Graph + HVAC Appliances)
-- **Master Textbook Single Source of Truth**: `../新西兰计划_智能暖通低压电工与电控大师全解讲义.md` is imported via `?raw` and parsed dynamically by `src/utils/markdownParser.ts` into volumes and paginated sections. Any `[A-Z]\d{2,3}` token registered in `QUESTION_BY_ID` auto-renders as a zero-spoiler interactive chip. Keep Markdown pure CommonMark + Unicode (no raw `$` LaTeX strings).
-- **Adding Future Question Batches (154–1382, Choice & True/False)**: Create `src/data/questionsBatchD.ts` (following `ExamQuestion` interface in `src/types.ts`, setting `questionType: 'judge'` with `{ A: '正确', B: '错误' }` for True/False items) and append to `RAW_QUESTIONS` in `src/data/questions.ts`. Bidirectional `relatedIds`, topology counters, `CommandPalette` (`Ctrl+K`), and FSRS flashcards update automatically.
-- **First-Principles Mother Axioms & Trap Decoders**: `src/data/derivationChains.ts` houses `AXIOM_CLUSTERS` (12 mutual-deduction chains), `JUDGE_TRAP_ARCHETYPES` (7 True/False trap surgery rules), and `SYLLABUS_PILLARS` (2025 syllabus coverage radar).
-- **Adding New HVAC Electrical / Electronic Equipment**: Append entries to `HVAC_APPLIANCES` in `src/data/topology.ts`.
-- **Design System**: Strict Braun Instrument × Teenage Engineering × IEC Blueprint aesthetic (`src/styles/atlas.css`), governed by `.devin/skills/impeccable-craft`, `better-interface-polish`, `oil-direction-studio`, and `hvac-electrical-kb-architect`.
+## v2 Content-First Architecture
+- **Content Single Source of Truth (`content/`)**:
+  - `content/taxonomy.json`: 12 domains (`fund`, `motor`, `comp`, `ctrl`, `prot`, `inv`, `sens`, `draw`, `meter`, `ts`, `safe`, `bas`), 91 knowledge points, and 9 troubleshooting trees.
+  - `content/kb/<domain>/<slug>.md`: 91 structured Markdown articles with YAML frontmatter, cross-links (`[[kp]]`, `[[ts.xxx]]`, `[[Q:xxx]]`), standard citations, and `[!NZ]` AS/NZS 3000 comparison blocks.
+  - `content/troubleshooting/*.json`: 9 dual-mode (guided decision tree + blind fault simulation) troubleshooting trees.
+  - `content/questions/*.json`: 153 exam questions bound to knowledge points (stems/options/answers locked against `scripts/v1-question-lock.json`).
+- **Frontend Modules (`src/`)**:
+  - `src/data/contentStore.ts`: Bundles `content/` at build time via `import.meta.glob`, computes Sugiyama DAG layers, indexes full-text search, and persists progress/wrong-book/theme in `localStorage`.
+  - `src/styles/blueprint.css`: Swiss IEC Blueprint & Spatial Atlas design system (Light & Dark blueprint themes, responsive desktop/mobile).
+  - `src/components/BlueprintGraph.tsx`: Zoomable, pannable, domain-filterable 91-node Knowledge Graph.
+  - `src/components/MarkdownSheet.tsx`: Blueprint monograph renderer with inline cross-reference chips and footnotes.
+  - `src/components/CircuitMultimeterLab.tsx`: 4 interactive fault-injection schematics paired with a virtual True-RMS Multimeter / 500V Megger / Clamp Meter.
+  - `src/components/TroubleshootingSim.tsx`: Guided & blind-test troubleshooting simulator.
+  - `src/components/QuestionHub.tsx`: Knowledge-subordinate question practice, Wrong-Question Notebook (`错题本`), and FSRS spaced-repetition scheduler.

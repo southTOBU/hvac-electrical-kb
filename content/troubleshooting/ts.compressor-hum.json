@@ -1,0 +1,222 @@
+{
+  "id": "ts.compressor-hum",
+  "title": "压缩机嗡嗡响但不转",
+  "summary": "定位单相定速机与三相商用压缩机通电发出沉闷嗡鸣、电流冲至堵转值 LRA 后跳保护的根因。",
+  "appliesTo": "单相定速分体空调/冷柜（PSC/CSCR）及三相定速涡旋/活塞机组",
+  "level": 2,
+  "kps": ["comp.csr", "comp.capacitors", "comp.start-devices", "comp.overload", "fund.three-phase", "motor.nameplate"],
+  "symptoms": "开机指令下达后，室外机传来低沉的“嗡——”电磁闷响，压缩机未建立正常运转声与吸排气压差，持续 3～10 秒后“咔哒”一声热保护或热继电器跳开，冷却数分钟至数十分钟后重复尝试。",
+  "safety": [
+    "严禁在压缩机刚闷车跳保护、壳体滚烫时反复强行合闸送电，谨防玻璃烧结密封接线柱过热爆裂喷射（Terminal Venting）！",
+    "测量运行电容或启动电容前，必须拉断外机电源上锁挂牌（LOTO），用限流放电电阻放电并用万用表直流档复测确认 0V。"
+  ],
+  "faults": [
+    {
+      "id": "run-cap-weak",
+      "title": "运行电容失容或开路（单相机头号高发因）",
+      "likelihood": "high",
+      "explanation": "CBB65 运行电容容量严重衰减或防爆拉断至接近 0μF，副绕组失去超前移相电流，气隙仅剩单相脉振磁场，启动转矩为零导致原地堵转。",
+      "fix": "断电放电后拆线实测电容微法值，更换同标称容量（±5%）、耐压 450V AC 的 S2 防爆等级运行电容，并检查插簧紧固度。",
+      "kps": ["comp.capacitors", "motor.single-phase-psc"]
+    },
+    {
+      "id": "start-relay-open",
+      "title": "PTC 启动器碎裂未冷却或电位继电器常闭触点断路（CSIR/CSCR 机型）",
+      "likelihood": "medium",
+      "explanation": "PTC 陶瓷片碎裂（或断电不足 5 分钟仍处高温高阻态），或 CSCR 系统的 1-2-5 电位继电器 1-2 常闭触点烧蚀开路、启动电解电容干涸，重载背压下启动转矩不足。",
+      "fix": "待 PTC 凉透测常温阻值（15～47Ω）或测电位继电器 1-2 触点（<0.5Ω）及启动电容容量，更换损坏的启动器与启动电容。",
+      "kps": ["comp.start-devices", "motor.cap-start"]
+    },
+    {
+      "id": "supply-voltage-sag",
+      "title": "供电线路过细或接头虚接导致启动瞬间电压严重跌落",
+      "likelihood": "medium",
+      "explanation": "待机空载测市电看似有 220V，但因供电线径过细、穿墙铜铝接头氧化或接触器触点烧毛，5～7 倍启动电流流过瞬间端子电压暴跌至 175V 以下，电磁转矩按电压平方跌落一半以上而闷车。",
+      "fix": "带载监测启动瞬间压缩机端电压，用压降法定位虚接端子、烧蚀接触器或加粗长距离供电线径。",
+      "kps": ["fund.ohm", "safe.wire-sizing", "ctrl.contactor"]
+    },
+    {
+      "id": "three-phase-loss",
+      "title": "三相压缩机电源或接触器单相缺相",
+      "likelihood": "high",
+      "explanation": "三相定速压缩机上级熔断器烧断一相、隔离开关虚接一相，或交流接触器某一相主触点烧蚀断路，三相电机退化为单相供电无法建立旋转磁场，两相涌入极大堵转电流闷响。",
+      "fix": "带电测接触器下口三相线电压与主触点上下口压降，找出断路相，更换烧蚀接触器或熔芯，核查热继电器差动断相保护。",
+      "kps": ["fund.three-phase", "ctrl.contactor", "ctrl.thermal-relay"]
+    },
+    {
+      "id": "pressure-unbalanced",
+      "title": "刚停机高低压差过大带背压硬启动或节流全堵",
+      "likelihood": "medium",
+      "explanation": "温控器防短周期延时失效（停机不到 3 分钟立即重启），或毛细管/膨胀阀焊堵冰堵，高压侧维持二十余公斤压力顶死活塞/转子，PSC 电机启动转矩无法克服背压。",
+      "fix": "挂高低压表确认静态压力是否平衡，恢复 3～5 分钟停机延时保护，排查节流元件冰堵或脏堵。",
+      "kps": ["ctrl.thermostat", "motor.starting"]
+    },
+    {
+      "id": "start-winding-open",
+      "title": "压缩机启动绕组（S）内部烧断或插片脱落",
+      "likelihood": "low",
+      "explanation": "压缩机 S 接线柱插簧烧断松脱，或定子副绕组内部断路，仅主绕组 R 通电发出嗡嗡声而无分相转矩。",
+      "fix": "断电放电拆线，待壳体冷却后测 C-R、C-S、R-S 三次直流电阻；若插簧脱落重压紧固，若冷态下 C-S 确系开路（OL）则更换压缩机。",
+      "kps": ["comp.csr", "comp.winding-test"]
+    },
+    {
+      "id": "seized-rotor",
+      "title": "压缩机缺油卡缸抱轴（机械锁死）",
+      "likelihood": "medium",
+      "explanation": "电气供电、电容、绕组阻值与对地绝缘、高低压静态平衡全部正常，但曲轴轴承与气缸因缺油干磨或液击拉毛机械咬死，转子物理锁死在 n=0。",
+      "fix": "确认电源、电容、绕组与系统平衡压力均正常仍卡在 LRA 堵转后，判定机械卡缸抱轴，回收冷媒更换压缩机并清洗管路。",
+      "kps": ["comp.overview", "comp.crankcase-heater"]
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-inrush-clamp",
+      "title": "钳形表 Inrush 模式测启动瞬间电流与三相存在性",
+      "instrument": "clamp",
+      "mode": "交流电流档（Inrush 浪涌锁定）",
+      "live": true,
+      "how": "将钳形表卡在压缩机供电相线上（三相机器依次测 U、V、W 三相），短暂合闸观察 2 秒内电流读数后立即断电保护。",
+      "safety": "带电钳测须佩戴绝缘手套，每次仅钳单根绝缘导线，观察到堵转大电流后 2～3 秒内主动拉闸，勿等过热。",
+      "cost": 1,
+      "normal": "单相或三相平衡冲高后 1 秒内回落至额定 RLA 以下",
+      "outcomes": {
+        "run-cap-weak": "主线电流直冲铭牌堵转电流 LRA（5～7倍RLA）居高不下，但电容 S 支路电流接近 0A",
+        "start-relay-open": "主线电流卡在 LRA 不回落，启动电容支路启动瞬间电流为 0A",
+        "supply-voltage-sag": "电流冲高至略低于标准 LRA 闷住不落，伴随接触器轻颤或灯光变暗",
+        "three-phase-loss": "三相机型其中两相电流暴涨至数倍额定值，第三相电流为 0.0A！",
+        "pressure-unbalanced": "各支路电流均有正常移相比例，但总电流卡在 LRA 无法克服阻力回落",
+        "start-winding-open": "主绕组 R 支路涌入大电流，启动端 S 引线实测电流恒为 0.0A",
+        "seized-rotor": "主副绕组（或三相 U/V/W）电流均按正常比例涌入且高达满额 LRA，转子纹丝不动"
+      }
+    },
+    {
+      "id": "t-load-voltage",
+      "title": "带载监测启动瞬间压缩机进线端电压",
+      "instrument": "multimeter",
+      "mode": "交流电压档（AC V + MIN 极值记录）",
+      "live": true,
+      "how": "表笔稳搭接触器下口（压缩机进线侧，三相测两两线电压），开启 MIN 最小值捕获，观察合闸启动那 2 秒钟的真实端电压。",
+      "safety": "使用 CAT III 600V 万用表与短露尖护帽表笔，严防手抖造成相间弧光短路。",
+      "cost": 1,
+      "normal": "启动瞬间压降不超过 10%（单相 ≥198V，三相三组线电压均 ≥342V 且平衡）",
+      "outcomes": {
+        "supply-voltage-sag": "空载待机 222V，合闸启动一瞬间端电压暴跌至 165V！",
+        "three-phase-loss": "接触器下口三组线电压严重失衡，其中一相主触点上下口跨测出两三百伏压差！"
+      }
+    },
+    {
+      "id": "t-cap-uf",
+      "title": "断电放电拆线测运行电容容量（μF）",
+      "instrument": "multimeter",
+      "mode": "电容档（μF）",
+      "live": false,
+      "how": "断电上锁验电，用放电电阻对电容充分放电复测 0V 后，拔下电容 HERM/S 端插片，实测微法容量对比铭牌。",
+      "safety": "",
+      "cost": 2,
+      "normal": "容量在标称值 ±5% 以内（如 35μF 实测 34.8μF），顶盖平整无鼓包",
+      "outcomes": {
+        "run-cap-weak": "实测容量仅剩 1.2μF（或 0μF 开路），铝壳顶盖微微凸起鼓包"
+      }
+    },
+    {
+      "id": "t-start-kit",
+      "title": "检测启动器（PTC / 1-2-5 电位继电器）与启动电容",
+      "instrument": "multimeter",
+      "mode": "电阻档与电容档",
+      "live": false,
+      "how": "针对带独立启动器的机型：断电放电冷却后，测 PTC 常温阻值（或测电位继电器 1-2 常闭触点、2-5 线圈阻值）及启动电解电容容量。",
+      "safety": "",
+      "cost": 2,
+      "normal": "无独立启动器（纯 PSC 机型），或启动继电器 1-2 导通 <0.5Ω、PTC 常温约 22Ω、启动电容足量",
+      "outcomes": {
+        "start-relay-open": "PTC 摇晃有碎瓷声且冷态无穷大 OL（或电位继电器 1-2 常闭触点烧蚀开路 OL / 启动电容干涸失容）"
+      }
+    },
+    {
+      "id": "t-csr-ohm",
+      "title": "断电拔插片测压缩机绕组直流电阻（C/S/R 或 U/V/W）",
+      "instrument": "multimeter",
+      "mode": "低阻欧姆档（扣除表笔底阻）",
+      "live": false,
+      "how": "确认压缩机壳体未处于高温热跳断开期，拔空三颗接线柱插片并检查插簧，短接表笔清零底阻后两两测三次电阻。",
+      "safety": "",
+      "cost": 2,
+      "normal": "单相满足 R(RS) = R(CR) + R(CS) 且导通良好；三相两两阻值平衡（偏差 <3%）",
+      "outcomes": {
+        "start-winding-open": "C-R 主绕组 1.8Ω 正常，但涉及 S 柱的 C-S 与 R-S 均为无穷大 OL（或 S 端插簧烧断脱落）"
+      }
+    },
+    {
+      "id": "t-manifold-gauge",
+      "title": "挂双表头冷媒压力表查停机高低压差",
+      "instrument": "gauge",
+      "mode": "高低压歧管压力表",
+      "live": false,
+      "how": "在室外机高低压检修阀接压力表，观察尝试启动前的静态高低压是否已平衡。",
+      "safety": "",
+      "cost": 3,
+      "normal": "高低压表指针一致，处于当前环温对应的冷媒静态平衡饱和压力（如约 1.4 MPa）",
+      "outcomes": {
+        "pressure-unbalanced": "高压表高达 2.6 MPa 而低压表仅 0.4 MPa，存在巨大压差未卸压（节流堵死或刚停秒启）"
+      }
+    }
+  ],
+  "tree": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "test": "t-load-voltage",
+        "why": "先查电到没到、足不足：带载测启动瞬间端电压，一举筛出电源虚接跌落和三相接触器缺相，免拆任何机内零件。",
+        "branches": [
+          { "when": "启动瞬间单相电压暴跌至 175V 以下", "next": "f:supply-voltage-sag" },
+          { "when": "三相机器接触器下口缺一相电压（上下口有大压差）", "next": "f:three-phase-loss" },
+          { "when": "启动瞬间端电压充足且三相平衡", "next": "n2" }
+        ]
+      },
+      "n2": {
+        "test": "t-inrush-clamp",
+        "why": "电压正常却不转，用钳形表看总电流与启动支路 S 线电流，立即分清是“分相启动支路断流”还是“带满电流仍顶不动转子”。",
+        "branches": [
+          { "when": "单相机主线冲上 LRA，但电容/启动端 S 线电流为 0A", "next": "n3" },
+          { "when": "各绕组电流比例正常且高达满额 LRA，转子仍不转", "next": "n5" }
+        ]
+      },
+      "n3": {
+        "test": "t-cap-uf",
+        "why": "S 端无移相电流时，十有八九是运行电容失容开路，断电放电测微法值最先命中高频故障。",
+        "branches": [
+          { "when": "运行电容严重失容或开路", "next": "f:run-cap-weak" },
+          { "when": "运行电容容量完好（或为无运行电容的 CSIR 机型）", "next": "n4" }
+        ]
+      },
+      "n4": {
+        "test": "t-csr-ohm",
+        "why": "电容没坏却无 S 端电流，测压缩机 C/S/R 绕组阻值，区分是副绕组 S 断路还是外围启动器断路。",
+        "branches": [
+          { "when": "C-S 与 R-S 开路 OL（或 S 插片烧断脱落）", "next": "f:start-winding-open" },
+          { "when": "压缩机 C/S/R 三次阻值完全正常，故障在外部 PTC 或电位继电器", "next": "f:start-relay-open" }
+        ]
+      },
+      "n5": {
+        "test": "t-start-kit",
+        "why": "若为重载双电容 CSCR 机型，运行电容虽有电流但启动电容支路未投入也会因转矩不够闷车，先核查启动套件。",
+        "branches": [
+          { "when": "电位继电器 1-2 常闭开路或启动电容干涸失效", "next": "f:start-relay-open" },
+          { "when": "纯 PSC 机型或全套启动组件均完好", "next": "n6" }
+        ]
+      },
+      "n6": {
+        "test": "t-manifold-gauge",
+        "why": "电气供电、电容、绕组全部满分仍顶不动活塞，最后一步挂压力表区分是“冷媒高压背压死顶”还是“压缩机自身卡缸抱轴”。",
+        "branches": [
+          { "when": "高低压存在巨大未平衡压差", "next": "f:pressure-unbalanced" },
+          { "when": "高低压完全平衡、全套电气参数满分仍死卡 LRA 不转", "next": "f:seized-rotor" }
+        ]
+      }
+    }
+  },
+  "sources": [
+    "GB/T 4706.17（IEC 60335-2-34）《家用和类似用途电器的安全 电动机-压缩机的特殊要求》",
+    "谷轮（Copeland）及美芝（GMCC）全封闭压缩机电气故障诊断工程手册"
+  ]
+}

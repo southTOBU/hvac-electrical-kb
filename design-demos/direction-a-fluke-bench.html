@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>方案 A · 精密仪器实验台 — ELECTRO-HVAC 暖通空调电气知识体系</title>
+<style>
+  :root {
+    --bg: #F3F1EB;
+    --surface: #FAF9F5;
+    --surface-elev: #FFFFFF;
+    --surface-sunken: #EAE7DF;
+    --ink: #16181A;
+    --ink-2: #43484E;
+    --ink-3: #687078;
+    --line: rgba(22, 24, 26, 0.12);
+    --line-strong: rgba(22, 24, 26, 0.24);
+    --amber: #C25E00;
+    --amber-bg: rgba(194, 94, 0, 0.10);
+    --amber-hi: #F59E0B;
+    --live: #C81E1E;
+    --live-bg: rgba(200, 30, 30, 0.09);
+    --safe: #147A3D;
+    --safe-bg: rgba(20, 122, 61, 0.10);
+    --neutral-blue: #1D4ED8;
+    --lcd-bg: #C8D1C0;
+    --lcd-ink: #141E15;
+    --shadow: 0 2px 6px rgba(18, 20, 22, 0.06), 0 10px 24px rgba(18, 20, 22, 0.05);
+    --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  }
+  html[data-theme="dark"] {
+    --bg: #101317;
+    --surface: #161A20;
+    --surface-elev: #1D222A;
+    --surface-sunken: #0B0E11;
+    --ink: #ECEFF3;
+    --ink-2: #B2BAC4;
+    --ink-3: #7E8894;
+    --line: rgba(255, 255, 255, 0.11);
+    --line-strong: rgba(255, 255, 255, 0.22);
+    --amber: #F59E0B;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --live: #F87171;
+    --live-bg: rgba(248, 113, 113, 0.14);
+    --safe: #34D399;
+    --safe-bg: rgba(52, 211, 153, 0.14);
+    --neutral-blue: #60A5FA;
+    --lcd-bg: #222B24;
+    --lcd-ink: #C5F2C7;
+    --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  ::selection { background: var(--amber-bg); color: var(--amber); }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px; line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .num, code, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* Top Instrument Rail */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    height: 54px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; gap: 12px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; letter-spacing: -0.02em; font-size: 15px;
+    white-space: nowrap;
+  }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 5px;
+    background: var(--amber-hi); color: #141414;
+    display: grid; place-items: center;
+    border: 1px solid rgba(0,0,0,0.2);
+  }
+  .mode-tabs {
+    display: flex; gap: 4px;
+    background: var(--surface-sunken);
+    padding: 3px; border-radius: 6px; border: 1px solid var(--line);
+  }
+  .mode-tab {
+    min-height: 32px; padding: 0 12px;
+    border: 0; border-radius: 4px; background: transparent;
+    font-size: 13px; font-weight: 600; color: var(--ink-2);
+    transition: background 160ms ease, color 160ms ease;
+  }
+  .mode-tab[aria-selected="true"] {
+    background: var(--surface-elev); color: var(--ink);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .search-trigger {
+    min-height: 36px; padding: 0 12px;
+    background: var(--surface-sunken); border: 1px solid var(--line);
+    border-radius: 5px; display: flex; align-items: center; gap: 10px;
+    color: var(--ink-3); font-size: 13px;
+  }
+  .kbd {
+    font-family: var(--font-mono); font-size: 11px;
+    padding: 1px 5px; border-radius: 3px;
+    background: var(--surface-elev); border: 1px solid var(--line); color: var(--ink-2);
+  }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 5px;
+    background: var(--surface-elev); border: 1px solid var(--line);
+    display: grid; place-items: center; color: var(--ink-2);
+  }
+  @media (hover: hover) {
+    .icon-btn:hover, .search-trigger:hover { border-color: var(--line-strong); color: var(--ink); }
+    .nav-item:hover { background: var(--surface-sunken); }
+  }
+
+  /* Three-Pane Precision Workbench */
+  .workbench {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr) 440px;
+    min-height: calc(100vh - 54px);
+  }
+
+  /* Left Taxonomy Rail */
+  .left-rail {
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    padding: 16px 12px 32px;
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  .rail-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    padding: 10px; border-radius: 6px;
+    background: var(--surface-sunken); border: 1px solid var(--line);
+    margin-bottom: 16px;
+  }
+  .stat-cell { text-align: center; }
+  .stat-val { font-family: var(--font-mono); font-weight: 700; font-size: 15px; color: var(--ink); display: block; }
+  .stat-lbl { font-size: 11px; color: var(--ink-3); }
+  .domain-group { margin-bottom: 14px; }
+  .domain-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    background: transparent; border: 0; padding: 6px 8px;
+    font-size: 13px; font-weight: 700; color: var(--ink); text-align: left;
+  }
+  .domain-count { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+  .nav-list { list-style: none; margin: 4px 0 0; padding: 0 0 0 8px; border-left: 1px solid var(--line); }
+  .nav-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 8px; border-radius: 4px;
+    font-size: 13px; color: var(--ink-2); text-decoration: none;
+    cursor: pointer;
+  }
+  .nav-item.active {
+    background: var(--amber-bg); color: var(--amber); font-weight: 600;
+  }
+  .q-badge {
+    font-family: var(--font-mono); font-size: 11px;
+    padding: 0 5px; border-radius: 3px;
+    background: var(--surface-elev); border: 1px solid var(--line); color: var(--ink-3);
+  }
+
+  /* Center Knowledge Sheet */
+  .center-sheet {
+    padding: 28px 36px 64px;
+    max-width: 780px; width: 100%; margin: 0 auto;
+  }
+  .safety-banner {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 14px; border-radius: 6px;
+    background: var(--live-bg); border: 1px solid rgba(200, 30, 30, 0.28);
+    margin-bottom: 20px; font-size: 13.5px; color: var(--ink);
+  }
+  .safety-banner svg { flex-shrink: 0; color: var(--live); margin-top: 2px; }
+  .breadcrumb {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    font-size: 12.5px; color: var(--ink-3); margin-bottom: 10px;
+  }
+  .article-title {
+    font-size: 28px; line-height: 1.25; letter-spacing: -0.025em;
+    margin: 0 0 12px; font-weight: 800;
+  }
+  .meta-strip {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding-bottom: 18px; margin-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; padding: 3px 8px; border-radius: 4px;
+    background: var(--surface-elev); border: 1px solid var(--line); color: var(--ink-2);
+  }
+  .chip-link { color: var(--amber); border-color: rgba(194, 94, 0, 0.28); background: var(--amber-bg); }
+  .prose h2 {
+    font-size: 19px; margin: 28px 0 10px; letter-spacing: -0.015em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .prose p { margin: 0 0 14px; color: var(--ink-2); max-width: 68ch; }
+  .prose strong { color: var(--ink); }
+  .formula-plate {
+    background: var(--surface-elev); border: 1px solid var(--line-strong);
+    border-radius: 6px; padding: 14px 18px; margin: 16px 0;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .formula-eq { font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: var(--ink); }
+  .formula-note { font-size: 12.5px; color: var(--ink-3); }
+
+  .spec-table {
+    width: 100%; border-collapse: collapse; margin: 14px 0 22px;
+    font-size: 13.5px; background: var(--surface-elev);
+    border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
+  }
+  .spec-table th, .spec-table td {
+    padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line);
+  }
+  .spec-table th { background: var(--surface-sunken); font-weight: 600; color: var(--ink); font-size: 12.5px; }
+  .spec-table tr:last-child td { border-bottom: 0; }
+
+  /* Attached Question & FSRS Card */
+  .q-card {
+    background: var(--surface-elev); border: 1px solid var(--line-strong);
+    border-radius: 6px; padding: 18px; margin-top: 24px;
+    box-shadow: var(--shadow);
+  }
+  .q-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+  .q-id { font-family: var(--font-mono); font-weight: 700; font-size: 12.5px; color: var(--amber); }
+  .q-stem { font-weight: 600; color: var(--ink); margin-bottom: 12px; }
+  .opt-grid { display: grid; gap: 8px; }
+  .opt-btn {
+    min-height: 44px; padding: 8px 12px; border-radius: 4px;
+    border: 1px solid var(--line); background: var(--surface);
+    text-align: left; display: flex; align-items: center; gap: 10px;
+    font-size: 14px; transition: border-color 140ms ease, background 140ms ease;
+  }
+  .opt-btn.correct { border-color: var(--safe); background: var(--safe-bg); color: var(--ink); font-weight: 600; }
+  .opt-btn.wrong { border-color: var(--live); background: var(--live-bg); }
+  .fsrs-bar {
+    display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line);
+  }
+  .fsrs-bar.visible { display: block; }
+  .fsrs-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .fsrs-btn {
+    min-height: 38px; border-radius: 4px; border: 1px solid var(--line);
+    background: var(--surface); font-size: 12px; font-weight: 600;
+  }
+
+  /* Right Docked Instrument Rack */
+  .right-rack {
+    background: var(--surface);
+    border-left: 1px solid var(--line);
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 14px;
+    position: sticky; top: 54px; height: calc(100vh - 54px);
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  .rack-module {
+    background: var(--surface-elev);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px; padding: 14px;
+  }
+  .module-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+  .module-title { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .status-pill {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+    padding: 2px 7px; border-radius: 3px;
+    background: var(--safe-bg); color: var(--safe);
+  }
+  .status-pill.fault { background: var(--live-bg); color: var(--live); }
+
+  /* Fault Injection Switches */
+  .fault-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+  .fault-btn {
+    min-height: 36px; padding: 4px 8px; border-radius: 4px;
+    border: 1px solid var(--line); background: var(--surface);
+    font-size: 12px; font-weight: 600; color: var(--ink-2); text-align: left;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .fault-btn[aria-pressed="true"] {
+    border-color: var(--amber); background: var(--amber-bg); color: var(--ink);
+  }
+  .led { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
+  .fault-btn[aria-pressed="true"] .led { background: var(--amber); }
+
+  /* Interactive SVG Circuit */
+  .circuit-box {
+    background: var(--surface-sunken); border: 1px solid var(--line);
+    border-radius: 4px; padding: 8px;
+  }
+  .probe-node { cursor: pointer; transition: r 140ms ease; }
+  .test-bar {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
+  }
+  .probe-chip {
+    min-height: 32px; padding: 0 9px; border-radius: 4px;
+    border: 1px solid var(--line); background: var(--surface);
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+  }
+  .probe-chip.selected { border-color: var(--amber); background: var(--amber-bg); color: var(--amber); }
+
+  /* Fluke-Inspired Digital Multimeter */
+  .dmm-shell {
+    background: #22262C; color: #F3F4F6;
+    border: 2px solid #D97706; border-radius: 8px; padding: 12px;
+  }
+  .dmm-lcd {
+    background: var(--lcd-bg); color: var(--lcd-ink);
+    border-radius: 4px; padding: 10px 12px;
+    border: 1px solid rgba(0,0,0,0.35);
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .dmm-val { font-family: var(--font-mono); font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+  .dmm-unit { font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
+  .dmm-dial { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .dial-btn {
+    min-height: 36px; border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.16); background: #2E343D;
+    color: #D1D5DB; font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+  }
+  .dial-btn[aria-checked="true"] {
+    background: #F59E0B; color: #111315; border-color: #FBBF24;
+  }
+  .phenom-note {
+    margin-top: 10px; font-size: 12.5px; color: #D1D5DB;
+    background: rgba(255,255,255,0.06); padding: 8px 10px; border-radius: 4px;
+  }
+
+  /* Mini Knowledge Graph */
+  .kg-svg { width: 100%; height: 155px; display: block; background: var(--surface-sunken); border-radius: 4px; border: 1px solid var(--line); }
+
+  /* Mobile Responsive */
+  .mobile-drawer-btn { display: none; }
+  @media (max-width: 1120px) {
+    .workbench { grid-template-columns: 1fr; }
+    .left-rail {
+      display: none; position: fixed; inset: 54px 0 0 0; z-index: 35;
+      border-right: 0;
+    }
+    .left-rail.open { display: block; }
+    .right-rack { position: static; height: auto; border-left: 0; border-top: 1px solid var(--line); }
+    .center-sheet { padding: 20px 16px 32px; }
+    .mobile-drawer-btn { display: grid; }
+    .mode-tabs { display: none; }
+    .search-trigger span { display: none; }
+    .search-trigger { width: 36px; padding: 0; justify-content: center; }
+    .article-title { font-size: 22px; }
+    .formula-eq { font-size: 13.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="icon-btn mobile-drawer-btn" id="menuBtn" aria-label="打开知识目录">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+        </span>
+        <span>暖通电气实验台 · 方案 A</span>
+      </div>
+    </div>
+
+    <nav class="mode-tabs" role="tablist" aria-label="工作台视图">
+      <button class="mode-tab" role="tab" aria-selected="true" onclick="switchPanel('read', this)">知识体系精读</button>
+      <button class="mode-tab" role="tab" aria-selected="false" onclick="switchPanel('graph', this)">全库关系图谱</button>
+      <button class="mode-tab" role="tab" aria-selected="false" onclick="switchPanel('ts', this)">症状排故模拟</button>
+      <button class="mode-tab" role="tab" aria-selected="false" onclick="switchPanel('drill', this)">错题间隔复习 (12)</button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="search-trigger" onclick="alert('全文检索：支持搜 91 个知识点、9 棵排故树与 153 道真题（快捷键 Ctrl+K）')" aria-label="全文搜索">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>搜索绕组、IPM、BACnet…</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" aria-label="切换深浅色主题">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3a7.5 7.5 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="workbench">
+    <!-- Left Taxonomy Rail -->
+    <aside class="left-rail" id="leftRail" aria-label="12大知识领域导航">
+      <div class="rail-stats">
+        <div class="stat-cell"><span class="stat-val">12</span><span class="stat-lbl">领域</span></div>
+        <div class="stat-cell"><span class="stat-val">91</span><span class="stat-lbl">知识点</span></div>
+        <div class="stat-cell"><span class="stat-val">153</span><span class="stat-lbl">挂载题</span></div>
+      </div>
+
+      <div class="domain-group">
+        <button class="domain-btn"><span>电工基础</span><span class="domain-count">8 篇 · 32 题</span></button>
+      </div>
+      <div class="domain-group">
+        <button class="domain-btn"><span>电机驱动</span><span class="domain-count">11 篇 · 27 题</span></button>
+      </div>
+      <div class="domain-group">
+        <button class="domain-btn"><span>压缩机电气</span><span class="domain-count">7 篇</span></button>
+        <ul class="nav-list">
+          <li class="nav-item"><span>压缩机电气概览</span></li>
+          <li class="nav-item active"><span>单相 C/S/R 绕组判断</span><span class="q-badge">实训</span></li>
+          <li class="nav-item"><span>PTC 与启动继电器</span></li>
+          <li class="nav-item"><span>启动电容与运行电容</span></li>
+          <li class="nav-item"><span>压缩机过载保护器</span></li>
+          <li class="nav-item"><span>压缩机绕组与绝缘判断</span></li>
+          <li class="nav-item"><span>曲轴箱加热器</span></li>
+        </ul>
+      </div>
+      <div class="domain-group">
+        <button class="domain-btn"><span>控制元件</span><span class="domain-count">8 篇 · 11 题</span></button>
+      </div>
+      <div class="domain-group">
+        <button class="domain-btn"><span>配电与保护电器</span><span class="domain-count">7 篇 · 43 题</span></button>
+      </div>
+      <div class="domain-group">
+        <button class="domain-btn"><span>变频系统</span><span class="domain-count">7 篇 · 3 题</span></button>
+      </div>
+      <div class="domain-group">
+        <button class="domain-btn"><span>传感器与通讯</span><span class="domain-count">6 篇</span></button>
+      </div>
+      <div class="domain-group">
+        <button class="domain-btn"><span>读图 · 仪表 · 排故树</span><span class="domain-count">14 篇 + 9 树</span></button>
+      </div>
+      <div class="domain-group">
+        <button class="domain-btn"><span>用电安全</span><span class="domain-count">13 篇 · 19 题</span></button>
+      </div>
+      <div class="domain-group">
+        <button class="domain-btn"><span>中央空调与楼宇控制</span><span class="domain-count">10 篇</span></button>
+      </div>
+    </aside>
+
+    <!-- Center Reading & Axiom Sheet -->
+    <main class="center-sheet">
+      <div class="safety-banner" role="note">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+        <div><strong>高危作业提示（safety: high）</strong>：拆检压缩机接线盖前必须拉闸上锁（LOTO）、对运行电容限流放电复测 0V；严禁在壳体滚烫或抽真空状态下通电及摇测兆欧表，谨防烧结玻璃端子喷射！</div>
+      </div>
+
+      <div class="breadcrumb">
+        <span>压缩机电气</span><span>/</span><span class="mono">comp.csr</span><span>/</span><span>现场核心 · Level 2</span>
+      </div>
+      <h1 class="article-title">单相压缩机 C/S/R 绕组判断</h1>
+
+      <div class="meta-strip">
+        <span class="chip">前置：<span class="mono">fund.ohm</span> 欧姆定律</span>
+        <span class="chip">前置：<span class="mono">motor.single-phase-psc</span> PSC 电机</span>
+        <span class="chip chip-link">关联排故树：压缩机嗡嗡响但不转</span>
+      </div>
+
+      <article class="prose">
+        <h2>一句话</h2>
+        <p>当单相压缩机顶盖生锈磨掉了字母标识时，只需拔空引线在三颗接线柱间<strong>两两测三次直流电阻</strong>，扣掉表笔线阻后紧扣“最大阻值对面必是公共端 C，小阻接运行端 R、中阻接启动端 S”的串联铁律，十秒钟即可精准定位。</p>
+
+        <h2>原理与三次测量铁律</h2>
+        <p>单相全封闭压缩机壳内嵌有两套空间相差 90° 的绕组：长期扛主电流的<strong>运行绕组（C—R）</strong>线粗匝少阻值最小；负责串接电容移相的<strong>启动绕组（C—S）</strong>线细匝多阻值居中；两套绕组在壳内汇合引出<strong>公共端 C</strong>（可在右侧实验台直接切换故障观察读数变化）。</p>
+
+        <div class="formula-plate">
+          <span class="formula-eq">R(RS) = R(CR) + R(CS) &nbsp;｜&nbsp; R(CR) &lt; R(CS) &lt; R(RS)</span>
+          <span class="formula-note">测低阻前先短接表笔扣除 0.1～0.3Ω 底阻</span>
+        </div>
+
+        <h2>关键参数（1.5HP 定速转子压缩机实测基准）</h2>
+        <table class="spec-table">
+          <thead>
+            <tr><th>测试端子对</th><th>内部电流路径</th><th>25℃ 净阻值示例</th><th>异常误判防坑要点</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono"><strong>C — R</strong></td><td>运行（主）绕组</td><td class="mono">1.6 Ω（最小）</td><td>误与 S 对调将致反转并在数分钟内烧断副绕组</td></tr>
+            <tr><td class="mono"><strong>C — S</strong></td><td>启动（副）绕组</td><td class="mono">3.5 Ω（居中）</td><td>若为 OL 而 R-S 正常？并非这里断！</td></tr>
+            <tr><td class="mono"><strong>R — S</strong></td><td>主 + 副绕组串联</td><td class="mono">5.1 Ω（最大）</td><td>若 R-S 导通 5.1Ω 而 C 对两边全 OL = <strong>内置热保护跳开</strong>，等凉透复测！</td></tr>
+          </tbody>
+        </table>
+
+        <h2>随堂挂载真题与 FSRS 间隔复习</h2>
+        <div class="q-card">
+          <div class="q-head">
+            <span class="q-id">[[Q:B40]] · 电机与压缩机转差率核验（题库 278/1382）</span>
+            <span class="chip">必掌握 Tier 3</span>
+          </div>
+          <div class="q-stem">某四极电动机的转速为 <span class="num">1440 r/min</span>，则这台电动机的转差率为（ ）。</div>
+          <div class="opt-grid" id="quizOpts">
+            <button class="opt-btn" onclick="gradeQuiz(this, true)"><span class="mono">A.</span><span>4%</span></button>
+            <button class="opt-btn" onclick="gradeQuiz(this, false)"><span class="mono">B.</span><span>6%</span></button>
+            <button class="opt-btn" onclick="gradeQuiz(this, false)"><span class="mono">C.</span><span>2%</span></button>
+          </div>
+          <div class="fsrs-bar" id="fsrsBar">
+            <div style="font-size:13px;color:var(--ink-2);"><strong>解析</strong>：四极电机 <span class="mono">p = 2</span>，50Hz 同步转速 <span class="mono">n0 = 60×50/2 = 1500 r/min</span>。转差率 <span class="mono">s = (1500 - 1440) / 1500 = 4%</span>。若满载转速跌至 1380 r/min 说明过载或欠压。</div>
+            <div class="fsrs-btns">
+              <button class="fsrs-btn" onclick="this.textContent='已加入错题本'">重来 · 10m</button>
+              <button class="fsrs-btn" onclick="this.textContent='2天后复习'">困难 · 2d</button>
+              <button class="fsrs-btn" onclick="this.textContent='6天后复习'">良好 · 6d</button>
+              <button class="fsrs-btn" onclick="this.textContent='15天后复习'">简单 · 15d</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <!-- Right Persistent Instrument Rack -->
+    <aside class="right-rack" aria-label="可交互电路与虚拟万用表实验架">
+      <section class="rack-module">
+        <div class="module-hdr">
+          <span class="module-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 12h4l2-4 2 8 2-4h2"/></svg>
+            PSC 压缩机故障注入电路台
+          </span>
+          <span class="status-pill" id="sysStatus">正常运行 · 6.8A</span>
+        </div>
+
+        <div class="fault-strip" role="group" aria-label="切换元件故障状态">
+          <button class="fault-btn" aria-pressed="true" onclick="setFault('normal', this)"><span>正常工况</span><span class="led"></span></button>
+          <button class="fault-btn" aria-pressed="false" onclick="setFault('capOpen', this)"><span>35μF 电容失容</span><span class="led"></span></button>
+          <button class="fault-btn" aria-pressed="false" onclick="setFault('iolOpen', this)"><span>内置保护热跳</span><span class="led"></span></button>
+          <button class="fault-btn" aria-pressed="false" onclick="setFault('gndFault', this)"><span>绕组碰壳接地</span><span class="led"></span></button>
+        </div>
+
+        <div class="circuit-box">
+          <svg viewBox="0 0 380 185" width="100%" aria-label="单相PSC压缩机电路原理图">
+            <!-- Supply Lines -->
+            <line x1="20" y1="28" x2="175" y2="28" stroke="#C81E1E" stroke-width="2"/>
+            <text x="16" y="20" font-size="11" font-family="monospace" fill="currentColor">L 220V~</text>
+            <line x1="20" y1="158" x2="290" y2="158" stroke="#1D4ED8" stroke-width="2"/>
+            <text x="16" y="174" font-size="11" font-family="monospace" fill="currentColor">N 零线</text>
+            <!--Compressor Shell -->
+            <circle cx="195" cy="98" r="54" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="276" y="52" font-size="10" fill="currentColor" opacity="0.65">密封壳体 (PE)</text>
+            <!-- IOL Switch -->
+            <line id="svgIol" x1="175" y1="28" x2="195" y2="62" stroke="#C81E1E" stroke-width="2"/>
+            <circle cx="195" cy="62" r="5" fill="#D97706" class="probe-node"/>
+            <text x="204" y="65" font-size="11" font-weight="bold" font-family="monospace" fill="currentColor">C</text>
+            <!-- R & S Windings -->
+            <path d="M195 62 L162 120" stroke="currentColor" stroke-width="2.5"/>
+            <text x="144" y="96" font-size="10" font-family="monospace" fill="currentColor">1.6Ω</text>
+            <circle cx="162" cy="120" r="5" fill="#1D4ED8" class="probe-node"/>
+            <text x="145" y="125" font-size="11" font-weight="bold" font-family="monospace" fill="currentColor">R</text>
+            <line x1="162" y1="120" x2="162" y2="158" stroke="#1D4ED8" stroke-width="2"/>
+
+            <path d="M195 62 L228 120" stroke="currentColor" stroke-width="1.75"/>
+            <text x="218" y="96" font-size="10" font-family="monospace" fill="currentColor">3.5Ω</text>
+            <circle cx="228" cy="120" r="5" fill="#D97706" class="probe-node"/>
+            <text x="236" y="125" font-size="11" font-weight="bold" font-family="monospace" fill="currentColor">S</text>
+
+            <!-- Run Capacitor CBB65 -->
+            <line x1="228" y1="120" x2="290" y2="120" stroke="#D97706" stroke-width="1.75"/>
+            <line x1="290" y1="120" x2="290" y2="134" stroke="#D97706" stroke-width="1.75"/>
+            <line id="capPlate1" x1="278" y1="134" x2="302" y2="134" stroke="currentColor" stroke-width="2.2"/>
+            <line id="capPlate2" x1="278" y1="142" x2="302" y2="142" stroke="currentColor" stroke-width="2.2"/>
+            <line x1="290" y1="142" x2="290" y2="158" stroke="#1D4ED8" stroke-width="1.75"/>
+            <text x="308" y="142" font-size="10.5" font-family="monospace" fill="currentColor" id="capLabel">35μF</text>
+          </svg>
+        </div>
+
+        <div class="test-bar" role="group" aria-label="选择万用表表笔搭接测点">
+          <button class="probe-chip selected" onclick="setProbe('CR', this)">测 C—R</button>
+          <button class="probe-chip" onclick="setProbe('CS', this)">测 C—S</button>
+          <button class="probe-chip" onclick="setProbe('RS', this)">测 R—S</button>
+          <button class="probe-chip" onclick="setProbe('CAP', this)">测电容端</button>
+          <button class="probe-chip" onclick="setProbe('CPE', this)">测 C—铜管PE</button>
+        </div>
+      </section>
+
+      <!-- Virtual Multimeter -->
+      <section class="dmm-shell" aria-label="虚拟数字万用表">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#FBBF24;margin-bottom:6px;font-family:var(--font-mono);">
+          <span>TRUE RMS · CAT III 600V</span>
+          <span id="probePairLabel">表笔: C ↔ R</span>
+        </div>
+        <div class="dmm-lcd">
+          <span class="dmm-val" id="dmmValue">1.6</span>
+          <span class="dmm-unit" id="dmmUnit">Ω (断电脱线)</span>
+        </div>
+        <div class="dmm-dial" role="radiogroup" aria-label="万用表档位旋钮">
+          <button class="dial-btn" role="radio" aria-checked="true" onclick="setMode('ohm', this)">Ω 电阻</button>
+          <button class="dial-btn" role="radio" aria-checked="false" onclick="setMode('acv', this)">V~ 交流</button>
+          <button class="dial-btn" role="radio" aria-checked="false" onclick="setMode('cap', this)">μF 电容</button>
+          <button class="dial-btn" role="radio" aria-checked="false" onclick="setMode('meg', this)">500V MΩ</button>
+        </div>
+        <div class="phenom-note" id="phenomText">
+          现象：压缩机平稳起转制冷，运行电流 6.8A，三次阻值满足 1.6 + 3.5 = 5.1Ω。
+        </div>
+      </section>
+
+      <!-- Docked Knowledge Graph Mini-Map -->
+      <section class="rack-module">
+        <div class="module-hdr" style="margin-bottom:8px;">
+          <span class="module-title">局部知识图谱（点击节点跳转）</span>
+          <span style="font-size:11px;color:var(--ink-3);">缩放 100%</span>
+        </div>
+        <svg class="kg-svg" viewBox="0 0 360 140">
+          <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" opacity="0.45"/></marker></defs>
+          <line x1="82" y1="42" x2="148" y2="66" stroke="currentColor" stroke-opacity="0.35" marker-end="url(#arr)"/>
+          <line x1="82" y1="100" x2="148" y2="76" stroke="currentColor" stroke-opacity="0.35" marker-end="url(#arr)"/>
+          <line x1="215" y1="66" x2="278" y2="42" stroke="currentColor" stroke-opacity="0.35" marker-end="url(#arr)"/>
+          <line x1="215" y1="76" x2="278" y2="100" stroke="#C25E00" stroke-dasharray="3 2"/>
+
+          <g style="cursor:pointer" onclick="alert('跳转前置知识点：fund.ohm 欧姆定律与测量中的应用')">
+            <rect x="12" y="24" width="72" height="32" rx="4" fill="var(--surface-elev)" stroke="currentColor" stroke-opacity="0.25"/>
+            <text x="48" y="44" text-anchor="middle" font-size="11" fill="currentColor">欧姆定律</text>
+          </g>
+          <g style="cursor:pointer" onclick="alert('跳转前置知识点：motor.single-phase-psc')">
+            <rect x="12" y="84" width="72" height="32" rx="4" fill="var(--surface-elev)" stroke="currentColor" stroke-opacity="0.25"/>
+            <text x="48" y="104" text-anchor="middle" font-size="11" fill="currentColor">PSC 电机</text>
+          </g>
+          <g>
+            <rect x="146" y="52" width="74" height="36" rx="4" fill="var(--amber-bg)" stroke="#C25E00" stroke-width="1.5"/>
+            <text x="183" y="74" text-anchor="middle" font-size="11.5" font-weight="bold" fill="currentColor">C/S/R 判断</text>
+          </g>
+          <g style="cursor:pointer" onclick="alert('跳转下游知识点：comp.winding-test 绕组与绝缘')">
+            <rect x="276" y="24" width="74" height="32" rx="4" fill="var(--surface-elev)" stroke="currentColor" stroke-opacity="0.25"/>
+            <text x="313" y="44" text-anchor="middle" font-size="11" fill="currentColor">绕组与绝缘</text>
+          </g>
+          <g style="cursor:pointer" onclick="alert('跳转关联排故树：ts.compressor-hum 嗡嗡响不转')">
+            <rect x="276" y="84" width="74" height="32" rx="4" fill="var(--surface-elev)" stroke="#C25E00" stroke-opacity="0.6"/>
+            <text x="313" y="104" text-anchor="middle" font-size="11" fill="currentColor">嗡嗡响排故</text>
+          </g>
+        </svg>
+      </section>
+    </aside>
+  </div>
+
+<script>
+  const state = { fault: 'normal', probe: 'CR', mode: 'ohm' };
+  const READINGS = {
+    normal: {
+      status: ['正常运行 · 6.8A', false],
+      phenom: '现象：压缩机平稳起转制冷，总电流 6.8A，三次阻值满足 1.6 + 3.5 = 5.1Ω。',
+      ohm: { CR: ['1.6', 'Ω (断电脱线)'], CS: ['3.5', 'Ω (断电脱线)'], RS: ['5.1', 'Ω (1.6+3.5)'], CAP: ['OL', 'MΩ (隔直)'], CPE: ['OL', 'MΩ'] },
+      acv: { CR: ['221.4', 'V AC'], CS: ['248.0', 'V AC (反电势)'], RS: ['292.5', 'V AC'], CAP: ['292.5', 'V AC'], CPE: ['221.4', 'V AC'] },
+      cap: { CR: ['---', '请拔线测电容'], CS: ['---', '请拔线测电容'], RS: ['---', '请拔线测电容'], CAP: ['35.1', 'μF (标称35)'], CPE: ['0.00', 'μF'] },
+      meg: { CR: ['0.00', 'MΩ (同绕组)'], CS: ['0.00', 'MΩ (同绕组)'], RS: ['0.00', 'MΩ (同绕组)'], CAP: ['---', '禁摇电容'], CPE: ['>500', 'MΩ (极佳)'] }
+    },
+    capOpen: {
+      status: ['堵转嗡鸣 · LRA 38A!', true],
+      phenom: '故障现象：压缩机原地“嗡——”闷响不转，电流飙至 38A 堵转值，4 秒后咔哒跳热保护！',
+      ohm: { CR: ['1.6', 'Ω'], CS: ['3.5', 'Ω'], RS: ['5.1', 'Ω'], CAP: ['OL', '开路'], CPE: ['OL', 'MΩ'] },
+      acv: { CR: ['209.0', 'V AC (压降)'], CS: ['0.0', 'V AC (无移相)'], RS: ['209.0', 'V AC'], CAP: ['209.0', 'V AC'], CPE: ['209.0', 'V AC'] },
+      cap: { CR: ['---', '拆线测容'], CS: ['---', '拆线测容'], RS: ['---', '拆线测容'], CAP: ['0.4', 'μF (严重失容!)'], CPE: ['0.00', 'μF'] },
+      meg: { CR: ['0.00', 'MΩ'], CS: ['0.00', 'MΩ'], RS: ['0.00', 'MΩ'], CAP: ['---', '禁摇'], CPE: ['>500', 'MΩ (未碰壳)'] }
+    },
+    iolOpen: {
+      status: ['热保护跳开 · 0.0A', true],
+      phenom: '故障现象：壳体滚烫无声！R—S 仍有 5.1Ω，唯独 C 对两边全 OL——切勿误判烧断，需等 30～120 分钟冷却复位！',
+      ohm: { CR: ['OL', 'Ω (内置保护断)'], CS: ['OL', 'Ω (内置保护断)'], RS: ['5.1', 'Ω (绕组其实完好!)'], CAP: ['OL', 'MΩ'], CPE: ['OL', 'MΩ'] },
+      acv: { CR: ['223.0', 'V AC (断口吃压)'], CS: ['223.0', 'V AC'], RS: ['0.0', 'V AC'], CAP: ['0.0', 'V AC'], CPE: ['223.0', 'V AC'] },
+      cap: { CR: ['---', '---'], CS: ['---', '---'], RS: ['---', '---'], CAP: ['34.9', 'μF (正常)'], CPE: ['0.00', 'μF'] },
+      meg: { CR: ['---', 'C已脱开'], CS: ['---', 'C已脱开'], RS: ['0.00', 'MΩ'], CAP: ['---', '禁摇'], CPE: ['>200', 'MΩ'] }
+    },
+    gndFault: {
+      status: ['秒跳 RCD 漏保!', true],
+      phenom: '故障现象：一合闸瞬间 30mA 漏电保护器秒跳！普通欧姆档可能测不出微裂，500V 兆欧表测对铜管直指 0.1 MΩ！',
+      ohm: { CR: ['1.6', 'Ω'], CS: ['3.5', 'Ω'], RS: ['5.1', 'Ω'], CAP: ['OL', 'MΩ'], CPE: ['18.4', 'kΩ (碳化微漏)'] },
+      acv: { CR: ['0.0', 'V (上级漏保已跳)'], CS: ['0.0', 'V'], RS: ['0.0', 'V'], CAP: ['0.0', 'V'], CPE: ['0.0', 'V'] },
+      cap: { CR: ['---', '---'], CS: ['---', '---'], RS: ['---', '---'], CAP: ['35.0', 'μF'], CPE: ['---', '---'] },
+      meg: { CR: ['0.00', 'MΩ'], CS: ['0.00', 'MΩ'], RS: ['0.00', 'MΩ'], CAP: ['---', '禁摇'], CPE: ['0.08', 'MΩ (碰壳报废!)'] }
+    }
+  };
+
+  function renderRack() {
+    const d = READINGS[state.fault];
+    const pill = document.getElementById('sysStatus');
+    pill.textContent = d.status[0];
+    pill.classList.toggle('fault', d.status[1]);
+    document.getElementById('phenomText').textContent = d.phenom;
+    const [val, unit] = d[state.mode][state.probe];
+    document.getElementById('dmmValue').textContent = val;
+    document.getElementById('dmmUnit').textContent = unit;
+    document.getElementById('svgIol').setAttribute('stroke-dasharray', state.fault === 'iolOpen' ? '4 4' : 'none');
+    document.getElementById('capLabel').textContent = state.fault === 'capOpen' ? '0.4μF!' : '35μF';
+  }
+  function setFault(f, btn) {
+    state.fault = f;
+    document.querySelectorAll('.fault-btn').forEach(b => b.setAttribute('aria-pressed', b === btn));
+    renderRack();
+  }
+  function setProbe(p, btn) {
+    state.probe = p;
+    const names = { CR: 'C ↔ R', CS: 'C ↔ S', RS: 'R ↔ S', CAP: '电容两端', CPE: 'C ↔ 裸铜管PE' };
+    document.getElementById('probePairLabel').textContent = '表笔: ' + names[p];
+    document.querySelectorAll('.probe-chip').forEach(b => b.classList.toggle('selected', b === btn));
+    renderRack();
+  }
+  function setMode(m, btn) {
+    state.mode = m;
+    document.querySelectorAll('.dial-btn').forEach(b => b.setAttribute('aria-checked', b === btn));
+    renderRack();
+  }
+  function gradeQuiz(btn, ok) {
+    document.querySelectorAll('#quizOpts .opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+    btn.classList.add(ok ? 'correct' : 'wrong');
+    document.getElementById('fsrsBar').classList.add('visible');
+  }
+  function switchPanel(p, btn) {
+    document.querySelectorAll('.mode-tab').forEach(b => b.setAttribute('aria-selected', b === btn));
+  }
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const html = document.documentElement;
+    html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+  });
+  document.getElementById('menuBtn').addEventListener('click', () => {
+    document.getElementById('leftRail').classList.toggle('open');
+  });
+</script>
+</body>
+</html>

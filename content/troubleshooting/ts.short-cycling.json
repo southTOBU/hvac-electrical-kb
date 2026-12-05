@@ -1,0 +1,201 @@
+{
+  "id": "ts.short-cycling",
+  "title": "频繁启停",
+  "summary": "排查机组运行数秒至十余分钟即停、隔几分钟又自动重开的电气保护循环与回差失调根因。",
+  "appliesTo": "定频与变频分体空调、商用单元机、冷库机组及冷水机组",
+  "level": 2,
+  "kps": ["comp.overload", "ctrl.thermostat", "ctrl.pressure-switch", "fund.ohm", "ctrl.contactor"],
+  "symptoms": "空调或冷库压缩机开机不久（几十秒或十来分钟）即停机，歇几分钟至半小时又自行重启，室温降不下来，接触器触点频繁拉弧打火。",
+  "safety": [
+    "频繁启停会让压缩机绕组与启动电容急剧积热，严禁短接高低压开关或过载保护器强行维持运行！",
+    "带电测量安全链压降时注意手部防触电及远离高温排气管与旋转扇叶。"
+  ],
+  "faults": [
+    {
+      "id": "thermostat-short-cycle",
+      "title": "温控器/感温包位置不当（被出风直吹）或回差设置过小",
+      "likelihood": "high",
+      "explanation": "墙面温控器装在冷风口正下方、底盒穿墙孔漏热风，或室内回风 NTC 探头脱卡贴到了冰凉的蒸发器翅片上，开机两分钟探头即误以为室温已达标而正常指令停机。",
+      "fix": "移装感温探头回标准回风位置、封堵温控底盒墙洞，检查并将温控回差（Differential）调至 1～2℃ 及开启 3 分钟延时保护。",
+      "kps": ["ctrl.thermostat", "sens.ntc"]
+    },
+    {
+      "id": "low-pressure-cycle",
+      "title": "系统缺氟或滤网/膨胀阀半堵触发自动复位低压开关循环",
+      "likelihood": "high",
+      "explanation": "冷媒泄漏不足或液路干燥过滤器半堵：停机时静压回升使自动复位低压开关（LPS）闭合开机；压缩机一抽几秒钟吸气压力跌破下限又跳开，形成典型的“一两分钟抽一口就停”。",
+      "fix": "挂压力表验证开机瞬间吸气压力骤跌，查漏补焊抽真空定量充注冷媒，或更换堵塞的干燥过滤器、清洗内机滤网。",
+      "kps": ["ctrl.pressure-switch"]
+    },
+    {
+      "id": "high-pressure-condenser",
+      "title": "外机散热不良（风扇慢转或翅片脏堵）触发高压/过热循环",
+      "likelihood": "high",
+      "explanation": "外风机电容慢性衰减转速偏慢，或冷凝器被柳絮油污糊死，开机 10～20 分钟排气压力与壳温飙升顶跳自动复位高压开关或内置热保护器，凉半小时又自启。",
+      "fix": "高压水枪清洗冷凝器翅片，实测外机风扇电容容量（衰减超 10% 必换），确认外机排风无遮挡短路循环。",
+      "kps": ["comp.overload", "ctrl.pressure-switch", "motor.single-phase-psc"]
+    },
+    {
+      "id": "overload-bad-contact",
+      "title": "外置过载保护器触点老化或插片虚接自发热误跳",
+      "likelihood": "medium",
+      "explanation": "压缩机实际电流与系统高低压均完全正常，但外置碟式保护器插簧松弛氧化产生数欧接触电阻（P=I²R 局部高温），保护器自己把自己烤到翻转温度而频繁早跳。",
+      "fix": "断电拆检外置保护器插簧烧黑痕迹，离线测保护器净阻值（>0.5Ω 即淘汰），更换同型号保护器并重压紧固插片。",
+      "kps": ["comp.overload", "fund.ohm"]
+    },
+    {
+      "id": "control-wire-loose",
+      "title": "控制回路安全链端子虚接受开机振动闪断",
+      "likelihood": "medium",
+      "explanation": "压力开关、热继电器 95-96 或接触器线圈 A1/A2 压线螺丝未拧紧，压缩机一启动机身剧烈微振把控制线震闪断，接触器释放停机后不振了又重新搭通。",
+      "fix": "观察停机瞬间接触器线圈电压是否无故闪断，断电逐颗拽查并紧固二次控制链全部端子与快插簧片。",
+      "kps": ["draw.control-circuit", "ctrl.contactor"]
+    }
+  ],
+  "tests": [
+    {
+      "id": "t-cycle-timing",
+      "title": "掐表观察单次运行时长与停机重开间隔规律",
+      "instrument": "visual",
+      "mode": "运行周期与内机指令观察",
+      "live": true,
+      "how": "观察从压缩机吸合到停机持续多长时间，停机那一刻是内机主动切断了控制信号（达温停机），还是内机仍在给信号而外机自己断开了。",
+      "safety": "纯观察记录，不触碰带电部件。",
+      "cost": 1,
+      "normal": "连续稳定运行直至房间真实温度达到设定值",
+      "outcomes": {
+        "thermostat-short-cycle": "开机 2～3 分钟内机继电器主动“嗒”一声断开外机供电，面板误以为已达温",
+        "low-pressure-cycle": "开机仅 5～30 秒就“咔哒”断电，停 1～2 分钟立刻重开，周期极短",
+        "high-pressure-condenser": "前 10～20 分钟制冷挺凉，随后外机滚烫停机，需等 30～60 分钟才重开",
+        "overload-bad-contact": "开机 3～8 分钟外机接线盒内“啪嗒”跳开，等 5～10 分钟又重开，内机供电未断",
+        "control-wire-loose": "毫无固定时间规律，压缩机一震动就随机“啪”地跳停重吸"
+      }
+    },
+    {
+      "id": "t-check-call-for-cool",
+      "title": "停机瞬间测温控器/内机板是否仍保持开机输出信号",
+      "instrument": "multimeter",
+      "mode": "交流电压档（测 COMP / Y 控制信号）",
+      "live": true,
+      "how": "在外机刚跳停的那一刻，测量室内机/温控器送往外机的启动信号线（220V COMP 或 24V Y）是否有电。",
+      "safety": "使用合格万用表，手握护指环后方防触电。",
+      "cost": 1,
+      "normal": "未达真实室温前持续稳定输出 220V（或 24V）",
+      "outcomes": {
+        "thermostat-short-cycle": "室温明明还有 29℃，温控/内机却主动撤掉了开机电压（变成 0V）！"
+      }
+    },
+    {
+      "id": "t-gauges-running",
+      "title": "挂高低压表与钳形表监测跳停前压力与电流走向",
+      "instrument": "gauge",
+      "mode": "双表头压力表 + 钳形电流表",
+      "live": true,
+      "how": "接高低压压力表并卡上钳形表开机，盯住停机前那一刻吸气低压、排气高压和运行电流谁越了红线。",
+      "safety": "排气管高温防烫伤，带电钳测单根线。",
+      "cost": 3,
+      "normal": "高低压平稳处于正常区间，运行电流不超铭牌 RLA",
+      "outcomes": {
+        "low-pressure-cycle": "开机几秒内低压表指针急剧下坠跌破 0.1 MPa，运行电流明显偏小随即跳停",
+        "high-pressure-condenser": "高压表一路爬升冲破 3.8～4.2 MPa（R410A），运行电流持续高于铭牌 RLA 直至跳停",
+        "overload-bad-contact": "高低压完全正常、运行电流也低于铭牌 RLA，保护器却无故跳开！",
+        "control-wire-loose": "高低压与电流均正常，机身震动瞬间接触器突然释放！"
+      }
+    },
+    {
+      "id": "t-safety-chain-drop",
+      "title": "带电测安全链哪只开关断开了接触器线圈电源",
+      "instrument": "multimeter",
+      "mode": "交流电压档",
+      "live": true,
+      "how": "趁外机处于保护停机间隙（或运行时轻晃控制线束），黑表笔搭公共零端，红表笔顺着 LPS、HPS、热继 95-96、外置过载保护器测断点。",
+      "safety": "表笔套紧短尖护帽，防误碰强电。",
+      "cost": 2,
+      "normal": "各闭合保护开关进出端均有电（两端压降 0V）",
+      "outcomes": {
+        "low-pressure-cycle": "停机瞬间测得低压开关（LPS）两端断开承受全电压",
+        "high-pressure-condenser": "停机期间测得高压开关（HPS）或压缩机内置保护 C 端断开",
+        "overload-bad-contact": "外置过载保护器两端带载时有明显压降发烫，跳开后独自承受 220V",
+        "control-wire-loose": "轻触晃动控制端子排某处插片时，接触器线圈 A1 电压瞬间归零闪断！"
+      }
+    },
+    {
+      "id": "t-inspect-sensor-pos",
+      "title": "检查回风感温包/温控器位置与阻值",
+      "instrument": "visual",
+      "mode": "位置检查 + 万用表离线测 NTC 阻值",
+      "live": false,
+      "how": "查看温控器是否被冷风直吹、内机回风 NTC 是否贴在冷翅片上，断电拔下 NTC 离线测阻值是否受潮变小。",
+      "safety": "",
+      "cost": 1,
+      "normal": "探头悬装在回风气流处，阻值与实测室温一致",
+      "outcomes": {
+        "thermostat-short-cycle": "回风感温包卡扣脱落紧贴在冰冷蒸发器铜管上（或温控器被风口直吹）"
+      }
+    },
+    {
+      "id": "t-overload-ohm",
+      "title": "断电检查外置过载保护器阻值与插簧",
+      "instrument": "multimeter",
+      "mode": "低阻欧姆档 + 目视烧痕",
+      "live": false,
+      "how": "断电冷却后拔下外置碟式保护器，观察插簧是否退火发黑松弛，扣除表笔底阻测保护器冷态净电阻。",
+      "safety": "",
+      "cost": 2,
+      "normal": "插簧紧实光亮，保护器冷态净电阻 ≤ 0.2Ω",
+      "outcomes": {
+        "overload-bad-contact": "插簧塑料护套烤焦融化，保护器冷态接触电阻高达 2.4Ω！"
+      }
+    }
+  ],
+  "tree": {
+    "start": "n1",
+    "nodes": {
+      "n1": {
+        "test": "t-check-call-for-cool",
+        "why": "第一时间切开内外责任：停机那一刻看是温控/内机主动喊停，还是外机自己在求救跳保护。",
+        "branches": [
+          { "when": "室温未到，温控器/内机板却主动撤掉了开机电压", "next": "n2" },
+          { "when": "开机指令一直有电，是外机自己跳断了回路", "next": "n3" }
+        ]
+      },
+      "n2": {
+        "test": "t-inspect-sensor-pos",
+        "why": "核查为什么温控器会谎报达温。",
+        "branches": [
+          { "when": "探头贴管、被冷风直吹或 NTC 阻值漂移", "next": "f:thermostat-short-cycle" },
+          { "when": "探头位置正常但回差参数被误设为 0.2℃", "next": "f:thermostat-short-cycle" }
+        ]
+      },
+      "n3": {
+        "test": "t-gauges-running",
+        "why": "外机自跳保护时，挂压力表配钳形表看停机前是低压暴跌、高压飙顶，还是压力电流全正常却无故断电。",
+        "branches": [
+          { "when": "开机几秒吸气低压骤跌至跳脱值，电流偏小", "next": "f:low-pressure-cycle" },
+          { "when": "运行十余分钟排气高压与电流持续冲高跳脱", "next": "f:high-pressure-condenser" },
+          { "when": "高低压与运行电流完全正常却跳停", "next": "n4" }
+        ]
+      },
+      "n4": {
+        "test": "t-safety-chain-drop",
+        "why": "系统完全没过载也没超压，用电压法盯住是外置过载保护器自热早跳，还是二次控制线松动闪断。",
+        "branches": [
+          { "when": "控制回路端子受振闪断使接触器线圈失电", "next": "f:control-wire-loose" },
+          { "when": "接触器一直吸合，是压缩机外置过载保护器发烫断开", "next": "n5" }
+        ]
+      },
+      "n5": {
+        "test": "t-overload-ohm",
+        "why": "断电拆检外置过载保护器确认接触不良。",
+        "branches": [
+          { "when": "插簧烧黑或保护器接触电阻偏大", "next": "f:overload-bad-contact" },
+          { "when": "保护器双金属片疲劳阈值下漂", "next": "f:overload-bad-contact" }
+        ]
+      }
+    }
+  },
+  "sources": [
+    "张华、彦启森主编《制冷与空调装置自动控制》，中国建筑工业出版社",
+    "商用制冷与热泵机组保护回路排故技术规程"
+  ]
+}
