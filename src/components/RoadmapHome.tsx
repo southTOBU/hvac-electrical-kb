@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ArrowRight,
   BookOpen,
+  Briefcase,
   Camera,
   CheckCircle2,
   Compass,
@@ -54,6 +55,9 @@ export const RoadmapHome: React.FC<RoadmapHomeProps> = ({
             <div className="rm-prog-fill" style={{ width: `${pct}%` }} />
           </div>
           <div className="rm-quick-row">
+            <button type="button" className="bp-btn primary" onClick={() => onNavigateView('casebook')}>
+              <Briefcase size={14} /> 25 宗实战破案实录
+            </button>
             <button type="button" className="bp-btn primary" onClick={() => onNavigateView('real-plant')}>
               <Camera size={14} /> 实景机房体验舱（你的 11 图）
             </button>

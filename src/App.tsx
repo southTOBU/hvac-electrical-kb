@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   Brain,
+  Briefcase,
   Camera,
   Check,
   CheckCircle2,
@@ -41,6 +42,7 @@ import { CORE_85_KP_IDS, CORE_85_STAGES } from './data/core85Curriculum';
 import { SPOKEN_DRILLS } from './data/spokenDrills';
 import { AppView, BenchMode, SearchHit, TrackFilter } from './types';
 import { RoadmapHome } from './components/RoadmapHome';
+import { FieldCasebook } from './components/FieldCasebook';
 import { RealPlantTour } from './components/RealPlantTour';
 import { ObjectAnatomyDeck } from './components/ObjectAnatomyDeck';
 import { ThermoCycleBench } from './components/ThermoCycleBench';
@@ -230,11 +232,12 @@ export const App: React.FC = () => {
         {(
           [
             ['roadmap', '85 分通关路线', <Target size={14} />],
+            ['casebook', '25 宗实战案例库', <Briefcase size={14} />],
             ['real-plant', '实景机房体验舱 (11 图)', <Camera size={14} />],
             ['hardware-lab', '物理直觉拆解舱', <Layers size={14} />],
             ['thermo-lab', '双表热力与排故心法', <Gauge size={14} />],
             ['triage-drills', '盲测 · 40 题口述 · NZ', <GitBranch size={14} />],
-            ['studio', `精读参考库 (${CORE_85_KP_IDS.size}核心)`, <BookOpen size={14} />],
+            ['studio', `精读库 (${CORE_85_KP_IDS.size}核心)`, <BookOpen size={14} />],
           ] as [AppView, string, React.ReactNode][]
         ).map(([id, label, icon]) => (
           <button
@@ -260,6 +263,13 @@ export const App: React.FC = () => {
             }}
             onOpenKp={openKpStudio}
           />
+        </div>
+      )}
+
+      {/* VIEW 0B: 25 FIELD CASE STUDIES PORTFOLIO & DETECTIVE SIM */}
+      {view === 'casebook' && (
+        <div className="full-view-pad">
+          <FieldCasebook onOpenKp={openKpStudio} />
         </div>
       )}
 
