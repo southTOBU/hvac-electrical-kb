@@ -3,7 +3,11 @@ export type CaseMachineFamily =
   | 'coldchain'
   | 'vrf'
   | 'rtu-ahu'
-  | 'elec-bms';
+  | 'elec-bms'
+  | 'nz-ops';
+
+/** What kind of job the case trains: breakdown call-out, planned maintenance, install, compliance */
+export type CaseJobType = 'breakdown' | 'ppm' | 'install' | 'compliance';
 
 export type CaseRegion = 'CN' | 'NZ';
 export type CompanyTier = 'Tier 1 原厂/大型承包商' | 'Tier 2 优质区域工程商' | 'Tier 3 专业维保商';
@@ -38,6 +42,8 @@ export interface FieldCaseStudy {
   subtitle: string;
   family: CaseMachineFamily;
   familyLabel: string;
+  /** Defaults to 'breakdown' when omitted */
+  jobType?: CaseJobType;
   region: CaseRegion;
   tier: CompanyTier;
   difficulty: CaseDifficulty;

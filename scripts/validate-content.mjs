@@ -3,7 +3,7 @@
 // node scripts/validate-content.mjs [--only id1,id2,domain.] [--quiet]
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const C = (...p) => path.join(ROOT, 'content', ...p);
@@ -251,6 +251,65 @@ for (const [tid] of TREES) {
   info(file, `故障 ${faults.size}，测试 ${tests.size}，节点 ${Object.keys(nodes).length}`);
 }
 
+// ---------- field case library (src/data/caseStudies/*Cases.ts, loaded via Node type stripping) ----------
+const CASE_DIR = path.join(ROOT, 'src', 'data', 'caseStudies');
+const engine = await import(pathToFileURL(path.join(ROOT, 'src', 'engines', 'thermoEngine.ts')).href);
+const FLUIDS = [['R744', 'R744'], ['CO₂', 'R744'], ['R410A', 'R410A'], ['R32', 'R32'], ['R134a', 'R134a'], ['R404A', 'R404A']];
+const PT_TOL = { R134a: 1.0, R410A: 1.0, R32: 1.0, R744: 1.0, R404A: 1.5 };
+const NUM = String.raw`(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?`;
+const PT_RE = new RegExp(
+  NUM +
+    String.raw`\s*(barG|barg|kPa\(g\))(?:(?:(?!bar|kPa)[^°\n]){0,32}?(?:SST|SCT|饱和|对应|Tsat|sat)(?:(?!bar|kPa)[^°\n]){0,14}?|\s*[/（(]\s*)([-+]?\d+(?:\.\d+)?)\s*°C`,
+  'g'
+);
+const caseIds = new Set();
+const caseNos = new Set();
+let caseCount = 0;
+const strings = (o, out = []) => {
+  if (typeof o === 'string') out.push(o);
+  else if (Array.isArray(o)) o.forEach((x) => strings(x, out));
+  else if (o && typeof o === 'object') Object.values(o).forEach((x) => strings(x, out));
+  return out;
+};
+for (const fn of fs.readdirSync(CASE_DIR).filter((f) => /Cases\.ts$/.test(f)).sort()) {
+  const file = path.join(CASE_DIR, fn);
+  const mod = await import(pathToFileURL(file).href);
+  for (const list of Object.values(mod)) {
+    if (!Array.isArray(list)) continue;
+    for (const c of list) {
+      caseCount++;
+      const tag = c.caseNo || c.id;
+      if (caseIds.has(c.id)) err(file, `${tag}: id 重复 ${c.id}`);
+      caseIds.add(c.id);
+      if (!/^CASE-\d{2}$/.test(c.caseNo || '')) err(file, `${tag}: caseNo 须为 CASE-NN`);
+      if (caseNos.has(c.caseNo)) err(file, `${tag}: caseNo 重复`);
+      caseNos.add(c.caseNo);
+      for (const k of c.linkedKps || []) if (!KP.has(k)) err(file, `${tag}: linkedKps 指向不存在的知识点 ${k}`);
+      const best = (c.stage3Hypothesis?.options || []).filter((o) => o.isBestFirstMove).length;
+      if (best !== 1) err(file, `${tag}: 盲推选项须恰好 1 个最佳第一刀（当前 ${best}）`);
+      if ((c.stage2SiteSurvey?.telemetry || []).length < 3) warn(file, `${tag}: 现场遥测少于 3 项`);
+      for (const t of c.stage2SiteSurvey?.telemetry || []) {
+        if (!['normal', 'warn', 'alarm'].includes(t.status)) err(file, `${tag}: 遥测 status 非法 ${t.status}`);
+      }
+      if ((c.stage4Verification || []).length < 2) warn(file, `${tag}: 实测验证步骤少于 2 步`);
+      const fluid = FLUIDS.find(([k]) => (c.equipment || '').includes(k))?.[1];
+      if (!fluid) continue;
+      for (const text of strings(c)) {
+        for (const m of text.matchAll(PT_RE)) {
+          const val = Number(m[1].replace(/,/g, '') + (m[2] ? '.' + m[2] : ''));
+          const barG = m[3].startsWith('kPa') ? val / 100 : val;
+          const claimed = Number(m[4]);
+          const real = engine.satTempFromBarG(fluid, barG);
+          if (Math.abs(real - claimed) > PT_TOL[fluid]) {
+            err(file, `${tag}: PT 不自洽 ${m[0].slice(0, 48)} → ${fluid} 饱和应为 ${real.toFixed(1)}°C`);
+          }
+        }
+      }
+    }
+  }
+}
+info(path.join(CASE_DIR, 'index.ts'), `实战案例 ${caseCount} 宗`);
+
 let E = 0;
 let Wn = 0;
 for (const [f, r] of [...report].sort()) {
@@ -263,5 +322,5 @@ for (const [f, r] of [...report].sort()) {
   if (!quiet) for (const m of r.info) console.log(`  · ${m}`);
 }
 if (extraKp.length) console.log(`\n未注册知识点：${extraKp.join('、')}`);
-console.log(`\n总计：${KP.size} 知识点，${TREES.size} 排故树 | ${E} 个错误，${Wn} 个警告`);
+console.log(`\n总计：${KP.size} 知识点，${TREES.size} 排故树，${caseCount} 宗实战案例 | ${E} 个错误，${Wn} 个警告`);
 process.exit(E ? 1 : 0);

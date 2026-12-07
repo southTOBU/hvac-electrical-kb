@@ -44,8 +44,8 @@ export const CHILLER_CASES: FieldCaseStudy[] = [
         '【30 秒五感扫描】冷机此时被人工降载运行在 72% 负荷硬撑：耳听离心机导叶高频轻微嘶鸣、已逼近高压限载区；手背轻触冷凝器进水管（微温约 31°C）与出水管（仅 33.8°C，温差小到反常），但手靠近压缩机排气管却热浪扑面烫得缩手；抬头扫一眼水处理加药装置——缓蚀阻垢剂计量泵干抽空转、桶底早已见底，冷却水取样杯里水色浑浊发黄且漂浮藻类絮状物。',
       telemetry: [
         {
-          label: '冷媒冷凝饱和温度 SCT（实测高压 10.24 barG 换算）',
-          value: '42.4°C（14:15 峰值跳机快照 12.88 barG / 51.0°C）',
+          label: '冷媒冷凝饱和温度 SCT（实测高压 9.82 barG 换算）',
+          value: '42.4°C（14:15 峰值跳机快照 12.50 barG / 51.0°C）',
           normalRef: '36.0 ~ 39.5°C（满载 R134a 对应 8.1 ~ 9.0 barG）',
           status: 'alarm',
         },
@@ -113,7 +113,7 @@ export const CHILLER_CASES: FieldCaseStudy[] = [
         action:
           '将数字压力表接入冷凝器高压检修口，用同一支经校准的插针温度计依次插入冷凝器进、出水 Binder 测试嘴，交叉核对 TouchPilot 屏幕读数，消除冷机 NTC 探头或压力变送器零点漂移误导。',
         observedReading:
-          '冷凝压力实测 10.24 barG（R134a 饱和温度 SCT = 42.4°C，与屏幕差 0.1°C）；进水 31.1°C、出水 33.8°C（实测 Approach = 8.6 K，完全真实）。',
+          '冷凝压力实测 9.82 barG（R134a 饱和温度 SCT = 42.4°C，与屏幕差 0.1°C）；进水 31.1°C、出水 33.8°C（实测 Approach = 8.6 K，完全真实）。',
         deduction:
           '彻底排除传感器漂移假报警，确认冷凝器真实存在高达 8.6 K 的致命传热热阻。',
       },
@@ -123,7 +123,7 @@ export const CHILLER_CASES: FieldCaseStudy[] = [
         action:
           '夜间停机（保持 2# 冷却水泵持续循环 2 小时使整机冷媒与水充分均温），对比冷凝器实测静压对应的饱和温度与实时冷却水均温，排查是否因负压/维修混入不凝性气体（空气）。',
         observedReading:
-          '冷却水均温稳定在 30.5°C；冷凝器静压实测 7.24 barG，查 R134a 饱和表对应 30.5°C（偏差仅 0.0°C，远低于 >1.5°C 混气红线）。',
+          '冷却水均温稳定在 30.5°C；冷凝器静压实测 6.80 barG，查 R134a 饱和表对应 30.5°C（偏差仅 0.0°C，远低于 >1.5°C 混气红线）。',
         deduction:
           '100% 排除不凝性气体干扰！同时静态视液镜与满载过冷度 4.1 K 彻底粉碎物业“加氟过多”的伪命题。',
       },
@@ -159,7 +159,7 @@ export const CHILLER_CASES: FieldCaseStudy[] = [
       ],
       acceptanceData: [
         '85% 稳态负荷下：冷却水进水 31.0°C → 出水 35.8°C（水侧温差 ΔT = 4.8 K，换热吸收热量完全恢复）',
-        'R134a 冷凝压力实测 9.05 barG（对应冷凝饱和温度 SCT = 38.0°C），满载彻底远离高压红线',
+        'R134a 冷凝压力实测 8.62 barG（对应冷凝饱和温度 SCT = 38.0°C），满载彻底远离高压红线',
         '冷凝趋近温差 Approach = 38.0°C − 35.8°C = 2.2 K（较维修前 8.6 K 暴降 6.4 K，冷机综合电耗实测下降约 18%）',
         '冷凝器水侧压降 ΔP 降至 51.4 kPa（与出厂 52 kPa 样本曲线吻合），Y 型过滤器压差降至 5.2 kPa',
         '过冷度 4.0 K、蒸发趋近 1.6 K，未动一克冷媒且压缩机运行电流较同工况下降 14.5%',
@@ -169,9 +169,9 @@ ASSET: Chiller #2 — Carrier 19XR 650RT Water-Cooled Centrifugal (R134a)
 REPORTED FAULT: Repeat midday High Condenser Pressure lockout (Alarm 10037). Site team suspected refrigerant overcharge as CW leaving pipe felt cool (33.8°C).
 
 FINDINGS & DIAGNOSTICS:
-- Reviewed TouchPilot Alarm Snapshot (peak 12.88 barG / SCT 51.0°C). Independent calibrated gauge & Binder port temperature verification at 72% load confirmed Condensing Pressure 10.24 barG (SCT 42.4°C) vs CW In 31.1°C / CW Out 33.8°C (CW ΔT 2.7 K).
+- Reviewed TouchPilot Alarm Snapshot (peak 12.50 barG / SCT 51.0°C). Independent calibrated gauge & Binder port temperature verification at 72% load confirmed Condensing Pressure 9.82 barG (SCT 42.4°C) vs CW In 31.1°C / CW Out 33.8°C (CW ΔT 2.7 K).
 - Calculated Condenser Approach ΔT = 8.6 K (OEM clean baseline 1.5–3.0 K). Subcooling normal at 4.1 K — ruled out refrigerant overcharge and refused gas venting.
-- Performed 2-hour standstill CW circulation equilibrium check: static pressure 7.24 barG matched 30.5°C saturation temperature (0.0 K deviation) — confirmed zero non-condensables.
+- Performed 2-hour standstill CW circulation equilibrium check: static pressure 6.80 barG matched 30.5°C saturation temperature (0.0 K deviation) — confirmed zero non-condensables.
 - Condenser water ΔP elevated at 66.5 kPa (rated 52 kPa). End-bell inspection revealed ~1 mm calcium carbonate scale & biofilm fouling across tube bundle plus fouled CW Y-strainer; dosing chemical drum found empty.
 
 WORK CARRIED OUT:
@@ -181,7 +181,7 @@ WORK CARRIED OUT:
 - Reinstated chemical water treatment dosing pump and advised FM to log weekly Approach ΔT.
 
 POST-REPAIR COMMISSIONING (85% STEADY LOAD):
-- CW In / Out: 31.0°C / 35.8°C (ΔT 4.8 K) | Condenser Pressure: 9.05 barG (SCT 38.0°C)
+- CW In / Out: 31.0°C / 35.8°C (ΔT 4.8 K) | Condenser Pressure: 8.62 barG (SCT 38.0°C)
 - Condenser Approach ΔT: 2.2 K (reduced from 8.6 K) | Condenser Water ΔP: 51.4 kPa
 - Subcooling: 4.0 K | Chiller running smoothly; zero alarms.
 
@@ -693,7 +693,7 @@ POST-REPAIR COMMISSIONING:
         action:
           '严禁盲目复位，先调取最近两次 10067 跳机快照并核对油分离器高压侧与油过滤器出口（进轴承前）压力差值，同时核对传感器静态零点一致性。',
         observedReading:
-          '静态停机时排气、油压、吸气三只传感器均精准一致显示 4.26 barG（对应 14.8°C R134a 饱和压力，证明传感器零漂为 0！）；跳机前瞬间：排气 7.58 barG，油滤后油压仅 4.16 barG（含油滤压降高达 2.65 bar 与管路泡沫气蚀损耗），吸气 2.81 barG → 净油压差跌至 1.35 bar 触发 10067。',
+          '静态停机时排气、油压、吸气三只传感器均精准一致显示 3.84 barG（对应 14.8°C R134a 饱和压力，证明传感器零漂为 0！）；跳机前瞬间：排气 7.58 barG，油滤后油压仅 4.16 barG（含油滤压降高达 2.65 bar 与管路泡沫气蚀损耗），吸气 2.81 barG → 净油压差跌至 1.35 bar 触发 10067。',
         deduction:
           '彻底排除传感器损坏假设！同时直接揪出第一共犯：油过滤器严重脏堵（ΔP = 2.65 bar，远超 1.5–2.0 bar 更换红线）。',
       },
@@ -740,7 +740,7 @@ POST-REPAIR COMMISSIONING:
       ],
       acceptanceData: [
         '新 230V/300W 油槽加热器冷态阻值 176.0 Ω，通电实测电流 1.31 A，预热 12 小时后油温稳在 48.2°C',
-        'A 回路 75% 稳态负荷运行：排气 8.15 barG（SCT 34.4°C），吸气 2.87 barG（SST 5.0°C），冬季进机冷却水稳控 19.8°C',
+        'A 回路 75% 稳态负荷运行：排气 7.72 barG（SCT 34.4°C），吸气 2.48 barG（SST 5.0°C），冬季进机冷却水稳控 19.8°C',
         '油过滤器压差 Oil Filter ΔP 从 2.65 bar 骤降至 0.28 bar（远优于 <0.50 bar 洁净基准）',
         '稳态净油压差 Oil ΔP 达到 3.85 bar（远超 Carrier >3.2 bar 安全目标），视油镜清亮稳在 1/2 线、零泡沫',
         '连续稳定运行 2 小时无任何报警，油温运行稳定在 58.4°C，正式移交医院工程部签收',
@@ -750,7 +750,7 @@ ASSET: Chiller #1 (Circuit A) — Carrier 30XW 0812 Water-Cooled Screw Chiller (
 REPORTED FAULT: Circuit A locked out on Alarm 10067 (Low Oil Pressure Differential) 25s into winter morning start-up following Sunday MSB outage. Two manual resets attempted prior to arrival (strictly halted to prevent screw rotor seizure).
 
 FINDINGS & DIAGNOSTICS:
-- Verified static pressure sensors aligned at 4.26 barG (matching 14.8°C R134a sat temp) — sensors accurate.
+- Verified static pressure sensors aligned at 3.84 barG (matching 14.8°C R134a sat temp) — sensors accurate.
 - TouchPilot Alarm Snapshot confirmed Oil Filter ΔP spiked to 2.65 bar (limit 1.5–2.0 bar) leaving net Oil ΔP at only 1.35 bar (min >3.2 bar).
 - Oil sump shell felt cold at 14.8°C (zero superheat margin above ambient 14.5°C); sight glass showed severe white foaming from refrigerant dilution.
 - Electrical test confirmed 232 V AC present at sump heater circuit with 0.00 A draw; isolated heater element measured OL (open-circuit vs 176 Ω nominal for 230V/300W).
@@ -765,7 +765,7 @@ WORK CARRIED OUT:
 POST-REPAIR COMMISSIONING (FOLLOWING 12-HR PREHEAT, 75% LOAD):
 - Pre-start Oil Sump Temp: 48.2°C (clear sight glass, zero foaming)
 - Running Oil Filter ΔP: 0.28 bar | Net Oil Differential Pressure: 3.85 bar (>3.2 bar spec)
-- Discharge: 8.15 barG | Suction: 2.87 barG (SST 5.0°C) | CWS In: 19.8°C | Running Oil Temp: 58.4°C.
+- Discharge: 7.72 barG | Suction: 2.48 barG (SST 5.0°C) | CWS In: 19.8°C | Running Oil Temp: 58.4°C.
 - Circuit A handed back to BMS Auto; advised FM to enforce mandatory 12-hr crankcase/sump preheat SOP after every MSB shutdown.`,
     },
 

@@ -633,7 +633,8 @@ export const RealPlantTour: React.FC<RealPlantTourProps> = ({ onOpenKp }) => {
           </button>
           <button
             type="button"
-            className={`bp-btn ${questMode ? 'primary' : ''}`}
+            className={`bp-btn ${questMode ? 'active' : ''}`}
+            aria-pressed={questMode}
             onClick={() => setQuestMode((v) => !v)}
           >
             <Compass size={13} /> {questMode ? '游戏指引：开启' : '游戏指引：自由模式'}

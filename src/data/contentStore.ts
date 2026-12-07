@@ -407,7 +407,7 @@ export function buildExternalAiPrompt(kp: KnowledgePoint): string {
 /* 6. LocalStorage Persistence */
 const STORAGE_READ_KEY = 'hvac_field_master_v3_read_kps';
 const STORAGE_THEME_KEY = 'hvac_field_master_v3_theme';
-const STORAGE_TRACK_KEY = 'hvac_field_master_v3_track';
+const STORAGE_TRACK_KEY = 'hvac_field_master_v6_track';
 
 export function loadReadKps(): Set<string> {
   try {
@@ -447,9 +447,9 @@ export function loadTrackFilter(): TrackFilter {
   try {
     const v = localStorage.getItem(STORAGE_TRACK_KEY);
     if (v === 'cn-2027' || v === 'nz-2028' || v === 'all') return v;
-    return 'all';
+    return 'nz-2028';
   } catch {
-    return 'all';
+    return 'nz-2028';
   }
 }
 

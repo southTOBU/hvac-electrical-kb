@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T23:59:00+08:00",
+  "title": "Design System: FIELD MASTER",
+  "extensions": {
+    "colorMeta": {
+      "vellum": { "role": "neutral", "displayName": "Drafting Vellum" },
+      "copper": { "role": "primary", "displayName": "Copper Winding", "darkCounterpart": "#F5A524" },
+      "slate": { "role": "neutral", "displayName": "Anodized Instrument Slate" },
+      "iec-vermilion": { "role": "signal", "displayName": "IEC Live / Alarm" },
+      "iec-emerald": { "role": "signal", "displayName": "Contactor Energized / Safe" },
+      "blueprint-blue": { "role": "signal", "displayName": "Control / Instrument Blue" },
+      "signal-ochre": { "role": "signal", "displayName": "Warn / Noise" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "One view heading per workspace." },
+      "readout": { "displayName": "Readout", "purpose": "Measurements, codes and ids only." }
+    },
+    "shadows": [
+      { "name": "raised-key", "value": "0 1px 2px rgba(16,19,23,0.08)", "purpose": "Selected rail link, segment, bench tab." },
+      { "name": "float", "value": "0 1px 2px rgba(16,19,23,0.06), 0 16px 40px -12px rgba(16,19,23,0.28)", "purpose": "Drawer, floating dock, search modal." }
+    ],
+    "motion": [
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "All state transitions, 160–240ms." },
+      { "name": "stamp", "value": "scale 1.35→1, rotate -8°→-4°, 240ms ease-out-expo", "purpose": "Lock-in verdict stamp." }
+    ],
+    "breakpoints": [
+      { "name": "dock-inline", "value": "1500px" },
+      { "name": "finder-inline", "value": "1180px" },
+      { "name": "rail", "value": "1024px" },
+      { "name": "phone", "value": "720px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one copper action in a region.",
+      "html": "<button class=\"ds-btn-primary\">锁定这一刀</button>",
+      "css": ".ds-btn-primary { min-height: 36px; padding: 0 14px; border: 1px solid #C2541A; border-radius: 3px; background: #C2541A; color: #fff; font: 550 14px/1.2 'Archivo Variable', 'Microsoft YaHei UI', sans-serif; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-primary:hover { background: #A8440F; } .ds-btn-primary:focus-visible { outline: 2px solid #C2541A; outline-offset: 2px; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "description": "Sunken track with a raised sheet key for the selected segment.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-seg-btn is-on\">破案模式</button><button class=\"ds-seg-btn\">全文精读</button></div>",
+      "css": ".ds-seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid rgba(26,28,31,.11); border-radius: 4px; background: #EBE9E2; } .ds-seg-btn { min-height: 28px; padding: 0 10px; border: 1px solid transparent; border-radius: 3px; background: transparent; color: #44474D; font: 550 12.5px 'Archivo Variable', 'Microsoft YaHei UI', sans-serif; } .ds-seg-btn.is-on { background: #fff; border-color: rgba(26,28,31,.22); color: #1A1C1F; box-shadow: 0 1px 2px rgba(16,19,23,.08); } .ds-seg-btn:hover { color: #1A1C1F; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-on",
+      "description": "Ruled chip; selected is a solid ink key.",
+      "html": "<button class=\"ds-chip is-on\">全部 28</button><button class=\"ds-chip\">冷链/CO₂ 5</button>",
+      "css": ".ds-chip { min-height: 30px; padding: 0 10px; margin-right: 6px; border: 1px solid rgba(26,28,31,.22); border-radius: 3px; background: transparent; color: #44474D; font: 550 13px 'Archivo Variable', 'Microsoft YaHei UI', sans-serif; } .ds-chip.is-on { background: #1A1C1F; border-color: #1A1C1F; color: #F5F4EF; } .ds-chip:hover { border-color: #686B71; }"
+    },
+    {
+      "name": "Instrument Panel Row",
+      "kind": "custom",
+      "refersTo": "instrument-panel",
+      "description": "Slate readout row: lamp + label + status word, mono reading, normal band, live PT chip.",
+      "html": "<div class=\"ds-panel\"><div class=\"ds-row\"><span class=\"ds-k\"><i class=\"ds-lamp\"></i><span>冷凝饱和温度 SCT<em>报警</em></span></span><span class=\"ds-v\"><strong>42.4°C</strong><small class=\"ds-pt\">9.82 barG → R134a 饱和 42.4 °C</small></span><span class=\"ds-ref\">36.0 ~ 39.5°C</span></div></div>",
+      "css": ".ds-panel { background: #101317; color: #ECEAE3; border-radius: 6px; } .ds-row { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 18px; padding: 12px 18px; font: 13.5px/1.55 'Archivo Variable', 'Microsoft YaHei UI', sans-serif; } .ds-k { display: flex; gap: 10px; } .ds-k em { display: block; font-style: normal; font-size: 11.5px; color: #FF6A5C; } .ds-lamp { width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: #FF6A5C; flex-shrink: 0; } .ds-v strong { display: block; font: 600 16.5px 'JetBrains Mono Variable', monospace; color: #FF6A5C; } .ds-pt { display: inline-block; margin-top: 7px; padding: 1px 7px; border: 1px solid rgba(169,194,255,.34); border-radius: 2px; font: 11.5px 'JetBrains Mono Variable', monospace; color: #A9C2FF; } .ds-ref { font-size: 12.5px; color: #A4A7AC; }"
+    },
+    {
+      "name": "Rail Link",
+      "kind": "nav",
+      "description": "Left function rail entry; active is a raised sheet with a copper icon.",
+      "html": "<a class=\"ds-rail-link is-on\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"2\" y=\"7\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/></svg><span>案例卷宗</span><small>28 宗</small></a>",
+      "css": ".ds-rail-link { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; width: 206px; border: 1px solid transparent; border-radius: 4px; color: #44474D; font: 550 14px 'Archivo Variable', 'Microsoft YaHei UI', sans-serif; text-decoration: none; } .ds-rail-link span { flex: 1; } .ds-rail-link small { font: 11px 'JetBrains Mono Variable', monospace; color: #686B71; } .ds-rail-link.is-on { background: #fff; border-color: rgba(26,28,31,.22); color: #1A1C1F; box-shadow: 0 1px 2px rgba(16,19,23,.07); } .ds-rail-link.is-on svg { color: #C2541A; } .ds-rail-link:hover { color: #1A1C1F; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A technical manual you can operate",
+    "overview": "A private training workbench for one NZ-bound commercial HVAC/R technician. Every surface reads like a Braun service manual laid over an IEC schematic: vellum ground, hairline rules, a ruled title block, one focal instrument per sheet, readings on slate. Copper (amber at night) is the only voice asking for action.",
+    "keyCharacteristics": [
+      "One ruled sheet per workspace, one focal instrument",
+      "Left function rail on desktop; top bar + 5-key tab bar on mobile",
+      "Mono only for measurements and codes, always tabular",
+      "IEC red/green/blue only as signal lamps and verdicts"
+    ],
+    "rules": [
+      { "name": "The One Voice Rule", "body": "Copper is the only accent; selection uses ink or a raised sheet.", "section": "colors" },
+      { "name": "The Lamp Rule", "body": "Status colours always paired with their word.", "section": "colors" },
+      { "name": "The Measurement Rule", "body": "Mono for values, codes, ids only; never sentences.", "section": "typography" },
+      { "name": "The No-Kicker Rule", "body": "No eyebrow labels above headings.", "section": "typography" }
+    ],
+    "dos": [
+      "Do put every measurement on slate or in .fig mono inside prose.",
+      "Do pair every lamp colour with its word.",
+      "Do derive PT values from thermoEngine; the validator rejects inconsistent pairs.",
+      "Do keep one copper primary action per region."
+    ],
+    "donts": [
+      "Don't nest bordered boxes inside bordered boxes.",
+      "Don't put eyebrow or kicker labels above headings.",
+      "Don't use copper for selection.",
+      "Don't use one-sided stripes, gradient text, glass, or zero-offset glows.",
+      "Don't set Chinese prose in mono."
+    ]
+  }
+}

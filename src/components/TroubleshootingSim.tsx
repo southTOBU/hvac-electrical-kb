@@ -93,7 +93,7 @@ export const TroubleshootingSim: React.FC<TroubleshootingSimProps> = ({
           alignItems: 'center',
         }}
       >
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        <div className="ts-tree-pills" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {TS_TREES.map((t) => (
             <button
               key={t.id}

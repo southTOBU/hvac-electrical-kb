@@ -1,4 +1,4 @@
-import { FieldCaseStudy } from './types';
+import type { FieldCaseStudy } from './types';
 
 export const ELEC_BMS_CASES: FieldCaseStudy[] = [
   {

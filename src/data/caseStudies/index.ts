@@ -1,9 +1,10 @@
-import { FieldCaseStudy, CaseMachineFamily } from './types';
+import type { FieldCaseStudy, CaseMachineFamily, CaseJobType } from './types';
 import { CHILLER_CASES } from './chillerCases';
 import { COLDCHAIN_CASES } from './coldchainCases';
 import { VRF_CASES } from './vrfCases';
 import { RTU_AHU_CASES } from './rtuAhuCases';
 import { ELEC_BMS_CASES } from './elecBmsCases';
+import { NZ_WORK_CASES } from './nzWorkCases';
 
 export * from './types';
 
@@ -13,20 +14,37 @@ export const ALL_FIELD_CASES: FieldCaseStudy[] = [
   ...VRF_CASES,
   ...RTU_AHU_CASES,
   ...ELEC_BMS_CASES,
+  ...NZ_WORK_CASES,
+];
+
+const FAMILY_LABELS: { id: 'all' | CaseMachineFamily; label: string; short: string }[] = [
+  { id: 'all', label: '全部实战案例', short: '全部' },
+  { id: 'nz-ops', label: 'NZ 日常 PPM · 安装调试 · 合规', short: 'PPM·安装·合规' },
+  { id: 'chiller', label: '水冷大冷机与水系统', short: '大冷机/水站' },
+  { id: 'coldchain', label: '商超冷链与跨临界 CO₂', short: '冷链/CO₂' },
+  { id: 'vrf', label: '商业多联机 VRF / VRV', short: '多联机' },
+  { id: 'rtu-ahu', label: '屋顶机 RTU / 热泵 / AHU', short: '屋顶机/AHU' },
+  { id: 'elec-bms', label: '商业强电 / 变频 / BMS', short: '强电/BMS' },
 ];
 
 export const CASE_FAMILY_META: {
   id: 'all' | CaseMachineFamily;
   label: string;
   short: string;
-}[] = [
-  { id: 'all', label: '全部实战案例', short: '全部 (25)' },
-  { id: 'chiller', label: '水冷大冷机与水系统', short: '大冷机/水站 (5)' },
-  { id: 'coldchain', label: '商超冷链与跨临界 CO₂', short: '冷链/CO₂ (5)' },
-  { id: 'vrf', label: '商业多联机 VRF / VRV', short: '商业多联机 (5)' },
-  { id: 'rtu-ahu', label: '屋顶机 RTU / 热泵 / AHU', short: '屋顶机/AHU (5)' },
-  { id: 'elec-bms', label: '商业强电 / 变频 / BMS', short: '强电/BMS (5)' },
-];
+  count: number;
+}[] = FAMILY_LABELS.map((f) => ({
+  ...f,
+  count: f.id === 'all' ? ALL_FIELD_CASES.length : ALL_FIELD_CASES.filter((c) => c.family === f.id).length,
+}));
+
+export const JOB_TYPE_LABEL: Record<CaseJobType, string> = {
+  breakdown: '故障抢修',
+  ppm: '计划保养 PPM',
+  install: '安装调试',
+  compliance: '合规检测',
+};
+
+export const jobTypeOf = (c: FieldCaseStudy): CaseJobType => c.jobType ?? 'breakdown';
 
 export interface CanonicalSkillTrack {
   id: string;
@@ -95,5 +113,12 @@ export const CANONICAL_SKILL_TRACKS: CanonicalSkillTrack[] = [
     match: (c) =>
       c.linkedKps.some((k) => k.startsWith('mind.')) ||
       c.skillTags.some((t) => /二分法|真凶|凶手|替罪羊/.test(t)),
+  },
+  {
+    id: 'nz-workflow',
+    label: 'PPM 基线 / 安装调试 / 合规记录',
+    match: (c) =>
+      (c.jobType ?? 'breakdown') !== 'breakdown' ||
+      c.skillTags.some((t) => /PPM|调试|合规|报价|Do-and-Charge|BWoF/.test(t)),
   },
 ];
