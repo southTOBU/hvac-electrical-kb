@@ -1498,6 +1498,51 @@ html[data-theme="dark"] .bp-btn.primary { color: #05111E; }
 .nav-tab.is-active { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
 .mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
+/* Real Chiller Plant Forensic Tour (11 Site Photos + Live VFD/Soft-Starter Bench) */
+.rp-tablist { flex-wrap: wrap; }
+.rp-sim-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 14px; align-items: start; }
+.rp-panel { padding: 14px 16px; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; min-width: 0; }
+.rp-panel-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--rule); font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.rp-ctrl-group { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed var(--rule); }
+.rp-ctrl-group:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.rp-ctrl-lbl { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink); margin-bottom: 7px; }
+.rp-muted-note { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-3); }
+
+.rp-relay-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rp-relay-card { padding: 9px 11px; border: 1px solid var(--rule); border-radius: 4px; background: var(--sheet); transition: border-color 150ms ease, background 150ms ease; }
+.rp-relay-card.is-on { border-color: var(--emerald); background: var(--emerald-soft); }
+.rp-relay-card.is-fault { border-color: var(--vermilion); background: var(--vermilion-soft); }
+.rp-relay-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; margin-bottom: 4px; }
+.rp-relay-desc { font-size: 12px; color: var(--ink-2); line-height: 1.45; }
+
+.rp-photo-section { margin-top: 6px; }
+.rp-sec-title { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.rp-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.rp-photo-grid.rp-two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rp-photo-card { border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.rp-photo-thumb-btn { position: relative; display: block; width: 100%; padding: 0; border: 0; background: var(--bench-dark); cursor: zoom-in; overflow: hidden; }
+.rp-photo-img { width: 100%; height: 196px; object-fit: cover; display: block; transition: transform 180ms ease; }
+.rp-photo-thumb-btn:hover .rp-photo-img { transform: scale(1.03); }
+.rp-zoom-pill { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 3px; font-size: 11px; font-weight: 700; background: rgba(7, 18, 30, 0.78); color: #F1F6FC; }
+.rp-photo-meta { padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; }
+.rp-photo-title { font-size: 13px; color: var(--ink); line-height: 1.35; }
+.rp-fact-line { font-size: 11px; color: var(--cobalt); line-height: 1.4; }
+.rp-vet-note { margin: 0; font-size: 12.3px; color: var(--ink-2); line-height: 1.5; }
+
+.rp-gap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.rp-gap-card { padding: 13px 15px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); display: flex; flex-direction: column; gap: 7px; }
+.rp-gap-card.is-done { border-color: var(--emerald); background: var(--emerald-soft); }
+.rp-gap-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+.rp-gap-title { margin: 2px 0 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+.rp-gap-why, .rp-gap-how { margin: 0; font-size: 12.8px; color: var(--ink-2); line-height: 1.5; }
+
+.rp-lightbox-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(7, 18, 30, 0.78); display: flex; justify-content: center; align-items: center; padding: 18px; }
+.rp-lightbox-sheet { width: min(1040px, 100%); max-height: 92vh; background: var(--sheet); border: 1px solid var(--rule-heavy); border-radius: 6px; display: flex; flex-direction: column; overflow: hidden; }
+.rp-lightbox-hdr { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 16px; border-bottom: 1px solid var(--rule); background: var(--paper); }
+.rp-lightbox-body { flex: 1; overflow: auto; background: #09131F; display: flex; justify-content: center; align-items: center; padding: 10px; }
+.rp-lightbox-img { max-width: 100%; max-height: 68vh; object-fit: contain; display: block; }
+.rp-lightbox-ftr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 11px 16px; border-top: 1px solid var(--rule); background: var(--paper); font-size: 12.8px; color: var(--ink-2); }
+
 /* Responsive Breakpoints */
 @media (max-width: 1220px) {
   .studio-grid { grid-template-columns: 230px minmax(0, 1fr); }
@@ -1524,7 +1569,7 @@ html[data-theme="dark"] .bp-btn.primary { color: #05111E; }
   .dock-body { padding: 10px; max-width: 100%; overflow-x: hidden; }
   .full-view-pad { padding: 14px 12px 28px; max-width: 100%; overflow-x: hidden; }
   .bench-shell { max-width: 100%; }
-  .manifold-cluster, .telemetry-grid, .nz-hub-grid, .atlas-split, .lab-bench-grid { grid-template-columns: minmax(0, 1fr); }
+  .manifold-cluster, .telemetry-grid, .nz-hub-grid, .atlas-split, .lab-bench-grid, .rp-sim-grid, .rp-relay-grid, .rp-photo-grid, .rp-photo-grid.rp-two-col, .rp-gap-grid { grid-template-columns: minmax(0, 1fr); }
   .atlas-split { height: auto; }
   .atlas-canvas-host { height: 420px; }
   .atlas-inspector { border-left: 0; border-top: 1px solid var(--rule); }

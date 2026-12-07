@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   Brain,
+  Camera,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -47,6 +48,8 @@ import { SpokenDrillDeck } from './components/SpokenDrillDeck';
 import { NzFieldHub } from './components/NzFieldHub';
 import { BlueprintGraph } from './components/BlueprintGraph';
 import { BlueprintSearchModal } from './components/BlueprintSearchModal';
+import { RealPlantTour } from './components/RealPlantTour';
+import { SPOKEN_DRILLS } from './data/spokenDrills';
 
 export const App: React.FC = () => {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => loadSavedTheme());
@@ -215,6 +218,7 @@ export const App: React.FC = () => {
         {(
           [
             ['studio', '同屏精读实验台', <BookOpen size={14} />],
+            ['real-plant', '实景冷站剖析 (11张实拍)', <Camera size={14} />],
             ['master-os', '老师傅心法舱 (二分法/报警)', <Brain size={14} />],
             ['thermo-lab', '热力压焓与双表台', <Gauge size={14} />],
             ['hardware-lab', '物件解剖与电控舱', <Layers size={14} />],
@@ -431,6 +435,13 @@ export const App: React.FC = () => {
         </div>
       )}
 
+      {/* VIEW 1B: REAL CHILLER PLANT FORENSIC TOUR (11 USER PHOTOS) */}
+      {view === 'real-plant' && (
+        <div className="full-view-pad">
+          <RealPlantTour onOpenKp={openKpStudio} />
+        </div>
+      )}
+
       {/* VIEW 2: FULL MASTER OS */}
       {view === 'master-os' && (
         <div className="full-view-pad">
@@ -468,7 +479,7 @@ export const App: React.FC = () => {
               className={`bp-btn ${triageSubTab === 'drills' ? 'primary' : ''}`}
               onClick={() => setTriageSubTab('drills')}
             >
-              <Copy size={14} /> 无选项 15 秒现场口述闪卡 (36 情景)
+              <Copy size={14} /> 无选项 15 秒现场口述闪卡 ({SPOKEN_DRILLS.length} 情景)
             </button>
             <button
               type="button"

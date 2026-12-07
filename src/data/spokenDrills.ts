@@ -910,4 +910,104 @@ export const SPOKEN_DRILLS: SpokenDrill[] = [
       '“Following LOTO isolation, a 500V DC Megger test caught a defrost element breaking down at 0.08 MΩ to earth, tripping the 30 mA RCD. After replacing the element, insulation resistance now reads >200 MΩ with solid earth continuity, and full-load amp draw is within nameplate before returning to service.”',
     linkedKp: 'safe.earthing-systems',
   },
+
+  // =========================================================================
+  // 7. REAL-PLANT FORENSIC DRILLS (4 drills from Snow's 11 chiller plant photos)
+  // =========================================================================
+  {
+    id: 'electrical-07',
+    category: 'electrical',
+    track: 'both',
+    priority: 'S',
+    title: '一控四 55kW 变频水泵柜：1 泵 4 继电器 (KA1/13/2/3) 3 秒排障口述',
+    scenario:
+      '冷站一控四 ABB 变频冷冻泵柜里排着 16 只中间继电器，现场报“1# 泵打自动能启动，但频率死卡在 50Hz 不听 WebCTRL 调速”。主管让你不翻图纸直接口述排查逻辑。',
+    clues: [
+      '该柜是“1 泵 4 继电器”标准克隆：KA1(运行令→DI1)、KA13(自动切换→DI4)、KA2(运行反馈←R2C/R2A)、KA3(故障闭锁←R3C/R3A)',
+      '泵能启停说明 KA1 和 DI1 正常，且 KA3 没锁死',
+      '变频器不吃 BA 0–10V 外部调速，核心卡在“频率源切换(DI4)”或“模拟量通道(AI1/AGND)”',
+    ],
+    masterSteps: [
+      '第一步秒判 4 继电器分工：先确认 SA1 在自动位时 KA13 线圈有没有吸合亮灯（它负责把 24V 送到 ABB 的 DI4 切换外部频率源）',
+      '第二步查 ABB 端子模拟量：用万用表直流电压档量端子 2(AI1) 与 3(AGND) 之间有没有随 WebCTRL 指令变化的 0–10V 直流电压',
+      '第三步分清锅在谁：如果 DI4 已通且 AI1 有 0–10V，则查 ABB 参数组 11(外部参考选择)；如果 AI1 为 0V 或死在 10V，锅在 DDC 模块 AO 通道或屏蔽线断线/干扰',
+    ],
+    cnSpoken20s:
+      '一控四 16 只继电器其实就是 1 台泵 4 只继电器克隆 4 遍。泵能启停说明运行令 KA1 到 DI1 是好的、故障锁死 KA3 也没动作；不听 BA 调速就直奔两个点：一看自动切换继电器 KA13 吸没吸、DI4 有没有 24V，二用万用表直流档量 ABB 2号和 3号端子 AI1/AGND 有没有 0 到 10 伏变化电压，30 秒就能把锅分清在柜内还是 DDC。',
+    enFieldPhrase:
+      '“Since the pump starts and stops fine, the run relay to DI1 and fault lockout are healthy. When it ignores BMS speed control, I check two things immediately: first, confirm the Auto-selector relay energizes DI4 to switch speed reference to external; second, measure 0–10V DC across AI1 and AGND to isolate a VFD parameter issue from a DDC AO fault.”',
+    linkedKp: 'draw.vfd-pump-clone-law',
+  },
+  {
+    id: 'electrical-08',
+    category: 'electrical',
+    track: 'both',
+    priority: 'S',
+    title: '外置旁路软启动器奇观：屏显“旁路 0A”但柜门电流表 95A，且超 Ie 90A',
+    scenario:
+      '你拉开螺杆冷却水泵软启柜，发现 1# 泵运行绿灯亮、柜门电流表指着 95A，但柜内诺克软启动器屏幕却赫然显示“旁路 | 403V | IA:0A IB:0A IC:0A”，且 2# 泵铭牌标着 Ie:90A。老板问你软启是不是坏了？',
+    clues: [
+      '柜体下方有两台硕大的外置交流接触器 KM1/KM2 及串接在其底部的热继电器 FR',
+      '软启起动完成后会切入外置旁路接触器 KM1，主电流绕过可控硅与软启内部 CT',
+      '实测 95A 超出 Ie:90A 约 5.6%，且柜门旋钮停留在“手动”位',
+    ],
+    masterSteps: [
+      '先破除误判：明确告知老板软启没坏！外置旁路型软启在起动完毕后吸合 KM1，把 95A 大电流从接触器旁路走掉以保护可控硅不发热，所以软启内部 CT 读 0A 是 100% 正常的',
+      '交代谁在护盘：切入旁路后软启失去过载监控，真正保护电机不过载的是 KM1 底下那只热继电器 FR',
+      '顺手抓真隐患：95A 略超 90A 额定且手自动旋钮留在手动位——应钳测三相平衡、核对 FR 整定值与冷却泵出口阀是否全开超流量，并确认检修后切回自动防止停冷机后冷却泵空转',
+    ],
+    cnSpoken20s:
+      '软启屏幕显示旁路 0 安、门表走 95 安完全正常，因为这是外置旁路型软启：启动完后底下的旁路接触器 KM1 吸合，把 95 安主电流直接抄近道绕开了可控硅和内部互感器。真正要注意的是两点：旁路后靠 KM1 底下的热继电器 FR 保过载；另外 95 安比 90 安额定偏高且旋钮在手动位，要钳三相、查热继整定和出口阀开度。',
+    enFieldPhrase:
+      '“Reading zero amps on the soft starter LCD while the door ammeter reads 95 A is completely normal on an external-bypass unit—once ramped up, the external bypass contactor shunts full load around the SCRs and internal CTs, handing overload protection to the downstream thermal overload relay. What does need checking is the 95 A draw over the 90 A nameplate and the selector left in Hand.”',
+    linkedKp: 'motor.soft-starter-bypass',
+  },
+  {
+    id: 'chiller-07',
+    category: 'chiller',
+    track: 'both',
+    priority: 'S',
+    title: '冷站选型灵魂拷问：为什么冷冻泵装昂贵 ABB 变频，冷却泵却装软启动器？',
+    scenario:
+      '面试官或甲方工程经理指着机房配电柜问你：“同样都是 45–55 kW 大水泵，为什么冷冻水泵和热水泵全配了 ABB 变频器、每泵 4 只继电器，而旁边的冷却水泵只配了软启动器、每泵只有 2 只继电器？”',
+    clues: [
+      '离心泵相似定律：轴功率与转速的三次方成正比（P ∝ n³）',
+      '冷冻侧末端两通阀大量关小，变流量运行降频到 40Hz 就能省掉近一半电费（0.8³ = 51.2%）',
+      '定流量冷却水侧需保证冷凝器铜管防结垢流速与稳定压差，软启动器核心价值是压低 6 倍启动冲击电流 + 软停消水锤',
+    ],
+    masterSteps: [
+      '用相似定律算硬账：冷冻水泵随末端负荷大范围变流量，频率降到 80%（40Hz），功率掉到 0.8³ = 51.2%，一两年省电就回本',
+      '讲清冷却泵用软启的工程理由：传统定流量冷却系统大多恒定 50Hz 跑满水流速护冷凝器，装变频省不了多少电，用外置旁路软启只需 1/3 造价就能压低 6–7 倍启动冲击电流并靠软停消除管道水锤',
+      '顺带点破二次回路差异：因为软启不需要接 BAS 的 0–10V 调速和频率反馈，所以它不需要自动调速切换继电器 KA13，每台泵继电器直接砍半',
+    ],
+    cnSpoken20s:
+      '这背后是离心泵立方定律和经济账。冷冻水末端阀门常年关小，变频降到 40 赫兹功耗只剩 51%，省电极快；而定流量冷却泵要保冷凝器铜管流速防结垢，基本全速跑，装软启动器花三分之一成本就能把 6 倍启动电流压下来、顺带软停消水锤，而且不用接 0 到 10 伏调速，二次继电器也省一半。',
+    enFieldPhrase:
+      '“It comes down to the pump affinity cube law—power drops with the cube of speed. Chilled-water pumps track variable building load, so running at 40 Hz cuts power nearly in half. Constant-flow condenser pumps stay near full speed to maintain condenser tube velocity, so an external-bypass soft starter eliminates the 6× locked-rotor inrush and water hammer at a fraction of VFD cost.”',
+    linkedKp: 'motor.soft-starter-bypass',
+  },
+  {
+    id: 'chiller-08',
+    category: 'chiller',
+    track: 'both',
+    priority: 'S',
+    title: 'WebCTRL 冷站群控：为什么泵延时 300s、阀延时 360s？遇到“指令 100% 反馈 0%”怎么查？',
+    scenario:
+      '在开利 WebCTRL（3 台 19XR 离心机 + 1 台 30XW 螺杆机）群控画面上，你看到停机延时设为“冷冻泵 300s、水阀 360s”，同时发现 1# 机组冷冻阀控制显示 100.0%，但反馈却是 0% Open 导致冷机启不起来。请一口气讲透原理与排查步骤。',
+    clues: [
+      '泵延时 300s（5 分钟）是在冷机停机后继续抽走蒸发器内残余冷量，防止铜管结冰冻裂',
+      '水阀延时 360s（比泵晚 60s）是为了等水泵完全停稳、水流惯性消失后再关阀，防止水泵顶死阀门和水锤砸坏止回阀',
+      '指令 100% 但反馈 0% Open 属于经典“开到位反馈缺失”联锁阻断，冷机拒绝启动',
+    ],
+    masterSteps: [
+      '讲透 300s / 360s 黄金时序：停压缩机后泵多跑 300 秒带走蒸发器余冷防冻管；阀门必须比泵多等 60 秒（360 秒）等叶轮停稳水静后再关，严防水锤爆管',
+      '顺带提一句大小机搭配：低负荷减载到 55%/10min 自动切 30XW 螺杆机，避免 19XR 离心机长期低负荷喘振（Surge）',
+      '4 步秒杀“100% 指令 / 0% 反馈”：先去机房看蝶阀机械指针确认阀真开了还是没动 → 没动查执行器 24V/220V 供电、手动离合杆或阀板卡死 → 真开了但反馈 0% 查执行器开到位微动开关（End-switch）或反馈线断路',
+    ],
+    cnSpoken20s:
+      '停冷机后泵多跑 300 秒是为了抽走蒸发器余冷防冻管，蝶阀比泵晚关 60 秒设 360 秒，是等水流彻底停稳再关阀防水锤憋爆管道。至于指令 100% 反馈 0%，冷机肯定拒启：先现场看阀杆指针，阀真开了就是开到位微动开关或反馈线断了；阀压根没动就查执行器供电、手动离合器有没有脱开或阀板锈死。',
+    enFieldPhrase:
+      '“The 300-second pump overrun flushes residual cold out of the evaporator to prevent tube freeze-up, and the 360-second valve delay gives 60 seconds after pump shutdown so the butterfly valve never closes against a live pump head or causes water hammer. For 100% command with 0% feedback, I verify the mechanical valve pointer first to split an end-switch/feedback fault from an actuator power, clutch, or jammed-valve issue.”',
+    linkedKp: 'bas.chiller-plant-webctrl',
+  },
 ];

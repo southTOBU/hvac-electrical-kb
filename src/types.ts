@@ -4,6 +4,7 @@ export type TrackFilter = 'all' | 'cn-2027' | 'nz-2028';
 
 export type AppView =
   | 'studio'
+  | 'real-plant'
   | 'master-os'
   | 'thermo-lab'
   | 'hardware-lab'

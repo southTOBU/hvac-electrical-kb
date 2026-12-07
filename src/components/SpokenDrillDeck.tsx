@@ -18,7 +18,7 @@ interface SpokenDrillDeckProps {
 }
 
 const CAT_LABELS: Record<string, string> = {
-  all: '全部情景 (36)',
+  all: `全部情景 (${SPOKEN_DRILLS.length})`,
   mind: '老师傅心法',
   chiller: '商业大冷机',
   coldchain: '商超冷链',
@@ -87,7 +87,7 @@ export const SpokenDrillDeck: React.FC<SpokenDrillDeckProps> = ({
   if (!current) {
     return (
       <div className="bench-shell" style={{ padding: 24 }}>
-        <p>当前筛选条件下暂无口述演练卡，请切换“全栈实战”查看全部 36 张情景卡。</p>
+        <p>当前筛选条件下暂无口述演练卡，请切换“全栈实战”查看全部 {SPOKEN_DRILLS.length} 张情景卡。</p>
       </div>
     );
   }

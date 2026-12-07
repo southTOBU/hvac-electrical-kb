@@ -262,6 +262,10 @@
         {
           "id": "motor.nameplate",
           "title": "电机铭牌与接线盒"
+        },
+        {
+          "id": "motor.soft-starter-bypass",
+          "title": "外置旁路软启动器深解：为何运行屏显“旁路 0A”门表却有 95A"
         }
       ]
     },
@@ -454,6 +458,10 @@
         {
           "id": "draw.hvac-schematic",
           "title": "空调电气原理图读法"
+        },
+        {
+          "id": "draw.vfd-pump-clone-law",
+          "title": "一张图通吃全机房：一控四 ABB 变频水泵柜 4 继电器母版拆解"
         }
       ]
     },
@@ -657,6 +665,10 @@
         {
           "id": "bas.vrf",
           "title": "多联机（VRF）电控"
+        },
+        {
+          "id": "bas.chiller-plant-webctrl",
+          "title": "开利 WebCTRL 群控大脑：19XR+30XW 加减载与 300s/360s 联锁"
         }
       ]
     }
