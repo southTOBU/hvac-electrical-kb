@@ -306,10 +306,6 @@ html[data-theme="dark"] .bp-btn.primary { color: #05111E; }
   user-select: none;
   cursor: grab;
   background-color: var(--paper);
-  background-image:
-    linear-gradient(to right, var(--grid-tint) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-tint) 1px, transparent 1px);
-  background-size: 20px 20px;
 }
 .graph-viewport:active { cursor: grabbing; }
 
@@ -1664,13 +1660,13 @@ html[data-theme="dark"] .bp-btn.primary { color: #05111E; }
   align-items: center;
   justify-content: center;
   border: 2px solid #fff;
-  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45);
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.4);
   pointer-events: none;
-  animation: rpBeaconBounce 1.1s ease-in-out infinite;
+  animation: rpBeaconHalo 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
-@keyframes rpBeaconBounce {
-  0%, 100% { transform: translate(-50%, -60%) scale(1); }
-  50% { transform: translate(-50%, -78%) scale(1.12); }
+@keyframes rpBeaconHalo {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45); transform: translate(-50%, -60%) scale(1); }
+  50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.14); transform: translate(-50%, -60%) scale(1.06); }
 }
 .ips-wire-pill {
   position: absolute;
@@ -1751,6 +1747,78 @@ html[data-theme="dark"] .bp-btn.primary { color: #05111E; }
 .rp-dir-title { font-size: 13.5px; color: var(--ink); }
 .rp-dir-list { margin: 0; padding-left: 16px; font-size: 12.4px; color: var(--ink-2); line-height: 1.5; }
 
+/* v5 85-Point Practical Roadmap Home & Physics Stage */
+.roadmap-page { display: flex; flex-direction: column; gap: 18px; max-width: 1220px; margin: 0 auto; }
+.rm-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+  padding: 20px 22px;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+}
+.rm-h1 { margin: 0 0 8px; font-size: 24px; letter-spacing: -0.02em; color: var(--ink); }
+.rm-lead { margin: 0; font-size: 14px; line-height: 1.65; color: var(--ink-2); }
+.rm-progress-panel { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+.rm-prog-top { display: flex; justify-content: space-between; align-items: center; }
+.rm-prog-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.rm-prog-num { font-size: 14px; color: var(--cobalt); }
+.rm-prog-bar { height: 8px; border-radius: 999px; background: var(--sunken); border: 1px solid var(--rule); overflow: hidden; }
+.rm-prog-fill { height: 100%; background: var(--cobalt); transition: width 260ms cubic-bezier(0.16, 1, 0.3, 1); }
+.rm-quick-row { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.rm-stage-list { display: flex; flex-direction: column; gap: 12px; }
+.rm-stage-row {
+  padding: 16px 20px;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rm-stage-row.is-complete { border-color: var(--emerald); background: var(--emerald-soft); }
+.rm-stage-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.rm-stage-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.rm-stage-badge { padding: 3px 8px; border-radius: 3px; background: var(--cobalt-soft); color: var(--cobalt); font-size: 11.5px; font-weight: 700; }
+.rm-stage-score { font-size: 11.5px; color: var(--ink-3); }
+.rm-stage-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rm-stage-cnt { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.rm-stage-title { margin: 0; font-size: 17px; color: var(--ink); }
+.rm-stage-why { margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.55; max-width: 78ch; }
+.rm-kp-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+.rm-kp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.rm-kp-btn:hover { border-color: var(--cobalt); background: var(--cobalt-soft); }
+.rm-kp-btn.is-done { border-color: var(--emerald); background: var(--emerald-soft); }
+
+.rm-vault-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.phy-stage { display: flex; flex-direction: column; gap: 12px; }
+
 /* Responsive Breakpoints */
 @media (max-width: 1220px) {
   .studio-grid { grid-template-columns: 230px minmax(0, 1fr); }
@@ -1777,7 +1845,7 @@ html[data-theme="dark"] .bp-btn.primary { color: #05111E; }
   .dock-body { padding: 10px; max-width: 100%; overflow-x: hidden; }
   .full-view-pad { padding: 14px 12px 28px; max-width: 100%; overflow-x: hidden; }
   .bench-shell { max-width: 100%; }
-  .manifold-cluster, .telemetry-grid, .nz-hub-grid, .atlas-split, .lab-bench-grid, .rp-sim-grid, .rp-relay-grid, .rp-photo-grid, .rp-photo-grid.rp-two-col, .rp-gap-grid, .rp-twin-pair, .rp-dir-grid { grid-template-columns: minmax(0, 1fr); }
+  .manifold-cluster, .telemetry-grid, .nz-hub-grid, .atlas-split, .lab-bench-grid, .rp-sim-grid, .rp-relay-grid, .rp-photo-grid, .rp-photo-grid.rp-two-col, .rp-gap-grid, .rp-twin-pair, .rp-dir-grid, .rm-hero { grid-template-columns: minmax(0, 1fr); }
   .atlas-split { height: auto; }
   .atlas-canvas-host { height: 420px; }
   .atlas-inspector { border-left: 0; border-top: 1px solid var(--rule); }

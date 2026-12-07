@@ -3,13 +3,12 @@ export type SafetyLevel = 'none' | 'low' | 'high';
 export type TrackFilter = 'all' | 'cn-2027' | 'nz-2028';
 
 export type AppView =
-  | 'studio'
+  | 'roadmap'
   | 'real-plant'
-  | 'master-os'
-  | 'thermo-lab'
   | 'hardware-lab'
+  | 'thermo-lab'
   | 'triage-drills'
-  | 'atlas';
+  | 'studio';
 
 export type BenchMode = 'thermo' | 'electrical' | 'half-split' | 'anatomy';
 

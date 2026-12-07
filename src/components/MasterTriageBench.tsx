@@ -6,7 +6,6 @@ import {
   Brain,
   CheckCircle2,
   Cpu,
-  Hand,
   Search,
   Shuffle,
   Zap,
@@ -219,19 +218,104 @@ export const MasterTriageBench: React.FC<MasterTriageBenchProps> = ({ compact = 
           )}
         </Tabs.Content>
 
-        {/* TAB 2: Five-Senses 30s Copper Pipe Touch Triage */}
+        {/* TAB 2: Five-Senses 30s Visual Thermal Pipe Touch Triage */}
         <Tabs.Content value="senses" className="bench-body">
-          <div className="pill-row">
-            {FIVE_SENSE_PIPES.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className={`filter-pill ${activePipeId === p.id ? 'active' : ''}`}
-                onClick={() => setActivePipeId(p.id)}
-              >
-                <Hand size={12} /> {p.name.split('（')[0]}
-              </button>
-            ))}
+          <div className="anatomy-canvas-box">
+            <svg viewBox="0 0 680 185" className="anatomy-svg" role="img" aria-label="五感30秒摸管触诊交互环路">
+              {/* Animated Refrigeration Loop Background */}
+              <path d="M 140 52 L 320 52" stroke="#EF4444" strokeWidth="6" strokeDasharray="8 5" className="wire-flow-anim-px" />
+              <path d="M 465 52 L 590 52 L 590 132 L 465 132" fill="none" stroke="#F59E0B" strokeWidth="5" strokeDasharray="7 5" className="wire-flow-anim-px" />
+              <path d="M 320 132 L 140 132" stroke="#2563EB" strokeWidth="6" strokeDasharray="8 5" className="wire-flow-anim-px" />
+
+              {/* Static Condenser & Evaporator Blocks */}
+              <rect x="320" y="28" width="145" height="48" rx="6" fill="var(--sheet)" stroke="var(--rule-strong)" />
+              <text x="392" y="56" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--ink-2)">冷凝器 (散热)</text>
+              <rect x="320" y="108" width="145" height="48" rx="6" fill="var(--sheet)" stroke="var(--rule-strong)" />
+              <text x="392" y="136" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--ink-2)">蒸发器 (吸热)</text>
+
+              {/* Clickable Touch Point 1: Discharge Pipe */}
+              <g className="schem-hit" onClick={() => setActivePipeId('discharge')}>
+                <rect
+                  x="172"
+                  y="24"
+                  width="116"
+                  height="38"
+                  rx="6"
+                  fill={activePipeId === 'discharge' ? '#EF4444' : 'rgba(239,68,68,0.16)'}
+                  stroke="#DC2626"
+                  strokeWidth={activePipeId === 'discharge' ? 2.5 : 1.5}
+                />
+                <text x="230" y="40" textAnchor="middle" fontSize="11" fontWeight="700" fill={activePipeId === 'discharge' ? '#fff' : '#DC2626'}>
+                  ① 摸排气管
+                </text>
+                <text x="230" y="54" textAnchor="middle" fontSize="9.5" fill={activePipeId === 'discharge' ? '#FEE2E2' : 'var(--ink-2)'}>
+                  正常 65–95℃ 烫手
+                </text>
+              </g>
+
+              {/* Clickable Touch Point 2: Filter Drier */}
+              <g className="schem-hit" onClick={() => setActivePipeId('drier')}>
+                <rect
+                  x="522"
+                  y="72"
+                  width="136"
+                  height="42"
+                  rx="6"
+                  fill={activePipeId === 'drier' ? '#F59E0B' : 'rgba(245,158,11,0.18)'}
+                  stroke="#D97706"
+                  strokeWidth={activePipeId === 'drier' ? 2.5 : 1.5}
+                />
+                <text x="590" y="90" textAnchor="middle" fontSize="11" fontWeight="700" fill={activePipeId === 'drier' ? '#111827' : '#B45309'}>
+                  ② 捏干燥过滤器两端
+                </text>
+                <text x="590" y="105" textAnchor="middle" fontSize="9.5" fill={activePipeId === 'drier' ? '#111827' : 'var(--ink-2)'}>
+                  正常无温差 (ΔT&lt;1.5K)
+                </text>
+              </g>
+
+              {/* Clickable Touch Point 3: Suction Pipe */}
+              <g className="schem-hit" onClick={() => setActivePipeId('suction')}>
+                <rect
+                  x="172"
+                  y="112"
+                  width="116"
+                  height="40"
+                  rx="6"
+                  fill={activePipeId === 'suction' ? '#2563EB' : 'rgba(37,99,235,0.16)'}
+                  stroke="#1D4ED8"
+                  strokeWidth={activePipeId === 'suction' ? 2.5 : 1.5}
+                />
+                <text x="230" y="129" textAnchor="middle" fontSize="11" fontWeight="700" fill={activePipeId === 'suction' ? '#fff' : '#1D4ED8'}>
+                  ③ 摸吸气回气管
+                </text>
+                <text x="230" y="144" textAnchor="middle" fontSize="9.5" fill={activePipeId === 'suction' ? '#DBEAFE' : 'var(--ink-2)'}>
+                  正常冰凉结露不结霜
+                </text>
+              </g>
+
+              {/* Clickable Touch Point 4: Compressor Crankcase */}
+              <g className="schem-hit" onClick={() => setActivePipeId('crankcase')}>
+                <rect
+                  x="20"
+                  y="36"
+                  width="120"
+                  height="112"
+                  rx="10"
+                  fill={activePipeId === 'crankcase' ? '#0F766E' : 'var(--sheet)'}
+                  stroke="#0F766E"
+                  strokeWidth={activePipeId === 'crankcase' ? 2.6 : 1.8}
+                />
+                <text x="80" y="74" textAnchor="middle" fontSize="12" fontWeight="700" fill={activePipeId === 'crankcase' ? '#fff' : 'var(--ink)'}>
+                  压缩机本体
+                </text>
+                <text x="80" y="96" textAnchor="middle" fontSize="10.5" fontWeight="700" fill={activePipeId === 'crankcase' ? '#CCFBF1' : '#0F766E'}>
+                  ④ 摸油底壳温热
+                </text>
+                <text x="80" y="116" textAnchor="middle" fontSize="9.5" fill={activePipeId === 'crankcase' ? '#E2E8F0' : 'var(--ink-3)'}>
+                  (停机须比环温高 ≥10℃)
+                </text>
+              </g>
+            </svg>
           </div>
 
           <div className="sense-detail-box">
