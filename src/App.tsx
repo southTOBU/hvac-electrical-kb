@@ -218,7 +218,7 @@ export const App: React.FC = () => {
         {(
           [
             ['studio', '同屏精读实验台', <BookOpen size={14} />],
-            ['real-plant', '实景冷站剖析 (11张实拍)', <Camera size={14} />],
+            ['real-plant', '实景交互体验舱 (游戏引导)', <Camera size={14} />],
             ['master-os', '老师傅心法舱 (二分法/报警)', <Brain size={14} />],
             ['thermo-lab', '热力压焓与双表台', <Gauge size={14} />],
             ['hardware-lab', '物件解剖与电控舱', <Layers size={14} />],
