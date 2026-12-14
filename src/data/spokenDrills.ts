@@ -7,13 +7,17 @@ export interface SpokenDrill {
   scenario: string;
   clues: string[];
   masterSteps: string[];
+  enTitle?: string;
+  enScenario?: string;
+  enClues?: string[];
+  enMasterSteps?: string[];
   cnSpoken20s: string;
   enFieldPhrase: string;
   linkedKp: string;
   linkedTs?: string;
 }
 
-export const SPOKEN_DRILLS: SpokenDrill[] = [
+const RAW_SPOKEN_DRILLS: SpokenDrill[] = [
   // =========================================================================
   // 1. MIND (6 drills) — Field Triage Mindset & Decision Gates
   // =========================================================================
@@ -24,21 +28,21 @@ export const SPOKEN_DRILLS: SpokenDrill[] = [
     priority: 'S',
     title: '进机房前 30 秒五感盲判（不急着掏表）',
     scenario:
-      '客户电话说“冷机停了库温在涨”。你刚推开机房门，工具包还没放下，面试官问：“前 30 秒你先看什么、听什么、摸什么？”',
+      '客户电话说“冷机停了库温在涨”。你还在机房外的安全区，面试官问：“前 30 秒你先核实哪些风险、记录和现象？”',
     clues: [
-      '空气里有焦糊味或淡淡冷媒甜味/冷冻油味，地面水泵底座一圈水渍',
+      '有人报告异常气味，报警与通风状态未明，地面水泵底座一圈水渍',
       '主电柜面板报警灯亮红灯，水泵声音发尖（像吸空气蚀）',
       '蒸发器出水管不凉，吸气管完全结霜或干热无冷凝水',
     ],
     masterSteps: [
-      '0成本五感扫场：闻焦味/油味、看地面积水与油迹、听水泵气蚀或接触器哒哒异响',
-      '站在控制器屏前拍下当前报警代码和历史记录（History），先别碰 Reset',
-      '手背试摸液管、吸气管、水泵进出口温差，确定先查电、水还是冷媒',
+      '先查报警、通风、进场许可与应急安排。异常或不明时不进入，从安全区升级处理，不靠嗅觉检漏',
+      '从安全区记录当前报警代码和历史记录（History），先别碰 Reset',
+      '用测温探头核对液管、吸气管、水泵进出口温差，确定先查电、水还是冷媒',
     ],
     cnSpoken20s:
-      '进机房我前 30 秒不急着拧表阀，先用五感扫一遍：闻有没有电机焦味或冷媒油味，看地上有没有漏水漏油，听水泵是不是气蚀吸空、接触器有没有拉弧声，再去拍控制器故障历史。三十秒能把故障先砍掉七成范围。',
+      '我先在安全区核实报警、通风和进入许可。不明就不进，按预案报告。获准后再看积水和油迹，听有无异常声响，保存首发报警和历史趋势，不靠闻气味检漏，不急着复位。',
     enFieldPhrase:
-      'Before hooking up gauges, I run a 30-second sensory sweep: smell for burnt windings or oil, check the floor for water or oil leaks, listen for pump cavitation or contactor chatter, and photograph the alarm log before touching Reset.',
+      'I check alarms, ventilation and entry clearance from a safe area. If anything is uncertain, I stay out and escalate. Once cleared, I check for visible leaks and unusual noise, then save the first alarm and trend history before any reset.',
     linkedKp: 'mind.five-senses-30s',
   },
   {
@@ -97,7 +101,7 @@ export const SPOKEN_DRILLS: SpokenDrill[] = [
     priority: 'A',
     title: '怀疑传感器飘移？双表三点交叉互证',
     scenario:
-      '冷库屏显库温 +2.0 °C 但冷风机早已不吹风且盘管结厚冰；或者高压传感器报 24 bar 但摸排气管并不烫手。',
+      '冷库屏显库温 +2.0 °C 但冷风机早已不吹风且盘管结厚冰；或者高压传感器报 24 bar 但独立压力表与之不符。',
     clues: [
       '控制器显示吸气饱和温度 -18 °C，但蒸发器回气管只挂微霜',
       '电子测温枪测套管外壁与控制器 NTC 显示相差 6.5 K',
@@ -226,7 +230,7 @@ export const SPOKEN_DRILLS: SpokenDrill[] = [
     clues: [
       '油压比排气压力仅高 0.4 bar（或净油压差 < 1.0 bar），油过滤器前后压差偏大',
       '加载电磁阀线圈测得 24V 供电正常且有吸合声，但油压推动滑阀没反应',
-      '油加热器停机期间未通电，油箱摸上去冰凉且视镜大量起泡沫',
+      '油加热器停机期间未通电，油温记录偏低且视镜大量起泡沫',
     ],
     masterSteps: [
       '先看加载前提：双螺杆滑阀靠高压油压差驱动，油压差不够时滑阀必然卡在最小负荷位',
@@ -384,7 +388,7 @@ export const SPOKEN_DRILLS: SpokenDrill[] = [
       '检查吸气总管汇流坡度与各压机加载级数均衡，防止单机长期空载/满载导致油池偏流',
     ],
     cnSpoken20s:
-      '并联机架最怕“旱的旱死、涝的涝死”——一台满油一台报低油位。我先测总油压差和电子油位控制器的电磁阀通没通，再摸各冷柜支路回气管过热度，排查是不是某台柜子 EEV 卡大把油冲跑了，同时顺便量一下总吸气滤网压降。',
+      '并联机架最怕“旱的旱死、涝的涝死”——一台满油一台报低油位。我先测总油压差和电子油位控制器的电磁阀通没通，再用各支路同点压力和管温计算过热度，排查是不是某台柜子 EEV 卡大把油冲跑了，同时顺便量一下总吸气滤网压降。',
     enFieldPhrase:
       'On a parallel rack with uneven oil levels and high suction pressure, check the oil separator return, reservoir differential valve, and TraxOil level solenoids first to save the starved compressor, then check suction filter dP and individual case superheats for floodback.',
     linkedKp: 'coldchain.parallel-racks',
@@ -544,7 +548,7 @@ export const SPOKEN_DRILLS: SpokenDrill[] = [
     priority: 'A',
     title: '怀疑系统混入空气（不凝性气体）：停机静置 P-T 比对法',
     scenario:
-      '一台刚被“路边游击队”加过氟的冷机，开机高压飙到 26 bar 跳机，出风/出水并不冷，冷凝器液管摸上去居然还挺凉（过冷度看着不小）。',
+      '一台刚被“路边游击队”加过氟的冷机，开机高压飙到 26 bar 跳机，出风/出水并不冷，液管温度记录偏低（过冷度须由同点压力和管温核算）。',
     clues: [
       '高压压力剧烈抖动且极高，但压缩机电流与排气温度反而有异常波动',
       '液管过冷度高达 12 K，看似“加多了”，但蒸发器明显供液不足或高压表针抖动',
@@ -628,13 +632,13 @@ export const SPOKEN_DRILLS: SpokenDrill[] = [
     ],
     masterSteps: [
       '严格执行 LOTO 断电验电，先拆除压缩机接线柱铜片/变频器输出端子及敏感电子板连线（保护电子器件不被高压烧穿）',
-      '用兆欧表（Megger）打 500 VDC（400V 设备常用 500V/1000V 档）分别测电缆对地与压机绕组对地绝缘电阻（正常应 > 2 MΩ，新机常 > 50–100 MΩ）',
+      '确认设备允许的测试电压、时间及判据，分别记录电缆与绕组的对壳绝缘、温度及测后放电复验结果',
       '定位是压机绕组接地、化霜加热管漏电，还是穿线管进水导致电缆破皮，绝不盲目更换更大空开',
     ],
     cnSpoken20s:
-      '一合闸就跳闸，用普通万用表 9 伏电池根本量不出高压击穿。我先断电挂牌验电，把压机线从变频器或接触器上拆脱，再用兆欧表打 500 伏测电缆和压缩机绕组对地绝缘。记住绝不能连着变频器或电路板直接摇表，会瞬间把弱电模块击穿。',
+      '先核对首发保护和工作许可。隔离验电并分离电子设备后，按原厂判据分别验证电缆和绕组绝缘。测后复核放电，不凭一次读数决定复机。',
     enFieldPhrase:
-      'A standard multimeter’s 9V battery won’t catch high-voltage insulation breakdown. Apply LOTO, isolate the motor leads and disconnect any VSD or electronic PCBs, then Megger at 500V DC to earth—separating a grounded compressor winding or defrost element from damaged field cabling.',
+      'Check the first trip and work permit. Verify isolation and separate sensitive electronics. Test the cable and motor separately to manufacturer limits. Verify discharge before reconnection.',
     linkedKp: 'meter.megger',
     linkedTs: 'ts.trip-on-power',
   },
@@ -1011,3 +1015,253 @@ export const SPOKEN_DRILLS: SpokenDrill[] = [
     linkedKp: 'bas.chiller-plant-webctrl',
   },
 ];
+
+const DRILL_EN: Record<string, { title: string; scenario: string; clues: string[]; steps: string[] }> = {
+  'mind-01': {
+    title: 'First 30 seconds outside the plant room (before pulling a meter)',
+    scenario: 'The site calls: "Chiller stopped, space temp rising." You are standing outside the plant room in a safe zone—what hazards, logs, and clues do you verify in the first 30 seconds?',
+    clues: ['Staff report an odd smell; gas alarm & ventilation status unknown; water around pump plinth', 'Main cabinet red fault lamp lit; pump cavitating with a sharp screech', 'Evaporator leaving pipe feels warm; suction line completely frosted or bone dry'],
+    steps: ['Check alarms, ventilation, entry permit, and emergency plan—stay out and escalate if unclear; never sniff for refrigerant', 'Log current and historical alarm codes from a safe spot before touching Reset', 'Check liquid, suction, and pump ΔT with a probe to cut between power, water, and gas'],
+  },
+  'mind-02': {
+    title: 'High head trip cut: Air/Water → Heat Transfer → Gas → Power',
+    scenario: 'A 400 kW water-cooled screw chiller trips on HP on a hot afternoon. A mate already shut the pump off to vent gas—how do you slice it cleanly?',
+    clues: ['Condenser water ΔT is only 1.8 K (normal 4–5 K) and one tower fan is tripped', 'Condensing saturation SCT = 49 °C vs CWL = 36 °C (13 K approach!)', 'Standing pressure sits above ambient saturation or head spikes straight at start'],
+    steps: ['Check Heat Rejection first: measure CW ΔT, tower fan amps, and pump ΔP', 'Check Approach (SCT − CWL > 3 K flags tube scale or air in system) before touching gas', 'Verify HP switch trip calibration against a calibrated mechanical gauge'],
+  },
+  'mind-03': {
+    title: 'Dead 24 V safety chain: Half-split in 3 probes',
+    scenario: 'Compressor contactor refuses to pull in on a packaged heat pump. Six interlocks sit in series: phase relay, flow switch, HP, LP, thermal overload, and freeze stat.',
+    clues: ['Board run LED is lit, yet 0 V across KM1 coil A1–A2', 'Control transformer outputs a solid 24 V AC', 'Six dry contacts in series—jumping them one by one is slow and unsafe'],
+    steps: ['Lock your black lead on 24 V COM as a true reference', 'Probe the middle contact (switch #3): 24 V means the first half is healthy; 0 V means fault is upstream', 'Split the remaining half once more to pinpoint the open switch—no jumper wires'],
+  },
+  'mind-04': {
+    title: 'Suspect sensor drift? Cross-verify with independent gear',
+    scenario: 'Coolroom screen reads +2.0 °C while fans stopped and the coil is iced solid—or a transducer shows 24 bar against a questionable gauge.',
+    clues: ['Controller SST reads −18 °C while suction pipe barely frosts', 'Pocket probe on the well disagrees with controller NTC by 6.5 K', 'After 30 min equalized off, suction and discharge transducers read 1.8 bar apart'],
+    steps: ['Standstill equilibrium test: compare every P/T sensor against ambient P-T saturation after off-cycle', 'Cross-check transducers with a calibrated manifold gauge and NTC probes against resistance chart', 'Inspect corroded plugs and moisture wicking before blaming and swapping sensors'],
+  },
+  'mind-05': {
+    title: 'Burned compressor / blown IPM: Catch the killer before replacing the victim',
+    scenario: 'Someone replaced a 15 hp scroll (or Daikin IPM PCB) two weeks ago and the new one just died. The client wants a quick swap quote.',
+    clues: ['Oil sample is dark and acidic; liquid drier has never been changed', 'Suction superheat sits at 1.5 K (chronic floodback) or pitted contactor single-phasing', 'IPM shorted U/V/W while DC caps bulged or condenser fins are matted with grease'],
+    steps: ['Never fit a new part before naming the killer (acid, floodback, pitted poles, blocked airflow)', 'Run pre-mortem checks: oil acid test, contactor drop & 3-phase amps, DC ripple, and fan path', 'Flush acid, fit burnout driers, and fix EEV/superheat before powering the new unit'],
+  },
+  'mind-06': {
+    title: 'Irreversible-action gate: Three stops before Reset, Vent, or Torch',
+    scenario: 'Chiller trips on 10001 freeze or 10067 low oil delta-P. Building security asks you to "hit Reset once to see if it holds."',
+    clues: ['Unit already suffered 3 oil trips; amps spiked on the last restart', 'LWT reads 1.2 °C and flow switch may be stuck closed', 'Someone is about to vent R410A to atmosphere or cut pipe without leak checking'],
+    steps: ['Hard stop on Reset for freeze, oil delta-P, or locked rotor—one restart can split a barrel or seize rotors', 'Confirm real air/water flow before blaming charge, and stage recovery gear + scale first', 'Zero pressure, OFN purge, and hot-work permit verified before lighting a torch'],
+  },
+  'chiller-01': {
+    title: 'Evaporator Approach jumped to 5.5 K — how do you split it?',
+    scenario: 'A flooded screw chiller at 80% load delivers 7.0 °C LWT, yet SST has dropped to 1.5 °C (Approach 5.5 K vs normal 1–2 K), flirting with freeze trip.',
+    clues: ['CHW return-supply ΔT sits at 4.8 K (water flow is normal)', 'Oil separator sight glass is low; bottom of flooded barrel feels lukewarm', 'Condenser subcooling/level is low with flashing upstream of metering'],
+    steps: ['Compute Approach = LWT − SST (7.0 − 1.5 = 5.5 K) to prove heat-transfer loss', 'Split three culprits: waterside tube scale, oil logging in the barrel, or low refrigerant charge', 'Check oil-return solenoid/eductor ΔT first, then SC for undercharge, and water ΔP for tube brushing'],
+  },
+  'chiller-02': {
+    title: 'Pump is spinning yet chiller trips on Flow Switch (10091)',
+    scenario: 'Twenty seconds after pump start, Carrier 30XA locks out on 10091 Flow Switch. A site sparky suggests bridging the flow switch to keep cooling.',
+    clues: ['Pump amps sit 35% below nameplate; discharge gauge needle shudders violently', 'Y-strainer ΔP reads 120 kPa with hissing air at pump outlet', 'Paddle hinge is seized with scale or pump runs backwards'],
+    steps: ['NEVER bridge a flow switch! Check pump motor amps and strainer ΔP first (low amps/ΔP = airlock or reverse rotation; high ΔP = choked strainer)', 'Bleed air vents, pull and clean Y-strainer basket, and verify phase rotation', 'Once real flow is proven, test paddle switch continuity and thermal flow sensor tip'],
+  },
+  'chiller-03': {
+    title: 'Screw slide valve stuck at 25% + low oil delta-P (10067)',
+    scenario: 'Semi-hermetic twin-screw chiller starts but stalls at 25% load, then trips on 10067 low oil differential a few minutes later.',
+    clues: ['Oil pressure sits only 0.4 bar above discharge (net oil ΔP < 1.0 bar); oil filter ΔP elevated', 'Loading solenoid coil has 24 V and clicks, yet capacity won’t climb', 'Sump heater failed during off-cycle; sight glass shows thick white foam'],
+    steps: ['Remember the hydraulics link: the slide valve uses oil pressure differential to move—no oil ΔP, no loading', 'Check oil filter ΔP (10070/10084), isolation valves, and internal strainer', 'Check sump heater & oil level for refrigerant dilution foam before testing loading solenoid coils'],
+  },
+  'chiller-04': {
+    title: 'Carrier 30XA 10001 Freeze + 1110 Star–Delta Fault Handling',
+    scenario: 'An interview panel pulls a TouchPilot fault log showing 10001 (Evaporator frost protection) and 1110 (Star–delta transition fault). Walk through your plan.',
+    clues: ['10001 is manual reset near freezing point', '1110 occurred right as star (KM-X1+KM-X3) swapped to delta (KM-X1+KM-X2)', 'KM-X2 delta contacts look blackened/pitted and transition timer was altered'],
+    steps: ['For 10001: prove true CHW flow, probe accuracy (15002), glycol mix, and barrel freeze heater before resetting', 'For 1110: LOTO and inspect star/delta contact surfaces, mechanical interlocks, and busbar torque', 'Verify 4–6 s star-to-delta timer and CT wiring before re-energizing'],
+  },
+  'chiller-05': {
+    title: 'Daikin VRV U4 Comms Error + E3 High Pressure',
+    scenario: 'An office VRV flags U4 (indoor–outdoor comms loss) and one condenser locks out on E3 (high pressure) on a warm afternoon.',
+    clues: ['F1/F2 comms bus bounces erratically at 4–6 V DC instead of steady ~16 V DC pulse', 'Tenants switched off local power to several fan coils during fit-out, or shield wired to Neutral', 'Outdoor louvres partially obstructed and service valves suspect after recent repair'],
+    steps: ['Split U4: disconnect F1/F2 at outdoor PCB, half-split resistance & earth IR, and verify all indoor units are powered', 'Split E3: check condenser recirculation, outdoor DC fan RPM, coil cleanliness, and HP switch continuity', 'Confirm both service valves are fully open and verify no closed indoor EEVs / overcharge'],
+  },
+  'chiller-06': {
+    title: 'Poor cooling tower approach causing BAS high-head trips',
+    scenario: 'In humid weather, two 500 RT centrifugals trip on HP whenever BAS stages up a second unit—even with every tower fan flat out.',
+    clues: ['Outdoor WB = 27.5 °C, yet leaving tower water sits at 34.5 °C (7 K approach vs 3–4 K normal)', 'Half the spray nozzles are blocked, PVC fill is scaled/collapsed, and equalizer valve is shut', 'Condenser pumps run fixed ΔP with no wet-bulb reset'],
+    steps: ['Measure outdoor WB, entering water, and leaving water—tower approach > 5 K proves heat rejection failed', 'Inspect spray nozzles, fill fouling, slipping fan belts/rotation, and basin equalizer valve', 'Check BAS condenser bypass 3-port valve for passing hot water straight back to the chiller'],
+  },
+  'coldchain-01': {
+    title: 'Coolroom pump-down failing or 40-second short-cycling',
+    scenario: 'A −18 °C freezer satisfies setpoint and kills power to the LLSV, yet suction pressure rebounds from 0.8 bar to 2.2 bar in 40 seconds and restarts the compressor.',
+    clues: ['LLSV coil reads 0 V, yet downstream copper sweats/frosts with a faint hiss', 'Suction jumps 0.5 → 2.2 bar within 15 s of LP cut-out', 'Hot discharge header or compressor reed valve wear suspected'],
+    steps: ['Front-seat the King Valve briefly or check LLSV downstream temp/sound to split "front door" (LLSV passing) vs "back door" (reed valves/check valve leaking)', 'Pull DIN plug on LLSV to rule out thermostat relay leakage first', 'Never wind down the LP cut-out—rebuild/clean the passing LLSV seat to protect compressor windings'],
+  },
+  'coldchain-02': {
+    title: 'Iced evaporator brick: 4-step defrost timing & termination checks',
+    scenario: 'A supermarket freezer climbs to −6 °C and the evaporator fins are frozen into a solid block of ice.',
+    clues: ['Controller shows normal cooling, yet defrost logs show 2-minute early exits', 'One phase of the electric defrost elements reads 0 A; drain line is frozen solid', 'P2 termination probe is clipped right above an element instead of the coldest return bend'],
+    steps: ['Clear ice gently with warm water (never smash fins with hammers) before diagnosing the 4-step cycle', 'Force manual defrost: clamp amps on all heater phases, check drain heat trace and P-trap', 'Verify P2 termination probe placement, resistance vs temp, plus drip and fan-delay settings'],
+  },
+  'coldchain-03': {
+    title: 'Parallel supermarket rack: uneven oil levels & sluggish pull-down',
+    scenario: 'All 3 LT rack compressors are running flat out, yet suction header sits at 2.8 bar and Compressor #2 trips repeatedly on TraxOil low level.',
+    clues: ['Comp #2 oil glass is empty while Comp #1 is flooded above the top of the glass', 'Oil separator return feels cool; TraxOil solenoid flashes alarm lockout', 'Main suction filter ΔP is 0.45 bar and one display case EEV is stuck wide open'],
+    steps: ['Protect starved compressors first: check separator return, reservoir differential valve, and TraxOil solenoids', 'Measure main suction filter ΔP and check branch case superheats to catch a flooding EEV', 'Verify header slope and load-balancing runtime between rack compressors'],
+  },
+  'coldchain-04': {
+    title: '4-Quadrant SH & SC blind diagnosis (SH 18 K / SC 1.5 K)',
+    scenario: 'Technical panel gives you R404A rack readings: Suction Superheat SH = 18 K (normal 5–8 K), Liquid Subcooling SC = 1.5 K (normal 4–7 K). Call it.',
+    clues: ['18 K SH pushes discharge temp to 108 °C with only half the coil frosted', 'Sight glass boils with vapour bubbles; liquid temp nearly equals SCT', 'Liquid-line filter drier shows zero ΔT'],
+    steps: ['Map immediately on the SH/SC matrix: very high SH + collapsed SC = undercharge (starved coil + empty condenser seal)', 'Contrast against restriction/TXV pinch: high SH with normal or elevated SC', 'Leak-search flares, valve stems, and brazes, repair, evacuate, and weigh in—never gas-and-go'],
+  },
+  'coldchain-05': {
+    title: 'NZ Transcritical CO₂ Booster: Gas cooler, HPV & flash tank',
+    scenario: 'Auckland summer afternoon (28 °C ambient): supermarket CO₂ rack enters transcritical mode, flash tank pressure climbs, and HPV alarms.',
+    clues: ['CO₂ critical point is 31.1 °C / 73.8 bar; gas cooler outlet Tgc hits 34 °C', 'Flash tank climbs from 38 bar design up to 48 bar', 'FGPV bypass sits >95% open while gas cooler fins are packed with dust'],
+    steps: ['Respect CO₂ pressure limits (90–110 bar)—use CO₂-rated gauges only, never R410A gear', 'Lower Tgc first: clean gas cooler fins and verify fan VSD speed to slash flash gas mass', 'Check HPV optimization pressure curve vs Tgc and FGPV backpressure response'],
+  },
+  'coldchain-06': {
+    title: '2 AM Coldroom Emergency: Save $300k stock first',
+    scenario: 'At 2:00 AM, a −20 °C seafood coldstore climbs to −8 °C with high-value stock inside. What is your 30-minute game plan?',
+    clues: ['Box temperature climbing steadily; primary rack stopped or fans iced', 'Client cares first whether stock survives, not deep thermodynamics', 'Site may have standby room capacity or a quick electrical/defrost fix'],
+    steps: ['Minute 1: tell site staff to keep doors shut and assess backup rooms/dry ice if needed', 'Minute 5: fast plant-room triage—grab fault codes, pressures, amps to split a 20-min electrical/defrost fix from a seized compressor', 'If main plant is down >1 hr, call stock transfer immediately rather than risking spoiled cargo'],
+  },
+  'craft-01': {
+    title: 'OFN Purge Brazing: Why skipping nitrogen kills EEVs',
+    scenario: 'While brazing in a replacement EEV or compressor, an apprentice wants to skip the nitrogen bottle because "the vacuum pump will suck it out later."',
+    clues: ['Copper heated >700 °C in air grows brittle black cupric oxide (CuO) scale inside', 'Flakes break loose into POE oil and plug EEV micro-orifices and oil strainers', 'Valve bodies and thermistors melt without wet-rag heat sinks'],
+    steps: ['Zero system pressure, hook up a regulated OFN purge at gentle 20–50 kPa flow (barely felt at exit)', 'Remove solenoid coils, wrap EEV/4-way bodies in wet rags, braze quickly with silver rods', 'Maintain OFN purge until copper cools below oxidation temp'],
+  },
+  'craft-02': {
+    title: 'Deep Vacuum & Decay Test: Why −0.1 MPa on a manifold gauge lies',
+    scenario: 'After fixing a leak, a mate pulls vacuum for 20 minutes, points at a mechanical gauge pinned at −0.1 MPa, and reaches for the gas bottle.',
+    clues: ['Mechanical dials cannot distinguish 7,500 microns from 350 microns', 'POE oil sucks up moisture fast, forming acid that destroys motor enamel', 'Gauge placement right at the pump reads artificially low while the coil stays wet'],
+    steps: ['Pull valve cores, use short wide vacuum hoses, place micron gauge on the far system port, pull <500 microns', 'Isolate pump with blank-off valve and run a 15-minute standing decay check (target <650–800 µm)', 'Read the curve: plateau rise = moisture outgassing (keep pumping); straight linear climb = true leak'],
+  },
+  'craft-03': {
+    title: 'Liquid Charging Zeotropic Blends & 80% Cylinder Fill',
+    scenario: 'An apprentice hooks an R410A bottle upright to suction gas-charge a repaired unit, while someone else prepares to vent old R404A outside.',
+    clues: ['R410A/R404A/R448A are blends—vapour charging fractionates the blend composition', 'Liquid slugging straight into running suction cracks compressor valves', 'Overfilling a recovery bottle past 80% leaves zero headspace for thermal expansion'],
+    steps: ['Recover old refrigerant into an inspected bottle (strictly ≤80% max fill by weight)', 'Weigh virgin blend in LIQUID phase (invert cylinder or liquid valve) into the high side under deep vacuum', 'Finish trimming into suction only through a throttling charger on a digital scale'],
+  },
+  'craft-04': {
+    title: 'Spotting Non-Condensables (Air): Standstill P-T Equilibrium Test',
+    scenario: 'A unit recently topped up by a "mate with gauges" trips on 26 bar head pressure with fluttering gauge needles and strange 12 K subcooling.',
+    clues: ['High-side needle jitters wildly while discharge temp fluctuates', 'Subcooling reads high yet evaporator acts starved', 'After sitting OFF for 2 hours at 22 °C room temp, gauge saturation reads 27 °C'],
+    steps: ['Gold-standard proof: let unit equalize completely to ambient off-cycle; sat temp >2 K above ambient proves non-condensables', 'NEVER bleed air off the top of a blended refrigerant condenser—it ruins blend ratio', 'Recover all contaminated charge, fit a fresh drier, pull <500 µm vacuum, and recharge virgin refrigerant'],
+  },
+  'craft-05': {
+    title: 'Compressor Burnout Clean-up: Acid Test & Dual Driers',
+    scenario: 'A semi-hermetic compressor burned out to earth. The customer wants a bare swap tonight so the plant runs tomorrow morning.',
+    clues: ['Old POE oil smells sharp/acrid and pours pitch black with carbon sludge', 'Swapping only the compressor without flushing cooks the new motor windings inside weeks', 'Single standard liquid drier cannot catch wax and acid returning down the suction line'],
+    steps: ['Acid-test old oil; if acidic, flush lines cleanly with approved flush + OFN purge', 'Install a burnout-rated liquid drier PLUS a temporary suction-line burnout drier with Schrader taps', 'Monitor suction drier ΔP and re-test oil acidity after 48–72 h before swapping back to final driers'],
+  },
+  'craft-06': {
+    title: 'OFN Pressure Testing: Low-Side PS Limits & Temp Compensation',
+    scenario: 'After changing a plate heat exchanger, an apprentice wheels up a 150-bar nitrogen bottle with no regulator ready to blast 40 bar into the chiller.',
+    clues: ['Direct unregulated 150 bar cylinder can explode vessels and hoses instantly', 'High-side nameplate PS = 42 bar, yet evaporator low-side PS is only 28 bar', 'Pressurized to 28 bar at noon, gauge reads 26.8 bar at midnight after a 12 K drop'],
+    steps: ['Always fit a calibrated OFN regulator + safety relief; test below low-side PS or isolate sides', 'Step pressure up gradually (3–5 bar soap test first) before standing test', 'Apply ideal-gas temperature compensation (~0.35% abs pressure per 1 °C) before calling a micro-leak'],
+  },
+  'electrical-01': {
+    title: 'Trips MCB/RCD on Power-Up: Safe Megger Isolation',
+    scenario: 'A coolroom breaker or 30 mA RCD trips instantly on switch-on. Someone grabs a standard multimeter on Ohms to "check if it’s shorted" before resetting.',
+    clues: ['A 3–9 V multimeter reads OL on a winding that flashes straight to earth at 400 V AC', 'Moisture in motor windings, cracked defrost elements, or flooded junction boxes cause earth leakage', 'Blasting 500–1000 V Megger across connected VSDs or controller boards destroys semiconductors'],
+    steps: ['LOTO & Prove-Test-Prove; disconnect compressor leads, VSD outputs, and delicate electronics completely', 'Test cables and motor windings separately at approved 500 V DC IR limits (≥1.0 MΩ NZ floor)', 'Discharge windings to earth after Meggering; isolate exact failed branch instead of upsizing breakers'],
+  },
+  'electrical-02': {
+    title: 'Humming Single-Phase Compressor: CSR Windings & Capacitors',
+    scenario: 'A cabinet compressor hums loudly for 4 seconds, clicks off on Klixon overload, and repeats every two minutes.',
+    clues: ['Clamp meter reads 4–5× RLA (locked rotor LRA) during the hum', 'Motor dome feels boiling hot and C-to-R/S reads open while R–S stays intact', 'Run/start capacitor bulged or reads 35% of rated µF'],
+    steps: ['LOTO and safely discharge caps through a resistor; let dome cool if internal overload is open', 'Measure pulled terminals: verify R(S–R) = R(C–S) + R(C–R) with C–R < C–S', 'Test run/start cap µF on meter and check potential relay contact condition'],
+  },
+  'electrical-03': {
+    title: 'Contactor Chatter: Under-Load Sag & Interlock Hunting',
+    scenario: 'Compressor contactor chatters rapidly every half-second inside the panel while cabinet lights flicker.',
+    clues: ['Control transformer reads 24.5 V AC open-circuit, dropping to 15 V AC when coil pulls in', 'Borderline LP/HP or flow switch bouncing around deadband', 'Rust on core pole faces, broken shading ring, or burnt holding NO contact'],
+    steps: ['Kill power before main contacts weld shut and single-phase the compressor', 'Probe A1–A2 under coil pull-in to spot transformer overload or loose terminal drop', 'Check upstream safety contacts for hunting, then inspect shading ring and 13–14 latch contact'],
+  },
+  'electrical-04': {
+    title: 'VSD IPM Overcurrent / DC Bus Fault: Don’t Blow a New Board',
+    scenario: 'An inverter unit trips on L5 / IPM overcurrent on ramp-up. Parts courier delivers a brand-new inverter PCB to swap right in.',
+    clues: ['Old IPM module is visibly cracked, yet compressor hasn’t been tested', 'DC bus P(+)–N(−) caps stay lethal at 325–565 V DC long after isolating power', 'Compressor U/V/W resistance looks balanced on Ohms while one phase leaks 0.2 MΩ to earth'],
+    steps: ['Isolate mains and WAIT—prove DC bus P–N below safe voltage (<20 V DC) before touching wires', 'Unplug compressor U/V/W and diode-check all 6 IPM bridge legs on the old board', 'Megger compressor windings to earth + check phase balance, fan motor, and rectifier before fitting the new PCB'],
+  },
+  'electrical-05': {
+    title: 'NZ MEN Earthing: Instant RCD Trip vs Running Trip',
+    scenario: 'Plug in a brand-new commercial chiller cabinet in a Wellington kitchen and the 30 mA RCBO trips immediately—even with cabinet switch OFF.',
+    clues: ['Under NZ MEN, Neutral bonds to Earth ONLY at the main switchboard MEN link', 'Any downstream N-to-E touch splits return current away from the RCD toroid', 'Unit stays on an unprotected extension lead yet trips every RCD outlet'],
+    steps: ['Split timing: immediate trip on plug-in = downstream N–E fault; trip mid-run = damp heater/motor earth leakage', 'Unplug/LOTO, measure N–E continuity on the plug (must be OL), then 500 V IR L+N to E', 'Never pull an earth wire or remove an RCD—find and clear the N–E fault or failed element'],
+  },
+  'electrical-06': {
+    title: 'Reading Control Diagrams: Latch, Interlock & Jumper Bans',
+    scenario: 'An interviewer hands you a lead-lag pump star–delta schematic and asks you to point out latching, interlocking, and whether bridging an overload for testing is allowed.',
+    clues: ['SB2 NO sits in parallel with KM1 (13–14); SB1 and FR (95–96) sit in series upstream', 'Pump 1 and Pump 2 carry each other’s NC contacts; Star and Delta have electrical + mechanical interlocks', 'Series safety chain holds FR, flow, and HP/LP cutouts'],
+    steps: ['Read in 3 layers: series NC safety chain on top, parallel NO latch across start, cross-wired NC interlocks', 'Explain why Star (KM3) and Delta (KM2) require dual interlocks to stop dead 400 V phase-to-phase shorts', 'Never leave jumpers across thermal overloads or safeties—proven fault rectification only'],
+  },
+  'nz-english-01': {
+    title: 'NZ EST Isolation Script: LOTO & Prove-Test-Prove',
+    scenario: 'Service manager asks in your EST interview: "Walk me through your exact isolation and LOTO steps before opening a 400 V chiller panel."',
+    clues: ['AS/NZS 4836 requires strict Prove-Test-Prove with a compliant two-pole tester', 'Personal padlock + Danger Tag required—never share keys or rely on tape/tags alone', 'Test L–L, L–N, L–E, N–E, plus separate 230 V control feeds and stored DC bus'],
+    steps: ['1. Switch off main isolator, fit personal padlock and Danger Tag', '2. Prove tester on live source/proving unit → Test all phases, neutral, and earth for 0 V → Re-prove tester', '3. Verify separate BMS/control feeds and DC bus discharge before touching bare copper'],
+  },
+  'nz-english-02': {
+    title: 'Supermarket Breakdown Update: Talking to the Store Manager',
+    scenario: 'At a Countdown/Woolworths meat display case alarm, the anxious Store Manager asks: "Do we need to pull the stock? When will it be fixed?"',
+    clues: ['You proved a passing LLSV is causing pump-down short-cycling', 'Manager needs stock safety status, plain-English fault summary, and realistic ETA', 'Avoid confusing acronyms—speak calmly and clearly'],
+    steps: ['Give stock safety first: confirm core temp and whether night blinds or stock pull is needed', 'Explain root cause in one plain line: passing liquid solenoid valve, not a dead compressor', 'Give clear recovery timeline: isolate circuit, rebuild valve, evacuate, and restore pull-down'],
+  },
+  'nz-english-03': {
+    title: 'Commercial Interview Classic: SH, SC & Approach Together',
+    scenario: 'Senior HVAC supervisor asks: "How do you read superheat, subcooling, and condenser/evaporator approach together on a chiller call-out?"',
+    clues: ['Panel tests whether you connect evaporator starvation, liquid seal, and waterside fouling', 'Use exact NZ terminology cleanly: saturation, SH, SC, and approach ΔT', 'Typical water-cooled targets: SH 5–8 K, SC 4–7 K, approach 1–3 K'],
+    steps: ['Superheat = suction gas temp − SST (proves coil feed & floodback protection)', 'Subcooling = SCT − liquid temp (proves condenser liquid seal & charge)', 'Approach = water leaving − saturation (isolates heat-exchanger fouling, flow loss, or oil logging)'],
+  },
+  'nz-english-04': {
+    title: 'NZ Brazing & Vacuum QA: OFN Purge, Microns & Decay Test',
+    scenario: 'Auckland service company tests your QA standards for compressor replacement in crisp trade English.',
+    clues: ['NZ F-Gas / synthetic greenhouse gas rules demand zero leaks and zero callbacks', 'Keywords: OFN purge, standing pressure test, micron gauge, 15-min isolation decay', 'Drop Chinglish phrases like "blow nitrogen" or "negative 0.1 pressure"'],
+    steps: ['Braze under continuous regulated OFN purge to stop cupric oxide scale', 'Run a temperature-compensated OFN standing pressure test before vacuum', 'Pull below 500 microns on a far-port gauge and pass a 15-minute decay check before weighing in gas'],
+  },
+  'nz-english-05': {
+    title: 'NZ CO₂ Call-Out Briefing: Updating Senior Tech on Flash Tank & HPV',
+    scenario: 'Night shift at a Wellington supermarket: you’re on the phone updating a senior fridgey on a transcritical R744 booster alarm.',
+    clues: ['System is transcritical: Tgc 33 °C, gas cooler 85 bar, flash tank creeping to 42 bar', 'Clear split between MT/LT suction and FGPV opening', 'Senior tech wants exact numbers fast so you can act'],
+    steps: ['Give ambient & high-side first: "26 °C ambient, Tgc 33 °C, high-side 85 bar"', 'Give flash tank & valve state: "Flash tank 42 bar, FGPV at 95% open"', 'Give cleared checks & next test: "MT/LT suction holding, fans 100%, checking gas cooler dirt & HPV step next"'],
+  },
+  'nz-english-06': {
+    title: 'NZ Electrical Compliance Handover: MEN, RCD & 500 V Megger',
+    scenario: 'You fixed an earth-faulted cabinet heater that tripped a 30 mA RCD. Deliver a compliant Simpro write-up and verbal update.',
+    clues: ['500 V DC IR tested 0.08 MΩ before swap (NZ minimum ≥ 1.0 MΩ)', 'Post-repair IR > 200 MΩ with N–E isolation and RCD trip verified', 'Log full test evidence for Return to Service'],
+    steps: ['State isolation & failed reading: "LOTO proved dead; 500 V IR read 0.08 MΩ to earth on defrost element"', 'State repair & passing retest: "Replaced heater; retested >200 MΩ IR, N–E OL, earth continuity OK"', 'State live operational verification: "Verified balanced element amps and RCD trip test before return to service"'],
+  },
+  'electrical-07': {
+    title: '4-Pump ABB VSD Panel: 1-Pump 4-Relay (KA1/13/2/3) 3-Second Split',
+    scenario: 'In a 16-relay VSD chiller pump bay, Pump #1 runs in Auto yet stays locked at 50 Hz ignoring WebCTRL speed control. Explain your sequence without schematics.',
+    clues: ['Every pump clones 4 relays: KA1 (Run→DI1), KA13 (Auto speed→DI4), KA2 (Run FB←R2), KA3 (Fault←R3)', 'Pump runs normally—so KA1→DI1 is healthy and KA3 isn’t tripped', 'Ignoring speed ref locks onto either DI4 speed-select or AI1 0–10 V analog signal'],
+    steps: ['First check KA13 coil/LED in AUTO to confirm 24 V reaches ABB DI4 (external speed select)', 'Measure 0–10 V DC across ABB terminals 2 (AI1) and 3 (AGND) as BMS changes demand', 'If DI4 + 0–10 V are present, check ABB parameter Group 11; if 0–10 V is dead, trace DDC AO or open shielded cable'],
+  },
+  'electrical-08': {
+    title: 'External-Bypass Soft Starter: Why LCD reads "Bypass 0 A" while Door Reads 95 A',
+    scenario: 'On a cooling-water pump panel, Pump #1 green lamp is ON and door ammeter reads 95 A, yet NOKE LCD shows "BYPASS 403 V | IA:0A IB:0A IC:0A" (Pump #2 nameplate Ie = 90 A). Client asks if the soft starter is broken.',
+    clues: ['Large external contactor KM1 + thermal overload FR sit right underneath the soft starter', 'Once ramp-up finishes, KM1 closes and shunts full load around the SCRs and internal CTs', 'Door reads 95 A (> 90 A nameplate) and HOA selector sits in HAND'],
+    steps: ['Reassure client: "Bypass 0 A" on an external-bypass soft starter is 100% normal once KM1 pulls in', 'Explain protection handoff: in bypass, downstream thermal overload FR1—not the starter—protects the motor', 'Flag both site findings: clamp all 3 phases for the 95 A > 90 A draw (check valve/FR1 setting) and return HOA from HAND to AUTO'],
+  },
+  'chiller-07': {
+    title: 'Chiller Plant Selection: Why VFDs on CHW Pumps vs Soft Starters on CW Pumps?',
+    scenario: 'Engineering manager points at the panels: "Why spend big on ABB VSDs with 4 relays for CHW/HW pumps, yet fit soft starters with 2 relays on CW pumps?"',
+    clues: ['Centrifugal pump cube law: shaft power scales as speed cubed (P ∝ n³)', 'CHW two-port valves throttle down constantly—40 Hz cuts power to ~51.2%', 'Constant-flow CW pumps hold minimum condenser tube velocity to prevent fouling; soft starters tame 6× LRA start surge and soft-stop water hammer'],
+    steps: ['Quote the affinity cube law: variable CHW flow pays back VSD cost rapidly at 35–45 Hz', 'Explain CW pump duty: fixed-flow condenser pumps stay near 50 Hz anyway, so an external-bypass soft starter cuts 6× inrush & water hammer at a third the cost', 'Connect the control panel layout: no 0–10 V BMS speed loop eliminates KA13, halving relay count'],
+  },
+  'chiller-08': {
+    title: 'WebCTRL Staging & Timers: 300s Pump / 360s Valve + "100% Cmd / 0% FB"',
+    scenario: 'On Carrier WebCTRL (3×19XR + 1×30XW), shutdown timers show Pump 300 s and Valve 360 s, while CHW Valve #1 shows 100% command / 0% Open feedback blocking chiller start. Explain both.',
+    clues: ['300 s pump overrun pulls residual cold out of the evaporator barrel so tubes don’t freeze', '360 s valve delay waits 60 s after pump stop so the butterfly valve never slams shut against pump flow', '100% command / 0% feedback breaks the chiller start interlock'],
+    steps: ['Explain 300 s/360 s logic: 5-min pump overrun stops freeze-ups; extra 60 s valve delay prevents water hammer', 'Note 19XR + 30XW split: 55%/10 min stage-down hands light night load to the screw chiller to prevent centrifugal surge', 'Split 100%/0% at the pipe in 10 seconds: pointer physically open = end-switch/wiring fault; pointer shut = 24 V actuator power, declutch lever, or seized shaft'],
+  },
+};
+
+export const SPOKEN_DRILLS: SpokenDrill[] = RAW_SPOKEN_DRILLS.map((d) => {
+  const e = DRILL_EN[d.id];
+  return e
+    ? { ...d, enTitle: e.title, enScenario: e.scenario, enClues: e.clues, enMasterSteps: e.steps }
+    : d;
+});

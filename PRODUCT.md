@@ -18,20 +18,20 @@ A private, local training workbench. It turns real plant photos, physics models,
 
 ## Positioning
 
-It is built around the owner's own 11 photos of a real chiller plant. It also has a deterministic refrigerant PT and fault engine and 28 case files written in six stages, from the client's call through the verification readings to an English Simpro-style job sheet. Every case runs from a misleading client call to readings that are checked with real instruments.
+The owner's 11 plant photos support site recognition. The AHU-03 and CH-01 simulations are separate teaching models. The 36 composite cases run from the client's call through verification to an English Simpro-style job sheet. Their readings are not live instrument feeds.
 
 ## Operating Context
 
 - Runs locally (`npm.cmd run preview`, http://127.0.0.1:5188), used on a desktop around 1440 px wide and on a phone around 390 px wide.
 - Mirrors the case files into the Obsidian vault `H:\Project\HVAC-Field-Vault\04_25宗中外实战案例作品集\`.
-- Content lives in `content/` (114 Markdown knowledge points, 17 troubleshooting trees) and `src/data/` (cases, drills, OEM alarms, plant hotspots).
+- The library presents 116 topics across six volumes and 19 chapters. The underlying 17 domains and 17 fault trees keep their original IDs. English editions do not count as extra topics. See [NZ localisation](docs/localisation.md).
 
 ## Capabilities and Constraints
 
-- Seven workspaces: the 85-point route, the case file library, the real plant tour, the physics models with the multimeter lab, the dual-gauge thermo bench and triage, blind troubleshooting with spoken drills and the NZ hub, and the reading library.
+- Four destinations: Library (including the study plan, reference index and fault trees), Field bay (plant, electrical, refrigeration and service stations), Casebook, and Drills & exams (including spoken drills and NZ handover). Previous hash routes remain entry points, not additional navigation levels.
 - Personal use only; there is no commercial distribution.
 - Windows PowerShell 5.1 environment; Python runs through `uv run --no-project python`.
-- Gates: `node scripts/validate-content.mjs --quiet` (0/0), `npm.cmd run build`, `impeccable detect`.
+- Gates: `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd test` (including content validation at 0/0), `npm.cmd run build`, `npm.cmd run test:ui` against the running preview, and `impeccable detect`.
 
 ## Brand Commitments
 

@@ -26,7 +26,7 @@ const info = (f, m) => bucket(f).info.push(m);
 
 const CALLOUTS = new Set(['DANGER', 'WARNING', 'TIP', 'NOTE', 'NZ', 'INTERVIEW']);
 const H2_ORDER = ['一句话', '原理', '关键参数', '现场怎么测', '常见故障', '记忆口诀', '国标与新西兰对照', '参考依据'];
-const H2_REQUIRED = ['一句话', '原理', '参考依据'];
+const H2_REQUIRED = H2_ORDER.filter(h => h !== '国标与新西兰对照');
 const FM_REQUIRED = ['id', 'title', 'summary', 'level', 'prereqs', 'related', 'tags', 'safety'];
 const FM_ALLOWED = new Set([...FM_REQUIRED, 'tracks', 'priority', 'bilingualTerms', 'questions']);
 const INSTRUMENTS = new Set(['multimeter', 'clamp', 'megger', 'visual', 'listen', 'touch', 'gauge', 'other']);
@@ -39,20 +39,52 @@ const TREES = new Map();
 for (const d of tax.domains) {
   for (const k of d.kps) {
     if (KP.has(k.id)) err(taxFile, `知识点 id 重复：${k.id}`);
-    if (!k.id.startsWith(d.id + '.')) err(taxFile, `知识点 ${k.id} 不属于领域 ${d.id}`);
+    if (!k.id.startsWith(`${d.id}.`)) err(taxFile, `知识点 ${k.id} 不属于领域 ${d.id}`);
     KP.set(k.id, { kp: k, domain: d.id });
   }
-  for (const t of d.trees || []) TREES.set(t.id, t);
+  for (const t of d.trees || []) {
+    if (TREES.has(t.id)) err(taxFile, `排故树 id 重复：${t.id}`);
+    TREES.set(t.id, t);
+  }
 }
 
 const kbDir = C('kb');
+const folders=tax.volumes.flatMap(v=>v.folders);
+if(new Set(folders).size!==folders.length) err(taxFile,'书架目录重复');
+for(const [topic,folder] of Object.entries(tax.folderOverrides)) {
+  if(!KP.has(topic)||!folders.includes(folder)) err(taxFile,`无效归档 ${topic} → ${folder}`);
+}
 const extraKp = [];
 if (fs.existsSync(kbDir)) {
   for (const dom of fs.readdirSync(kbDir)) {
     const dd = path.join(kbDir, dom);
     if (!fs.statSync(dd).isDirectory()) continue;
     for (const f of fs.readdirSync(dd).filter((x) => x.endsWith('.md'))) {
+      if(f.endsWith('.en.md')) {
+        const source=path.join(dd,f.replace(/\.en\.md$/,'.md'));
+        const translation=path.join(dd,f);
+        if(!fs.existsSync(source)) err(translation,'英文版缺少对应原文');
+        else {
+          const text=fs.readFileSync(translation,'utf8');
+          if (!/^title:\s*\S/m.test(text)||!/^summary:\s*\S/m.test(text)) err(translation,'英文版缺少标题或摘要');
+          if (/^safety: high/m.test(fs.readFileSync(source,'utf8')) && !/>\s*\[!(DANGER|WARNING)\]/i.test(text)) err(translation,'英文版缺少安全警示');
+          const enNoCode=text.replace(/^---[\s\S]*?---\r?\n/,'').replace(/```[\s\S]*?```/g,'').replace(/`[^`\n]*`/g,'');
+          for(const [,id] of enNoCode.matchAll(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g)) {
+            if(!KP.has(id)&&!TREES.has(id)) err(translation,`未知引用 ${id}`);
+          }
+          const enRefs=new Set([...enNoCode.matchAll(/\[\^([^\]]+)\](?!:)/g)].map(m=>m[1]));
+          const enDefs=new Set([...enNoCode.matchAll(/^\[\^([^\]]+)\]:/gm)].map(m=>m[1]));
+          for(const r of enRefs) if(!enDefs.has(r)) err(translation,`英文版脚注 [^${r}] 没有定义`);
+          for(const d of enDefs) if(!enRefs.has(d)) warn(translation,`英文版脚注 [^${d}] 定义了但没引用`);
+          for(const m of enNoCode.matchAll(/^\[\^([^\]]+)\]:[ \t]*(.*)$/gm)) {
+            const t=m[2].trim();
+            if(!t||t.length<6||/^(TODO|TBD)/i.test(t)) err(translation,`英文版脚注 [^${m[1]}] 缺少出处`);
+          }
+        }
+        continue;
+      }
       const id = `${dom}.${f.slice(0, -3)}`;
+      if (!tax.domains.some(d => d.id === dom)) err(taxFile, `知识点 ${id} 所属领域未注册`);
       if (!KP.has(id)) {
         extraKp.push(id);
         KP.set(id, { kp: { id, title: null }, domain: dom, extra: true });
@@ -60,7 +92,23 @@ if (fs.existsSync(kbDir)) {
     }
   }
 }
+for(const [id,meta] of KP) {
+  if(!folders.includes(tax.folderOverrides[id]??meta.domain)) err(taxFile,`未上架 ${id}`);
+}
 const ALL_LINK_IDS = new Set([...KP.keys(), ...TREES.keys()]);
+for (const file of fs.readdirSync(C('troubleshooting')).filter(f => f.endsWith('.json'))) {
+  if (!TREES.has(file.slice(0, -5))) err(taxFile, `排故树 ${file} 未注册`);
+}
+const src = path.join(ROOT, 'src');
+const staticLinks = /\b(linkedKp:|linkedTs:|kp:|onOpenKp\(|onOpenTs\()\s*['"]([^'"]+)['"]/g;
+for (const name of fs.readdirSync(src, { recursive: true })) {
+  if (!/\.tsx?$/.test(name)) continue;
+  const file = path.join(src, name);
+  for (const [, field, id] of fs.readFileSync(file, 'utf8').matchAll(staticLinks)) {
+    const targets = field.includes('Ts') ? TREES : KP;
+    if (!targets.has(id)) err(file, `${field} 链接目标不存在：${id}`);
+  }
+}
 
 function parseFrontmatter(src) {
   const m = src.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
@@ -107,7 +155,7 @@ for (const [id, meta] of KP) {
   const { fm, body } = parsed;
   prereqGraph.set(id, Array.isArray(fm.prereqs) ? fm.prereqs : []);
   if (!scoped) continue;
-  if (meta.extra) warn(file, '此文件未在 taxonomy.json 注册');
+  if (meta.extra && !tax.domains.some(d => d.id === meta.domain)) err(file, '未注册的知识域');
 
   for (const k of FM_REQUIRED) if (!(k in fm)) err(file, `frontmatter 缺少 ${k}`);
   for (const k of Object.keys(fm)) if (!FM_ALLOWED.has(k)) warn(file, `frontmatter 有未定义字段 ${k}`);
@@ -254,21 +302,23 @@ for (const [tid] of TREES) {
 // ---------- field case library (src/data/caseStudies/*Cases.ts, loaded via Node type stripping) ----------
 const CASE_DIR = path.join(ROOT, 'src', 'data', 'caseStudies');
 const engine = await import(pathToFileURL(path.join(ROOT, 'src', 'engines', 'thermoEngine.ts')).href);
-const FLUIDS = [['R744', 'R744'], ['CO₂', 'R744'], ['R410A', 'R410A'], ['R32', 'R32'], ['R134a', 'R134a'], ['R404A', 'R404A']];
-const PT_TOL = { R134a: 1.0, R410A: 1.0, R32: 1.0, R744: 1.0, R404A: 1.5 };
-const NUM = String.raw`(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?`;
+const FLUIDS = [['R744', 'R744'], ['CO₂', 'R744'], ['R410A', 'R410A'], ['R32', 'R32'], ['R22', 'R22'], ['R134a', 'R134a'], ['R404A', 'R404A']];
+const PT_TOL = { R22: 1.0, R134a: 1.0, R410A: 1.0, R32: 1.0, R744: 1.0, R404A: 1.5 };
+const NUM = String.raw`(?<![\d.])([-+]?(?:\d{1,3}(?:,\d{3})+|\d+))(?:\.(\d+))?`;
 const PT_RE = new RegExp(
   NUM +
     String.raw`\s*(barG|barg|kPa\(g\))(?:(?:(?!bar|kPa)[^°\n]){0,32}?(?:SST|SCT|饱和|对应|Tsat|sat)(?:(?!bar|kPa)[^°\n]){0,14}?|\s*[/（(]\s*)([-+]?\d+(?:\.\d+)?)\s*°C`,
   'g'
 );
 const caseIds = new Set();
+const casesById = new Map();
 const caseNos = new Set();
 let caseCount = 0;
 const strings = (o, out = []) => {
   if (typeof o === 'string') out.push(o);
-  else if (Array.isArray(o)) o.forEach((x) => strings(x, out));
-  else if (o && typeof o === 'object') Object.values(o).forEach((x) => strings(x, out));
+  else if (o && typeof o === 'object') {
+    for (const value of Object.values(o)) strings(value, out);
+  }
   return out;
 };
 for (const fn of fs.readdirSync(CASE_DIR).filter((f) => /Cases\.ts$/.test(f)).sort()) {
@@ -279,9 +329,13 @@ for (const fn of fs.readdirSync(CASE_DIR).filter((f) => /Cases\.ts$/.test(f)).so
     for (const c of list) {
       caseCount++;
       const tag = c.caseNo || c.id;
+      if (!c.provenance?.includes('合成') || c.provenance.includes('实录')) {
+        err(file, `${tag}: 来源须明确为合成教学案例，不得宣称实录`);
+      }
       if (caseIds.has(c.id)) err(file, `${tag}: id 重复 ${c.id}`);
       caseIds.add(c.id);
-      if (!/^CASE-\d{2}$/.test(c.caseNo || '')) err(file, `${tag}: caseNo 须为 CASE-NN`);
+      casesById.set(c.id, c);
+      if (!/^CASE-\d{2,}$/.test(c.caseNo || '')) err(file, `${tag}: caseNo 须为 CASE-NN`);
       if (caseNos.has(c.caseNo)) err(file, `${tag}: caseNo 重复`);
       caseNos.add(c.caseNo);
       for (const k of c.linkedKps || []) if (!KP.has(k)) err(file, `${tag}: linkedKps 指向不存在的知识点 ${k}`);
@@ -296,10 +350,22 @@ for (const fn of fs.readdirSync(CASE_DIR).filter((f) => /Cases\.ts$/.test(f)).so
       if (!fluid) continue;
       for (const text of strings(c)) {
         for (const m of text.matchAll(PT_RE)) {
-          const val = Number(m[1].replace(/,/g, '') + (m[2] ? '.' + m[2] : ''));
+          const val = Number(m[1].replace(/,/g, '') + (m[2] ? `.${m[2]}` : ''));
           const barG = m[3].startsWith('kPa') ? val / 100 : val;
           const claimed = Number(m[4]);
+          if (barG + 1.01325 <= 0 || (fluid === 'R744' && barG + 1.01325 < 5.18)) {
+            err(file, `${tag}: ${fluid} 压力不在液汽饱和换算范围内`);
+            continue;
+          }
+          if (barG + 1.01325 >= engine.REFRIGERANTS[fluid].criticalPressureBarA) {
+            err(file, `${tag}: ${fluid} 达到或超过临界压力，不应标注常规饱和温度`);
+            continue;
+          }
           const real = engine.satTempFromBarG(fluid, barG);
+          if (!Number.isFinite(real)) {
+            err(file, `${tag}: ${fluid} ${barG} barG 超出 CoolProp 饱和表，不能外推`);
+            continue;
+          }
           if (Math.abs(real - claimed) > PT_TOL[fluid]) {
             err(file, `${tag}: PT 不自洽 ${m[0].slice(0, 48)} → ${fluid} 饱和应为 ${real.toFixed(1)}°C`);
           }
@@ -309,6 +375,41 @@ for (const fn of fs.readdirSync(CASE_DIR).filter((f) => /Cases\.ts$/.test(f)).so
   }
 }
 info(path.join(CASE_DIR, 'index.ts'), `实战案例 ${caseCount} 宗`);
+
+const localeFile=C('en-NZ.json');
+const locale=JSON.parse(fs.readFileSync(localeFile,'utf8'));
+const {questions}=await import(pathToFileURL(path.join(src,'data','questions','field.ts')).href);
+for(const id of Object.keys(locale.trees)) if(!TREES.has(id)) err(localeFile,`未注册排故树 ${id}`);
+for(const id of Object.keys(locale.cases)) {
+  if(!caseIds.has(id)) {err(localeFile,`未注册工单 ${id}`);continue;}
+  const sourceCase=casesById.get(id);
+  const fluid=FLUIDS.find(([k])=>(sourceCase?.equipment||'').includes(k))?.[1];
+  if(!fluid) continue;
+  for(const text of strings(locale.cases[id])) {
+    for(const m of text.matchAll(PT_RE)) {
+      const val=Number(m[1].replace(/,/g,'')+(m[2]?`.${m[2]}`:''));
+      const barG=m[3].startsWith('kPa')?val/100:val;
+      const claimed=Number(m[4]);
+      if(barG+1.01325<=0||(fluid==='R744'&&barG+1.01325<5.18)){err(localeFile,`${id} EN: ${fluid} 压力不在液汽饱和换算范围内`);continue;}
+      if(barG+1.01325>=engine.REFRIGERANTS[fluid].criticalPressureBarA){err(localeFile,`${id} EN: ${fluid} 达到或超过临界压力，不应标注常规饱和温度`);continue;}
+      const real=engine.satTempFromBarG(fluid,barG);
+      if(!Number.isFinite(real)){err(localeFile,`${id} EN: ${fluid} ${barG} barG 超出 CoolProp 饱和表`);continue;}
+      if(Math.abs(real-claimed)>PT_TOL[fluid]) err(localeFile,`${id} EN: PT 不自洽 ${m[0].slice(0,48)} → ${fluid} 饱和应为 ${real.toFixed(1)}°C`);
+    }
+  }
+}
+for(const [id,translation] of Object.entries(locale.questions)) {
+  const source=questions.find(q=>q.id===id);
+  if(!source) {err(localeFile,`未注册考题 ${id}`);continue;}
+  const {options,complete}=translation;
+  if(options || (complete && source.options.length)) {
+    if(!Array.isArray(options) || options.length!==source.options.length ||
+      new Set(options).size!==options.length || options.some(v=>typeof v!=='string'||!v.trim())) {
+      err(localeFile,`考题 ${id} 的译文必须与原选项逐项对应且互不重复`);
+    }
+  }
+  if (complete && ['stem','derivation','trap','field'].some(k=>!translation[k]?.trim())) err(localeFile,`考题 ${id} 缺少译文`);
+}
 
 let E = 0;
 let Wn = 0;
@@ -321,6 +422,6 @@ for (const [f, r] of [...report].sort()) {
   for (const m of r.warns) console.log(`  ! ${m}`);
   if (!quiet) for (const m of r.info) console.log(`  · ${m}`);
 }
-if (extraKp.length) console.log(`\n未注册知识点：${extraKp.join('、')}`);
+if (extraKp.length && !quiet) console.log(`\n自动收录知识点：${extraKp.join('、')}`);
 console.log(`\n总计：${KP.size} 知识点，${TREES.size} 排故树，${caseCount} 宗实战案例 | ${E} 个错误，${Wn} 个警告`);
 process.exit(E ? 1 : 0);

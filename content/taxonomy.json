@@ -1,5 +1,18 @@
 {
-  "version": "3.0-field-master",
+  "version": "4.0-field-master",
+  "volumes": [
+    {"id":"01","en":"Safe work & instruments","zh":"安全、仪表与排故","folders":["safe","meter","mind","ts"]},
+    {"id":"02","en":"Electrical & motor control","zh":"电工、电机与控制识图","folders":["fund","prot","motor","comp","ctrl","draw"]},
+    {"id":"03","en":"Drives, sensors & BMS","zh":"变频、自控与通信","folders":["inv","sens","bas"]},
+    {"id":"04","en":"Refrigeration & pipework","zh":"制冷热力与管路工艺","folders":["ref","craft"]},
+    {"id":"05","en":"Chillers, water & air","zh":"冷站、水力与风系统","folders":["chiller","air","vrf"]},
+    {"id":"06","en":"Cold chain & CO₂","zh":"商超冷链与 CO₂","folders":["coldchain"]}
+  ],
+  "folderOverrides": {
+    "bas.chiller":"chiller", "bas.pumps-towers":"chiller", "bas.chiller-plant-webctrl":"chiller",
+    "bas.ahu":"air", "bas.fcu":"air", "bas.vav":"air",
+    "bas.vrf":"vrf", "chiller.vrf-diagnostics":"vrf", "inv.eev":"ref"
+  },
   "domains": [
     {
       "id": "mind",
@@ -50,6 +63,10 @@
         {
           "id": "ref.sh-sc-matrix",
           "title": "过热度（SH）与过冷度（SC）九宫格定诊矩阵"
+        },
+        {
+          "id": "ref.discharge-temp",
+          "title": "排气温度（Discharge Temp）：决定因素、正常红线与高低异常排故"
         },
         {
           "id": "ref.txv-eev",
@@ -118,6 +135,10 @@
         {
           "id": "chiller.approach-temp",
           "title": "趋近温差（Approach ΔT）：一招拆穿结垢与缺水"
+        },
+        {
+          "id": "chiller.cooling-tower-temps",
+          "title": "冷却塔进出水温度、湿球逼近度与水侧异常诊断"
         },
         {
           "id": "chiller.screw-capacity-oil",

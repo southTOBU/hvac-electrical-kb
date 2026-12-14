@@ -1,7 +1,8 @@
 import MiniSearch from 'minisearch';
 import taxonomyRaw from '../../content/taxonomy.json';
-import {
-  BenchMode,
+import texts from '../../content/en-NZ.json';
+import { edition, type Edition } from './editions';
+import type {
   DomainSpec,
   KbSection,
   KnowledgePoint,
@@ -12,6 +13,9 @@ import {
 } from '../types';
 import { OEM_ALARMS } from './oemAlarms';
 import { SPOKEN_DRILLS } from './spokenDrills';
+import { ALL_FIELD_CASES } from './caseStudies';
+import { labs } from './labCatalog';
+import { SOFT_DOOR_SCENE, SOFT_INSIDE_SCENE, VFD_DOOR_SCENE, VFD_INSIDE_SCENE, WEBCTRL_MAIN_SCENE, WEBCTRL_OVERRIDE_SCENE } from './realPlantHotspots';
 
 const rawKbModules = import.meta.glob('../../content/kb/**/*.md', {
   query: '?raw',
@@ -109,7 +113,7 @@ function parseMarkdownFile(raw: string): {
   for (let i = 1; i < parts.length; i += 2) {
     const heading = parts[i].trim();
     const content = (parts[i + 1] ?? '').trim();
-    if (heading === '参考依据' && content === '') continue;
+    if ((heading === '参考依据' || heading === 'References') && content === '') continue;
     sections.push({ heading, content });
   }
 
@@ -133,16 +137,23 @@ const treeSpecs = taxonomyRaw.domains.flatMap((d) =>
   'trees' in d && Array.isArray(d.trees) ? d.trees : []
 );
 export const TS_TREES: TroubleshootingTree[] = treeSpecs
-  .map((tSpec) => Object.values(rawTsModules).find((m) => m.id === tSpec.id)!)
-  .filter(Boolean);
+  .map((tSpec) => Object.values(rawTsModules).find((m) => m.id === tSpec.id))
+  .filter(t => t !== undefined);
 
 export const TS_BY_ID: Record<string, TroubleshootingTree> = Object.fromEntries(
   TS_TREES.map((t) => [t.id, t])
 );
 
+function versions<T extends {id:string}>(records:T[], translations:Record<string,unknown>) {
+  return Object.fromEntries(records.map(record=>[record.id,edition(record,translations[record.id])]));
+}
+export const treeEditions=versions(TS_TREES,texts.trees);
+export const caseEditions=versions(ALL_FIELD_CASES,texts.cases);
+
 /* 3. Knowledge Points */
 const rawByKpId: Record<string, string> = {};
 for (const [filePath, content] of Object.entries(rawKbModules)) {
+  if (filePath.endsWith('.en.md')) continue;
   const norm = filePath.replace(/\\/g, '/');
   const match = norm.match(/\/content\/kb\/([^/]+)\/([^/]+)\.md$/);
   if (match) {
@@ -152,7 +163,11 @@ for (const [filePath, content] of Object.entries(rawKbModules)) {
 
 const tempKps: KnowledgePoint[] = [];
 for (const dom of taxonomyRaw.domains) {
-  for (const item of dom.kps) {
+  const listed = new Set(dom.kps.map(k => k.id));
+  const additions = Object.keys(rawByKpId)
+    .filter(id => id.startsWith(`${dom.id}.`) && !listed.has(id))
+    .sort().map(id => ({ id, title: id }));
+  for (const item of [...dom.kps, ...additions]) {
     const slug = item.id.split('.')[1] ?? item.id;
     const rawMd = rawByKpId[item.id] ?? '';
     const { meta, body, sections, footnotes } = parseMarkdownFile(rawMd);
@@ -257,6 +272,36 @@ for (const bucket of Object.values(layerBuckets)) {
 
 export const KP_LIST: KnowledgePoint[] = tempKps;
 
+const DOMAIN_EN: Record<string, string> = {
+  safe: 'Safe isolation & MEN', meter: 'Test instruments', mind: 'Diagnostic reasoning', ts: 'Fault finding',
+  fund: 'Electrical principles', prot: 'Distribution & protection', motor: 'Motors', comp: 'Compressor electrics',
+  ctrl: 'Control gear', draw: 'Reading schematics', inv: 'Variable speed drives', sens: 'Sensors & signals',
+  bas: 'Building controls', ref: 'Refrigerant circuit', craft: 'Pipework & commissioning',
+  chiller: 'Chillers & hydronics', air: 'Air handling', vrf: 'VRF systems', coldchain: 'Retail refrigeration',
+};
+
+function article(kp:KnowledgePoint):Edition<KnowledgePoint> {
+  const raw=rawKbModules[`../../content/kb/${kp.domain}/${kp.slug}.en.md`];
+  if (!raw?.trim()) return {source:kp,pending:true};
+  const {meta,body,sections,footnotes}=parseMarkdownFile(raw);
+  if (!body) return {source:kp,pending:true};
+  const copy=(key:string)=>meta[key]?.replace(/^['"]|['"]$/g,'');
+  return {source:kp,pending:!copy('title')||!copy('summary'),english:{
+    ...kp,
+    domainTitle: DOMAIN_EN[kp.domain] ?? kp.domainTitle,
+    title:copy('title')||kp.title,summary:copy('summary')||kp.summary,body,sections,
+    footnotes,
+  }};
+}
+export const articles=Object.fromEntries(KP_LIST.map(kp=>[kp.id,article(kp)]));
+export const volumes=taxonomyRaw.volumes;
+const overrides:Record<string,string>=taxonomyRaw.folderOverrides;
+export const folders=volumes.flatMap(v=>v.folders.map((id,index)=>({
+  id,volume:v,code:`${v.id}.${String(index+1).padStart(2,'0')}`,
+  topics:KP_LIST.filter(k=>(overrides[k.id]??k.domain)===id),
+})));
+export const contents=folders.flatMap(folder=>folder.topics);
+
 export const KPS_BY_DOMAIN: Record<string, KnowledgePoint[]> = Object.fromEntries(
   DOMAINS.map((d) => [d.id, KP_LIST.filter((k) => k.domain === d.id)])
 );
@@ -269,14 +314,6 @@ export function filterKpsByTrack(kps: KnowledgePoint[], track: TrackFilter): Kno
   return kps.filter((k) => k.tracks.includes('nz-2028'));
 }
 
-export function getBenchForDomain(domain: string): BenchMode {
-  if (domain === 'mind' || domain === 'ts') return 'half-split';
-  if (domain === 'ref' || domain === 'craft' || domain === 'chiller' || domain === 'coldchain') {
-    return 'thermo';
-  }
-  if (domain === 'bas' || domain === 'prot' || domain === 'motor') return 'anatomy';
-  return 'electrical';
-}
 
 /* 4. MiniSearch Full-Text Index (CN + EN + Alarm Codes + Drills) */
 interface IndexDoc {
@@ -284,19 +321,50 @@ interface IndexDoc {
   kind: SearchHit['kind'];
   rawId: string;
   title: string;
+  enTitle?: string;
   subtitle: string;
+  enSubtitle?: string;
   text: string;
   domain?: string;
 }
 
+const scenes = [VFD_DOOR_SCENE,VFD_INSIDE_SCENE,SOFT_DOOR_SCENE,SOFT_INSIDE_SCENE,WEBCTRL_MAIN_SCENE,WEBCTRL_OVERRIDE_SCENE];
+export const plantHotspots = scenes.flatMap(scene=>scene.hotspots);
+
+export function fieldLinks(kpId:string, zh = true) {
+  return [
+    ...plantHotspots.filter(h=>h.linkedKp===kpId).map(h=>({href:`#/real-plant/${h.id}`,label:zh?`实景 · ${h.code} ${h.name}`:`Site photo · ${h.enCode ?? h.code} ${h.enName ?? h.name}`})),
+    ...OEM_ALARMS.filter(a=>a.linkedKp===kpId).map(a=>({href:`#/thermo-lab/triage/${encodeURIComponent(a.code)}`,label:zh?`报警 · ${a.code} ${a.nameZh}`:`Alarm · ${a.code} ${a.nameEn}`})),
+    ...SPOKEN_DRILLS.filter(d=>d.linkedKp===kpId).map(d=>({href:`#/triage-drills/drills/${d.id}`,label:zh?`口述 · ${d.title}`:`Spoken · ${d.enTitle ?? d.title}`})),
+    ...ALL_FIELD_CASES.filter(c=>c.linkedKps.includes(kpId)).map(c=>({href:`#/casebook/${c.id}`,label:`${c.caseNo} · ${zh?c.equipment:caseEditions[c.id]?.english?.equipment??c.equipment}`})),
+  ];
+}
+
 const searchDocs: IndexDoc[] = [
+  ...scenes
+    .flatMap(scene=>scene.hotspots.map(h=>({
+      docId: `photo:${h.id}`, kind: 'photo' as const, rawId: h.id,
+      title: `${h.code} · ${h.name}`,
+      enTitle: `${h.enCode ?? h.code} · ${h.enName ?? h.name}`,
+      subtitle: scene.title,
+      enSubtitle: scene.enTitle ?? scene.title,
+      text: `${h.oneLiner} ${h.detailLine} ${h.enOneLiner ?? ''} ${h.enDetailLine ?? ''} ${h.linkedKp}`,
+    }))),
+  ...labs.map(lab => ({
+    docId: `lab:${lab.id}`, kind: 'lab' as const, rawId: lab.id,
+    title: lab.title, enTitle: lab.enTitle ?? lab.title,
+    subtitle: '实验室', enSubtitle: 'Field Bay Station',
+    text: `${lab.title} ${lab.enTitle ?? ''} ${lab.task}`,
+  })),
   ...KP_LIST.map((kp) => ({
     docId: `kp:${kp.id}`,
     kind: 'kp' as const,
     rawId: kp.id,
     title: kp.title,
+    enTitle: articles[kp.id].english?.title ?? kp.title,
     subtitle: `${kp.domainTitle} · ${kp.id}`,
-    text: `${kp.title} ${kp.summary} ${kp.tags.join(' ')} ${kp.bilingualTerms.join(' ')} ${kp.body.slice(0, 600)}`,
+    enSubtitle: `${DOMAIN_EN[kp.domain] ?? kp.domainTitle} · ${kp.id}`,
+    text: `${kp.title} ${kp.summary} ${kp.tags.join(' ')} ${kp.bilingualTerms.join(' ')} ${kp.body} ${articles[kp.id].english?.title??''} ${articles[kp.id].english?.summary??''} ${articles[kp.id].english?.body??''}`,
     domain: kp.domain,
   })),
   ...TS_TREES.map((ts) => ({
@@ -304,8 +372,10 @@ const searchDocs: IndexDoc[] = [
     kind: 'ts' as const,
     rawId: ts.id,
     title: ts.title,
+    enTitle: treeEditions[ts.id].english?.title ?? ts.title,
     subtitle: `排故盲测树 · ${ts.appliesTo}`,
-    text: `${ts.title} ${ts.summary} ${ts.symptoms} ${ts.faults.map((f) => f.title).join(' ')}`,
+    enSubtitle: `Fault tree · ${treeEditions[ts.id].english?.appliesTo ?? ts.appliesTo}`,
+    text: `${ts.title} ${ts.summary} ${ts.symptoms} ${ts.faults.map((f) => f.title).join(' ')} ${treeEditions[ts.id].english?.title??''} ${treeEditions[ts.id].english?.symptoms??''}`,
     domain: 'ts',
   })),
   ...OEM_ALARMS.map((al) => ({
@@ -313,8 +383,10 @@ const searchDocs: IndexDoc[] = [
     kind: 'alarm' as const,
     rawId: al.code,
     title: `[${al.code}] ${al.nameZh}`,
+    enTitle: `[${al.code}] ${al.nameEn}`,
     subtitle: `${al.brand} · ${al.nameEn}`,
-    text: `${al.code} ${al.brand} ${al.nameEn} ${al.nameZh} ${al.firstCheck30s} ${al.trapWarning}`,
+    enSubtitle: `${al.brand} · ${al.resetPolicy}`,
+    text: `${al.code} ${al.brand} ${al.nameEn} ${al.nameZh} ${al.firstCheck30s} ${al.enFirstCheck30s ?? ''} ${al.trapWarning}`,
     domain: 'chiller',
   })),
   ...SPOKEN_DRILLS.map((dr) => ({
@@ -322,22 +394,35 @@ const searchDocs: IndexDoc[] = [
     kind: 'drill' as const,
     rawId: dr.id,
     title: dr.title,
+    enTitle: dr.enTitle ?? dr.title,
     subtitle: `15 秒现场口述闪卡 · ${dr.category}`,
-    text: `${dr.title} ${dr.scenario} ${dr.cnSpoken20s} ${dr.enFieldPhrase}`,
+    enSubtitle: `15s Spoken Drill · ${dr.category}`,
+    text: `${dr.title} ${dr.enTitle ?? ''} ${dr.scenario} ${dr.enScenario ?? ''} ${dr.cnSpoken20s} ${dr.enFieldPhrase}`,
     domain: dr.category,
+  })),
+  ...ALL_FIELD_CASES.map((c) => ({
+    docId: `case:${c.id}`,
+    kind: 'case' as const,
+    rawId: c.id,
+    title: `${c.caseNo} · ${c.title}`,
+    enTitle: `${c.caseNo} · ${caseEditions[c.id].english?.title ?? c.title}`,
+    subtitle: `${c.region} 实战卷宗 · ${c.equipment} · ${c.familyLabel}`,
+    enSubtitle: `${c.region} Case · ${caseEditions[c.id].english?.equipment ?? c.equipment}`,
+    text: `${c.caseNo} ${c.title} ${c.subtitle} ${c.equipment} ${c.familyLabel} ${c.skillTags.join(' ')} ${c.stage1ClientCall.rawComplaint} ${c.stage5RepairAndSignOff.rootCauseFinal} ${caseEditions[c.id].english?.title??''} ${caseEditions[c.id].english?.stage1ClientCall.rawComplaint??''}`,
+    domain: c.family,
   })),
 ];
 
 const miniSearch = new MiniSearch<IndexDoc>({
   idField: 'docId',
-  fields: ['title', 'subtitle', 'text'],
-  storeFields: ['kind', 'rawId', 'title', 'subtitle', 'text', 'domain'],
+  fields: ['title', 'enTitle', 'subtitle', 'text'],
+  storeFields: ['kind', 'rawId', 'title', 'enTitle', 'subtitle', 'enSubtitle', 'text', 'domain'],
   tokenize: (str) => {
     const words = str.toLowerCase().match(/[a-z0-9._-]+|[\u4e00-\u9fff]{1,2}/g) || [];
     return words;
   },
   searchOptions: {
-    boost: { title: 4, subtitle: 2 },
+    boost: { title: 4, enTitle: 4, subtitle: 2 },
     prefix: true,
     fuzzy: 0.15,
   },
@@ -354,16 +439,19 @@ export function searchKnowledge(query: string, limit = 24): SearchHit[] {
 
   for (const doc of searchDocs) {
     let score = 0;
-    if (doc.rawId.toLowerCase() === lower || doc.title.toLowerCase().includes(lower)) score += 120;
-    else if (doc.subtitle.toLowerCase().includes(lower)) score += 70;
-    else if (doc.text.toLowerCase().includes(lower)) score += 35;
+    if (doc.rawId.toLowerCase() === lower) score += 1000;
+    else if (doc.title.toLowerCase().includes(lower) || (doc.enTitle ?? '').toLowerCase().includes(lower)) score += 300;
+    else if (doc.subtitle.toLowerCase().includes(lower) || (doc.enSubtitle ?? '').toLowerCase().includes(lower)) score += 140;
+    else if (doc.text.toLowerCase().includes(lower)) score += 45;
 
     if (score > 0) {
       hitsMap.set(doc.docId, {
         kind: doc.kind,
         id: doc.rawId,
         title: doc.title,
+        enTitle: doc.enTitle,
         subtitle: doc.subtitle,
+        enSubtitle: doc.enSubtitle,
         snippet: doc.text.slice(0, 120),
         domain: doc.domain,
         score,
@@ -378,7 +466,9 @@ export function searchKnowledge(query: string, limit = 24): SearchHit[] {
         kind: res.kind as SearchHit['kind'],
         id: String(res.rawId),
         title: String(res.title),
+        enTitle: res.enTitle ? String(res.enTitle) : undefined,
         subtitle: String(res.subtitle),
+        enSubtitle: res.enSubtitle ? String(res.enSubtitle) : undefined,
         snippet: String(res.text).slice(0, 120),
         domain: res.domain ? String(res.domain) : undefined,
         score: res.score * 5,
@@ -390,8 +480,21 @@ export function searchKnowledge(query: string, limit = 24): SearchHit[] {
 }
 
 /* 5. Build structured AI Context Export Prompt (Phase I → External Frontier AI Bridge) */
-export function buildExternalAiPrompt(kp: KnowledgePoint): string {
+export function buildExternalAiPrompt(kp: KnowledgePoint, zh = true): string {
   const terms = kp.bilingualTerms.length ? kp.bilingualTerms.join(' / ') : kp.tags.join(', ');
+  if (!zh) {
+    const enTerms = kp.bilingualTerms.map(s => s.split(/[（(]|[\u4e00-\u9fff]/)[0]?.trim() || s).filter(Boolean).join(', ');
+    return [
+      `[HVAC/R Field Master Context · ${kp.id}]`,
+      `Topic: ${kp.title}`,
+      `Domain: ${DOMAIN_EN[kp.domain] ?? kp.domainTitle} | Key Terms: ${enTerms || kp.tags.join(', ')}`,
+      `Summary: ${kp.summary}`,
+      `---`,
+      `Act as a senior New Zealand commercial HVAC/R & EST service technician with 15 years on chillers, VRF and supermarket CO2 racks (ANZSCO 342111 / AS/NZS 3000 & 4836):`,
+      `1. Skip textbook theory—give me a realistic Auckland/Wellington commercial call-out scenario based on this topic to blind-diagnose;`,
+      `2. Ask me what I check in the first 30 seconds before touching a tool and where my very first meter/gauge probe goes, then critique my answer brutally like a site foreman.`,
+    ].join('\n');
+  }
   return [
     `[HVAC/R Field Master Context · ${kp.id}]`,
     `主题：${kp.title}`,
@@ -407,7 +510,6 @@ export function buildExternalAiPrompt(kp: KnowledgePoint): string {
 /* 6. LocalStorage Persistence */
 const STORAGE_READ_KEY = 'hvac_field_master_v3_read_kps';
 const STORAGE_THEME_KEY = 'hvac_field_master_v3_theme';
-const STORAGE_TRACK_KEY = 'hvac_field_master_v6_track';
 
 export function loadReadKps(): Set<string> {
   try {
@@ -426,36 +528,19 @@ export function saveReadKps(set: Set<string>): void {
   }
 }
 
-export function loadSavedTheme(): 'light' | 'dark' {
+export type Theme = 'light' | 'dark' | 'reading';
+export function loadSavedTheme(): Theme {
   try {
     const v = localStorage.getItem(STORAGE_THEME_KEY);
-    return v === 'dark' ? 'dark' : 'light';
+    return v === 'dark' || v === 'reading' ? v : 'light';
   } catch {
     return 'light';
   }
 }
 
-export function saveTheme(theme: 'light' | 'dark'): void {
+export function saveTheme(theme: Theme): void {
   try {
     localStorage.setItem(STORAGE_THEME_KEY, theme);
-  } catch {
-    // ignore
-  }
-}
-
-export function loadTrackFilter(): TrackFilter {
-  try {
-    const v = localStorage.getItem(STORAGE_TRACK_KEY);
-    if (v === 'cn-2027' || v === 'nz-2028' || v === 'all') return v;
-    return 'nz-2028';
-  } catch {
-    return 'nz-2028';
-  }
-}
-
-export function saveTrackFilter(t: TrackFilter): void {
-  try {
-    localStorage.setItem(STORAGE_TRACK_KEY, t);
   } catch {
     // ignore
   }

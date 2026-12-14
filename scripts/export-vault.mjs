@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Regenerates the Obsidian case-file portfolio from src/data/caseStudies (single source of truth).
-// node scripts/export-vault.mjs [--vault <dir>] [--dry]
+// node scripts/export-vault.mjs [--vault <dir>] [--dry] [--new-only]
 // Existing files are matched by their "CASE-NN_" prefix and overwritten in place, so note links stay stable.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,12 +10,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const vaultArg = args.includes('--vault') ? args[args.indexOf('--vault') + 1] : null;
 const dry = args.includes('--dry');
+const newOnly = args.includes('--new-only');
 const VAULT = vaultArg || 'H:\\Project\\HVAC-Field-Vault';
 const DIR = path.join(VAULT, '04_25宗中外实战案例作品集');
 const INDEX = '00_25宗实战案例作品集总目录';
 
 const CASE_DIR = path.join(ROOT, 'src', 'data', 'caseStudies');
-const FILES = ['chillerCases.ts', 'coldchainCases.ts', 'vrfCases.ts', 'rtuAhuCases.ts', 'elecBmsCases.ts', 'nzWorkCases.ts'];
+const FILES = fs.readdirSync(CASE_DIR).filter(f => f.endsWith('Cases.ts')).sort();
 const cases = [];
 for (const f of FILES) {
   const mod = await import(pathToFileURL(path.join(CASE_DIR, f)).href);
@@ -49,7 +50,7 @@ const render = (c) => {
   L.push(`> **机型**：${c.familyLabel} — ${c.equipment}`);
   L.push(`> **现场背景**：${c.siteContext}`);
   L.push(`> **来源声明**：${c.provenance}`);
-  L.push(`> **核心标签**：${c.skillTags.map((t) => '#' + t.replace(/\s+/g, '')).join(' ')}`, '');
+  L.push(`> **核心标签**：${c.skillTags.map((t) => `#${t.replace(/\s+/g, '')}`).join(' ')}`, '');
   L.push('---', '');
   L.push(`## 阶段 1 · 甲方报修原话（${c.stage1ClientCall.callerRole}）`);
   L.push(`> “${c.stage1ClientCall.rawComplaint}”`, '');
@@ -112,16 +113,17 @@ if (!fs.existsSync(DIR)) {
 let written = 0;
 for (const c of cases) {
   const file = path.join(DIR, `${fileFor(c)}.md`);
+  if (newOnly && fs.existsSync(file)) continue;
   const next = render(c);
   const prev = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
   if (prev === next) continue;
   written++;
   console.log(`${prev === null ? '新增' : '更新'}  ${path.basename(file)}`);
-  if (!dry) fs.writeFileSync(file, next, 'utf8');
+  if (!dry) fs.writeFileSync(file, next, {encoding:'utf8',flag:newOnly?'wx':'w'});
 }
 const indexFile = path.join(DIR, `${INDEX}.md`);
 const idx = renderIndex();
-if (!fs.existsSync(indexFile) || fs.readFileSync(indexFile, 'utf8') !== idx) {
+if (!newOnly && (!fs.existsSync(indexFile) || fs.readFileSync(indexFile, 'utf8') !== idx)) {
   written++;
   console.log(`更新  ${INDEX}.md`);
   if (!dry) fs.writeFileSync(indexFile, idx, 'utf8');

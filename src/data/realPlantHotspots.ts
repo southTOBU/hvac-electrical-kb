@@ -13,6 +13,12 @@ export interface PhotoHotspot {
   oneLiner: string;
   detailLine: string;
   layerTag: HotspotLayerTag;
+  enCode?: string;
+  enName?: string;
+  enOneLiner?: string;
+  enDetailLine?: string;
+  enActionHint?: string;
+  enLayerTag?: string;
   /** Exact percentage bounding box [x%, y%, w%, h%] measured on 5% coordinate grids */
   box: [number, number, number, number];
   /** Connected component IDs across door / inside / schematic for cross-view highlight */
@@ -30,11 +36,13 @@ export interface PhotoSceneMeta {
   src: string;
   title: string;
   subtitle: string;
+  enTitle?: string;
+  enSubtitle?: string;
   aspectRatio: string;
   hotspots: PhotoHotspot[];
 }
 
-export const VFD_DOOR_SCENE: PhotoSceneMeta = {
+const RAW_VFD_DOOR_SCENE: PhotoSceneMeta = {
   id: 'scene-vfd-door',
   src: '/field-media/real-plant/06-screw-chw-vfd-door.jpg',
   title: '螺杆冷冻泵变频柜 · 柜门面板（可直接点旋钮和按钮！）',
@@ -170,7 +178,7 @@ export const VFD_DOOR_SCENE: PhotoSceneMeta = {
   ],
 };
 
-export const VFD_INSIDE_SCENE: PhotoSceneMeta = {
+const RAW_VFD_INSIDE_SCENE: PhotoSceneMeta = {
   id: 'scene-vfd-inside',
   src: '/field-media/real-plant/05-screw-chw-vfd-inside.jpg',
   title: '螺杆冷冻泵变频柜 · 柜内实物剖析（2×ABB + 8×KA 克隆模组）',
@@ -290,7 +298,7 @@ export const VFD_INSIDE_SCENE: PhotoSceneMeta = {
   ],
 };
 
-export const SOFT_INSIDE_SCENE: PhotoSceneMeta = {
+const RAW_SOFT_INSIDE_SCENE: PhotoSceneMeta = {
   id: 'scene-soft-inside',
   src: '/field-media/real-plant/09-screw-cw-softstart-inside.jpg',
   title: '螺杆冷却泵软启柜 · 柜内实物 + 95A 电流流向 X 光透视',
@@ -385,7 +393,7 @@ export const SOFT_INSIDE_SCENE: PhotoSceneMeta = {
   ],
 };
 
-export const SOFT_DOOR_SCENE: PhotoSceneMeta = {
+const RAW_SOFT_DOOR_SCENE: PhotoSceneMeta = {
   id: 'scene-soft-door',
   src: '/field-media/real-plant/10-screw-cw-softstart-door.jpg',
   title: '螺杆冷却泵软启柜 · 门面实拍（抓出 2 个现场隐患！）',
@@ -455,7 +463,7 @@ export const SOFT_DOOR_SCENE: PhotoSceneMeta = {
   ],
 };
 
-export const WEBCTRL_MAIN_SCENE: PhotoSceneMeta = {
+const RAW_WEBCTRL_MAIN_SCENE: PhotoSceneMeta = {
   id: 'scene-bas-main',
   src: '/field-media/real-plant/11-webctrl-pid-main.jpg',
   title: '开利 WebCTRL 水系统总流程图（冷站中枢神经）',
@@ -525,7 +533,7 @@ export const WEBCTRL_MAIN_SCENE: PhotoSceneMeta = {
   ],
 };
 
-export const WEBCTRL_OVERRIDE_SCENE: PhotoSceneMeta = {
+const RAW_WEBCTRL_OVERRIDE_SCENE: PhotoSceneMeta = {
   id: 'scene-bas-override',
   src: '/field-media/real-plant/01-webctrl-override.jpg',
   title: '开利 WebCTRL 单点强制页（现场抓到真蝶阀故障！）',
@@ -598,6 +606,7 @@ export const WEBCTRL_OVERRIDE_SCENE: PhotoSceneMeta = {
 export interface QuestStep {
   id: string;
   label: string;
+  enLabel?: string;
   sceneTab: 'vfd-twin' | 'soft-xray' | 'webctrl-screen';
   targetHotspotId?: string;
 }
@@ -607,11 +616,14 @@ export interface QuestMission {
   badge: string;
   title: string;
   subtitle: string;
+  enBadge?: string;
+  enTitle?: string;
+  enSubtitle?: string;
   sceneTab: 'vfd-twin' | 'soft-xray' | 'webctrl-screen';
   steps: QuestStep[];
 }
 
-export const PLANT_QUESTS: QuestMission[] = [
+const RAW_PLANT_QUESTS: QuestMission[] = [
   {
     id: 'q1-anatomy',
     badge: '第 1 关',
@@ -664,3 +676,137 @@ export const PLANT_QUESTS: QuestMission[] = [
     ],
   },
 ];
+
+const SCENE_EN: Record<string, [string, string]> = {
+  'scene-vfd-door': ['CHW Screw Pump VFD Panel · Door Controls (Live Clickable!)', 'Hover any meter, lamp, or switch; click SA1 or SB2/SB1 to drive the real panel relays and schematic below.'],
+  'scene-vfd-inside': ['CHW Screw Pump VFD Panel · Inside Layout (2× ABB + 8× KA Clone)', 'Hover components to inspect and simultaneously highlight the door indicator and schematic link.'],
+  'scene-soft-inside': ['CW Screw Pump Soft-Starter Panel · Inside + 95 A X-Ray Current', 'Switch operating modes above to watch 95 A bypass NOKE and run straight through KM1 and FR1.'],
+  'scene-soft-door': ['CW Screw Pump Soft-Starter Panel · Door View (2 Site Hazards!)', 'Compare internal 0 A LCD readout against 95 A door ammeter and the HOA switch left in Hand.'],
+  'scene-bas-main': ['Carrier WebCTRL Plant Flow Graphic (Chiller Control Brain)', 'Inspect the 19XR + 30XW staging strategy and 300s/360s shutdown overrun timers.'],
+  'scene-bas-override': ['Carrier WebCTRL Override Screen (Live Valve Fault Caught!)', 'Click the flashing red fault box to diagnose Pump-1 Valve 100% command / 0% feedback.'],
+};
+
+const HOTSPOT_EN: Record<string, { code: string; name: string; one: string; detail: string; layer: string; hint?: string }> = {
+  'vfd-door-fans': { code: 'Louvres', name: 'Dual Cabinet Exhaust Fans', one: 'Forced cooling for both ABB VSDs—runs whenever either pump relay closes.', detail: 'Parallel KA1 ∥ KA4 NO contacts feed FU3. Blocked filter mats trigger VFD over-temp trips.', layer: '230V Ctrl' },
+  'vfd-door-voltmeter': { code: 'PV (V)', name: '3-Phase Incoming Voltmeter', one: 'Shows 380–400 V incoming bus voltage via FU1/FU2 instrument fuses.', detail: 'Zero volts points to main incomer tripped or blown FU1/FU2 potential fuses.', layer: '400V Power' },
+  'vfd-door-amp1': { code: 'PA1 (A)', name: 'Pump 1 Door Ammeter (CT)', one: 'Reads real Pump 1 motor current via core-balance CT TA1.', detail: 'VFD speed cuts follow affinity cube law; 0 A only proves stopped motor, not zero bus voltage.', layer: '400V Power' },
+  'vfd-door-pwr': { code: 'HL0', name: 'Amber Control Power Lamp', one: 'Lit = 230/220 V secondary control bus (QF5 → FU4) is LIVE!', detail: 'Stays lit even after opening Pump 1 main MCCB QF1—warning that ABB terminals 25/27 remain live!', layer: '230V Ctrl' },
+  'vfd-door-p1-green': { code: 'P1 Run', name: 'Pump 1 Run Lamp (Green)', one: 'Lit = ABB Relay 2 (R2C/R2A) closed KA2—drive is truly outputting Hz.', detail: 'Driven by VSD run feedback via KA2, not directly wired off the start button.', layer: '230V Ctrl' },
+  'vfd-door-p1-red': { code: 'P1 Fault', name: 'Pump 1 Trip Lamp (Red)', one: 'Lit = ABB R3C/R3A (25/27) energized KA3 fault lockout, dropping KA1!', detail: 'Click to toggle a simulated VSD fault and watch KA3 NC break KA1 in the schematic below.', layer: 'Site Hazard', hint: 'Click to inject/reset VSD fault!' },
+  'vfd-door-p1-sb2': { code: 'SB2 Start', name: 'Pump 1 Hand Start (NO)', one: 'When SA1 is in HAND, pressing SB2 pulls in KA1 and latches via KA1 NO.', detail: 'Select HAND on SA1 then click SB2 to watch the real 3-wire latch hold.', layer: 'Door Gear', hint: 'Click to press SB2 Start!' },
+  'vfd-door-p1-sb1': { code: 'SB1 Stop', name: 'Pump 1 Hand Stop (NC)', one: 'Drops KA1 latch coil immediately for controlled VSD decel stop.', detail: 'Wired in series ahead of the Hand branch.', layer: 'Door Gear', hint: 'Click to press SB1 Stop!' },
+  'vfd-door-p1-sa': { code: 'SA1 HOA', name: 'Pump 1 Hand / Off / Auto Selector', one: 'Selects control authority: HAND = door buttons; AUTO = KA13 hands speed to WebCTRL.', detail: 'Click to cycle HAND → OFF → AUTO and watch KA13 & schematic swap instantly.', layer: 'Door Gear', hint: 'Click to toggle SA1 HOA!' },
+  'vfd-door-p2-green': { code: 'P2 Run', name: 'Pump 2 Run Lamp (Lit on Site)', one: 'Pump 2 was actively carrying plant duty when this photo was snapped.', detail: 'Pump 2 door and 4-relay control rack is an exact mirror clone of Pump 1.', layer: '230V Ctrl' },
+  'vfd-in-drive1': { code: 'VF1 (ABB)', name: 'Pump 1 ABB ACS510/ACH510 VSD', one: 'Takes 3-phase mains and drives motor via DI1 run and AI1 (0–10 V) speed ref.', detail: 'By affinity law P ∝ n³, 40 Hz cuts shaft power by ~49%. Memorize DI1/DI4/AI1/R2/R3.', layer: '400V Power', hint: 'Click to toggle VSD fault!' },
+  'vfd-in-drive2': { code: 'VF2 (ABB)', name: 'Pump 2 ABB VSD (100% Clone)', one: 'Identical control architecture to VF1, actively running Pump 2 here.', detail: '2-pump, 3-pump, or 4-pump panels just clone the exact same 1-pump 4-relay cell.', layer: '400V Power' },
+  'vfd-in-mccb': { code: 'QF1 / QF2', name: 'CHINT Main Power MCCBs', one: 'Individual 3-phase isolators and short-circuit/overload protection.', detail: 'LOTO QF before drive work—but remember it does NOT kill the separate 230/220 V control supply!', layer: '400V Power' },
+  'vfd-in-ct': { code: 'TA1 / TA2', name: 'Toroidal Current Transformers', one: 'Steps heavy pump amps down to 0–5 A secondary signal for door ammeters.', detail: 'NEVER open-circuit a live CT secondary—it develops lethal high peak voltage.', layer: '400V Power' },
+  'vfd-in-mcb': { code: 'QF5', name: 'Control Circuit MCB & Fuse (Critical!)', one: 'Master isolator for the separate control supply—must be isolated and proved before touching R2/R3!', detail: 'Top rookie trap: locking off QF1 leaves lethal 230/220 V sitting on ABB terminals 25/27.', layer: 'Site Hazard' },
+  'vfd-in-relays-p1': { code: 'P1 4×KA', name: 'Pump 1 Core 4 Relays (The Master Code)', one: 'Left to right: KA1 (Run), KA13 (Auto speed), KA2 (Run FB), KA3 (Fault lockout).', detail: 'Reading these four LEDs splits door button, relay, and VSD faults in 3 seconds.', layer: '230V Ctrl' },
+  'vfd-in-relays-p2': { code: 'P2 4×KA', name: 'Pump 2 Cloned 4 Relays', one: '2 pumps = 8 relays, 3 = 12, 4 = 16—every bay clones the exact same 4-relay blueprint.', detail: 'Understand one pump cell and the whole chiller plant panel unlocks.', layer: '230V Ctrl' },
+  'vfd-in-lugs': { code: 'Phase Swap', name: 'Bottom Output Lugs (Phases Swapped!)', one: 'Notice Yellow-Green-Red above vs Yellow-Red-Green out—rotation was reversed during commissioning.', detail: 'Golden rule: reverse a VSD pump by swapping two OUTPUT phases (U/V/W), never incoming mains.', layer: 'Site Hazard' },
+  'vfd-in-terminals': { code: 'XT Term', name: 'BMS / Weak-Signal Terminal Strip', one: 'Interface strip carrying DI start, DO feedback, and 0–10 V AI speed lines to WebCTRL.', detail: 'Probe 0–10 V DC right here to split a dead DDC AO from a VSD parameter issue in 5 seconds.', layer: '24V / 0–10V' },
+  'soft-in-noke1': { code: 'NOKE 1#', name: 'Pump 1 External-Bypass Soft Starter (0 A on LCD!)', one: 'Real LCD reads "BYPASS | 403 V | IA:0A IB:0A IC:0A"—normal because 95 A bypasses through KM1!', detail: 'SCRs ramp current for 10 s on start, then close KM1 to keep thyristors cool.', layer: '400V Power' },
+  'soft-in-noke2': { code: 'NOKE 2#', name: 'Pump 2 Soft Starter (Nameplate Ie 90 A)', one: 'Standby screen exposes Pump 1 & 2 rated motor current: Ie = 90 A at 380/400 V.', detail: 'Proves the 95 A running on Pump 1 is slightly over nameplate.', layer: '400V Power' },
+  'soft-in-mccb': { code: 'QF1 / QF2', name: 'Main 3-Phase MCCBs', one: 'Feeds both soft-starter SCR stack and external bypass contactors KM1/KM2.', detail: 'Verify phase colour sequence before re-lugging any MCCB.', layer: '400V Power' },
+  'soft-in-relays': { code: '4×KA Only', name: '2 Relays Per Pump (Half of VFD Panel)', one: 'No 0–10 V speed selection needed, so KA13 is eliminated cleanly.', detail: '2 pumps × 2 relays = 4 relays total.', layer: '230V Ctrl' },
+  'soft-in-km1': { code: 'KM1 Bypass', name: 'Pump 1 External Bypass Contactor (0 A Secret!)', one: 'Pulls in after ramp-up to shunt 95 A straight around the soft starter SCRs.', detail: 'If KM1 fails to close, steady 95 A cooks the SCR heatsink inside minutes.', layer: '400V Power' },
+  'soft-in-fr1': { code: 'FR1 O/L', name: 'Pump 1 Thermal Overload (Sole Guard in Bypass!)', one: 'Once bypassed, the soft starter reads 0 A—FR1 below KM1 is the motor’s only overload protection!', detail: 'With Pump 1 pulling 95 A (> 90 A Ie), inspect FR1 dial setting and 3-phase balance.', layer: 'Site Hazard' },
+  'soft-in-km2': { code: 'KM2 + FR2', name: 'Pump 2 Bypass Contactor & Overload', one: 'Mirror bypass hardware for standby Pump 2.', detail: 'Currently open while Pump 2 sits in standby.', layer: '400V Power' },
+  'soft-door-volt': { code: 'PV ~400V', name: 'Door Voltmeter (~400 V)', one: 'Matches internal 403 V LCD readout.', detail: 'Quick door check before racking cabinet handles.', layer: '400V Power' },
+  'soft-door-amp1': { code: 'Hazard 1: 95A!', name: 'Pump 1 Ammeter (200/5 CT reads ~95 A > 90 A Ie!)', one: 'External CT measures true 95 A motor draw while starter LCD shows 0 A—and flags slight over-amp!', detail: 'Throttle-check discharge valve opening and clamp all three phases before leaving site.', layer: 'Site Hazard' },
+  'soft-door-amp2': { code: 'PA2 (0A)', name: 'Pump 2 Ammeter (0 A Standby)', one: 'Matches standby status on Starter #2.', detail: 'Duty/standby lead-lag pumps.', layer: '400V Power' },
+  'soft-door-p1-green': { code: 'P1 Run', name: 'Pump 1 Run Lamp (Green)', one: 'Lit = Pump 1 running full speed across bypass KM1.', detail: 'Green lamp + 95 A door dial + 0 A LCD bypass readout all agree physically.', layer: '230V Ctrl' },
+  'soft-door-p1-sa': { code: 'Hazard 2: HAND!', name: 'Pump 1 Selector Left in HAND!', one: 'Site trap: left in HAND, WebCTRL cannot stop this pump overnight when chillers shut off!', detail: 'Golden pre-departure habit: sweep every HOA selector back to AUTO.', layer: 'Site Hazard' },
+  'bas-main-chillers': { code: '3×19XR Cent', name: 'No. 1–3 Carrier 19XR Centrifugal Chillers', one: 'High-efficiency heavy-load workhorses—vulnerable to surge at low load.', detail: 'Staging logic swaps to the smaller 30XW screw chiller on light/night loads.', layer: 'BMS' },
+  'bas-main-screw': { code: '1×30XW Screw', name: 'No. 4 Carrier 30XW Screw Chiller', one: 'Low-load / night-duty chiller protecting centrifugals from surge.', detail: 'Served directly by the CHW VFD and CW soft-starter panels you just inspected!', layer: 'BMS' },
+  'bas-main-pumps': { code: '1–4# CHWP', name: 'CHW Pump Group (0.1–0.4 Hz Zero Drift)', one: 'Each graphic pump tracks AO1/run feedback from those 55 kW ABB VSD panels.', detail: 'Tiny 0.1–0.4 Hz when OFF is normal analog input zero drift, not spinning shafts.', layer: 'BMS' },
+  'bas-main-staging': { code: '90% / 55%', name: 'Asymmetric Stage Up/Down Thresholds', one: 'Stages UP fast (90% / 1 min) to hold cooling; stages DOWN slow (55% / 10 min) to stop hunting.', detail: 'Asymmetric timers prevent chillers cycling on/off across brief load ripples.', layer: 'BMS' },
+  'bas-main-timers': { code: '300s / 360s', name: 'Protective Overrun Timers (Pump 300s · Valve 360s)', one: 'Pump runs 300 s after stop to flush evaporator cold; valve closes 60 s later to stop water hammer.', detail: 'Scrub the shutdown slider below to watch the 60 s dead-head safety window.', layer: 'BMS' },
+  'bas-ov-weather': { code: 'WB 22.8°C', name: 'Outdoor Weather Station (25.7 °C DB / 71.3% RH / 22.8 °C WB)', one: 'Outdoor wet-bulb sets the physical cooling floor for every cooling tower.', detail: 'Check WB before blaming cooling towers on humid afternoons.', layer: 'BMS' },
+  'bas-ov-chwp': { code: '6× CHWPs', name: 'CHW Pump Point Overrides (45 Hz Setpoint)', one: 'Green AUTO badges confirm panel HOA switches are handed over to WebCTRL.', detail: 'Switching any door HOA to HAND locks WebCTRL out immediately.', layer: 'BMS' },
+  'bas-ov-towers': { code: '7× Towers', name: '7 Cooling Tower Fan Points', one: 'Rejects total chiller heat into ambient air against wet-bulb temp.', detail: 'Next plant visit: log tower VSD panels and basin make-up float valves.', layer: 'BMS' },
+  'bas-ov-fault-v1': { code: 'FAULT: 100%→0%!', name: 'CHW Valve #1: 100% Command / 0% Open Feedback!', one: 'Culprit caught! Missing end-switch proof blocks WebCTRL chiller start interlock!', detail: '3-second split at the pipe: pointer open = end-switch/wiring fault; pointer shut = 24 V power, clutch, or seized shaft.', layer: 'Site Hazard' },
+  'bas-ov-bypass': { code: 'dP Bypass', name: 'CHW Header Modulating dP Bypass Valve', one: 'Protects evaporator minimum water flow when terminal 2-port valves close down.', detail: 'Controlled closed-loop from header 4–20 mA ΔP transmitter.', layer: 'BMS' },
+};
+
+const QUEST_EN: Record<string, { badge: string; title: string; subtitle: string; steps: Record<string, string> }> = {
+  'q1-anatomy': {
+    badge: 'Mission 1',
+    title: 'VSD Cabinet Anatomy Hunt',
+    subtitle: 'Tap and identify the 6 core hardware groups across the real door & interior photos.',
+    steps: {
+      'q1-sa': 'Click Selector Switch SA1 on the cabinet door photo',
+      'q1-mccb': 'Click Main MCCBs QF1/QF2 inside the panel photo',
+      'q1-vfd': 'Click Pump 1 ABB VSD inside the panel photo',
+      'q1-ka': 'Click Pump 1 4-Relay Bank (KA1/13/2/3)',
+      'q1-mcb': 'Click Critical Isolator QF5 (separate 230/220 V control rail!)',
+      'q1-lugs': 'Click bottom Yellow-Red-Green swapped output motor lugs',
+    },
+  },
+  'q2-circuit': {
+    badge: 'Mission 2',
+    title: 'Energize the Live Secondary Loop',
+    subtitle: 'Toggle switches, start Pump 1, and inject a VSD fault to watch door lamps, relays, and CAD wires sync.',
+    steps: {
+      'q2-hand': 'Set SA1 to HAND and press green SB2 on the door to latch KA1',
+      'q2-auto': 'Switch SA1 to AUTO to energize KA13 and hand speed control to WebCTRL AI1',
+      'q2-fault': 'Inject an ABB fault to watch KA3 NC drop KA1 immediately!',
+    },
+  },
+  'q3-soft': {
+    badge: 'Mission 3',
+    title: 'Solve "0 A Starter vs 95 A Door Gauge"',
+    subtitle: 'Enable current X-ray mode and catch both real hazards snapped on site.',
+    steps: {
+      'q3-noke': 'Click NOKE #1 LCD showing "BYPASS 0 A" inside the panel',
+      'q3-km1': 'Click bypass contactor KM1 and overload relay FR1 below it',
+      'q3-amp': 'Catch Hazard 1 on the door: 95 A ammeter (> 90 A Ie nameplate)',
+      'q3-sa': 'Catch Hazard 2 on the door: selector left in HAND',
+    },
+  },
+  'q4-bas': {
+    badge: 'Mission 4',
+    title: 'WebCTRL Chiller Plant Triage',
+    subtitle: 'Confirm the 300s/360s overrun timers and pinpoint the dead butterfly valve.',
+    steps: {
+      'q4-timers': 'Click the 300s/360s pump/valve overrun box on the plant flow page',
+      'q4-valve': 'Click the flashing "1# CHW Valve 100%→0% Open" fault on the override page',
+    },
+  },
+};
+
+function enrichScene(scene: PhotoSceneMeta): PhotoSceneMeta {
+  const [enTitle, enSubtitle] = SCENE_EN[scene.id] ?? [scene.title, scene.subtitle];
+  return {
+    ...scene,
+    enTitle,
+    enSubtitle,
+    hotspots: scene.hotspots.map((h) => {
+      const e = HOTSPOT_EN[h.id];
+      return e
+        ? { ...h, enCode: e.code, enName: e.name, enOneLiner: e.one, enDetailLine: e.detail, enLayerTag: e.layer, enActionHint: e.hint }
+        : h;
+    }),
+  };
+}
+
+export const VFD_DOOR_SCENE: PhotoSceneMeta = enrichScene(RAW_VFD_DOOR_SCENE);
+export const VFD_INSIDE_SCENE: PhotoSceneMeta = enrichScene(RAW_VFD_INSIDE_SCENE);
+export const SOFT_INSIDE_SCENE: PhotoSceneMeta = enrichScene(RAW_SOFT_INSIDE_SCENE);
+export const SOFT_DOOR_SCENE: PhotoSceneMeta = enrichScene(RAW_SOFT_DOOR_SCENE);
+export const WEBCTRL_MAIN_SCENE: PhotoSceneMeta = enrichScene(RAW_WEBCTRL_MAIN_SCENE);
+export const WEBCTRL_OVERRIDE_SCENE: PhotoSceneMeta = enrichScene(RAW_WEBCTRL_OVERRIDE_SCENE);
+
+export const PLANT_QUESTS: QuestMission[] = RAW_PLANT_QUESTS.map((q) => {
+  const e = QUEST_EN[q.id];
+  return e
+    ? {
+        ...q,
+        enBadge: e.badge,
+        enTitle: e.title,
+        enSubtitle: e.subtitle,
+        steps: q.steps.map((s) => ({ ...s, enLabel: e.steps[s.id] ?? s.label })),
+      }
+    : q;
+});

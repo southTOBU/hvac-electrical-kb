@@ -136,7 +136,7 @@
     },
     {
       "id": "t-llsv-temp-listen",
-      "title": "手摸液管电磁阀前后温差、听流体嘶嘶声并查流向箭头",
+      "title": "探头测温确认液管电磁阀前后温差、听流体嘶嘶声并查流向箭头",
       "instrument": "touch",
       "mode": "触温 + 听音 + 箭头方向检查",
       "live": true,

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>硬件解剖与万用表实验台 — FIELD MASTER v7</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-vellum text-ink font-body antialiased">
+  <div class="min-h-screen flex w-full">
+
+    <!-- Fixed 236px Braun Function Rail -->
+    <aside class="w-[236px] shrink-0 min-h-screen bg-vellum border-r border-ink/15 flex flex-col justify-between p-md">
+      <div class="flex flex-col gap-lg">
+        <div class="pb-md border-b border-ink/15 flex flex-col gap-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-title text-section text-ink tracking-tight">FIELD MASTER</span>
+            <span class="font-readout text-caption text-copper-ink bg-sunken px-xs py-[2px] rounded-tag border border-ink/15 tabular-nums">v7.0</span>
+          </div>
+          <p class="font-caption text-caption text-ink-3">商用暖通与制冷实战工作台</p>
+        </div>
+
+        <nav aria-label="主功能导航" class="flex flex-col gap-xs">
+          <a href="#" class="h-[36px] px-sm rounded-key flex items-center justify-between text-ink-2 hover:bg-sunken hover:text-ink transition-colors">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">route</span>
+              <span class="font-ui text-ui">通关路线</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">ROUTE</span>
+          </a>
+          <a href="#" class="h-[36px] px-sm rounded-key flex items-center justify-between text-ink-2 hover:bg-sunken hover:text-ink transition-colors">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_open</span>
+              <span class="font-ui text-ui">案例卷宗</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">CASES</span>
+          </a>
+          <a href="#" class="h-[36px] px-sm rounded-key flex items-center justify-between text-ink-2 hover:bg-sunken hover:text-ink transition-colors">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">speed</span>
+              <span class="font-ui text-ui">热力压焓台</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">THERMO</span>
+          </a>
+          <a href="#" aria-current="page" class="h-[36px] px-sm rounded-key flex items-center justify-between bg-sheet text-ink border border-ink/15 shadow-[0_1px_2px_rgba(16,19,23,0.08)]">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px] text-copper" aria-hidden="true">electric_meter</span>
+              <span class="font-ui text-ui">万用表实验台</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">BENCH</span>
+          </a>
+          <a href="#" class="h-[36px] px-sm rounded-key flex items-center justify-between text-ink-2 hover:bg-sunken hover:text-ink transition-colors">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_tree</span>
+              <span class="font-ui text-ui">排故决策拓扑</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">TREE</span>
+          </a>
+          <a href="#" class="h-[36px] px-sm rounded-key flex items-center justify-between text-ink-2 hover:bg-sunken hover:text-ink transition-colors">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+              <span class="font-ui text-ui">精读手册</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">MANUAL</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-md border-t border-ink/15 flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-caption text-caption text-ink-3">声学反馈 Piezo</span>
+          <button type="button" class="inline-flex items-center gap-xs h-[26px] px-xs rounded-key bg-sheet border border-ink/20 text-ink-2 hover:text-ink">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">volume_off</span>
+            <span class="font-readout text-micro">MUTE</span>
+          </button>
+        </div>
+        <div class="flex items-center justify-between text-ink-3">
+          <span class="font-caption text-caption">安全等级</span>
+          <span class="font-readout text-caption text-ink tabular-nums">CAT III 600V</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 p-xl flex flex-col gap-lg max-w-[1204px]">
+
+      <!-- Ruled Title Block -->
+      <header class="pb-md border-b border-ink/20 flex items-center justify-between gap-md">
+        <div class="flex items-baseline gap-md flex-wrap">
+          <h1 class="font-display text-display-sm text-ink text-balance">硬件解剖与万用表实验台</h1>
+          <span class="font-label text-label text-ink-3">Electrical Schematic, Oscilloscope &amp; Fluke Multimeter Bench</span>
+        </div>
+        <div class="flex items-center gap-sm shrink-0">
+          <span class="inline-flex items-center gap-xs h-8 px-sm rounded-key bg-sunken border border-iec-vermilion/30 text-iec-vermilion whitespace-nowrap">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">bolt</span>
+            <span class="font-label text-label">380V 3Φ LIVE TEST</span>
+          </span>
+          <button
+            data-component-id="button-primary"
+            data-component-type="button"
+            data-component-variant="primary"
+            type="button"
+            class="inline-flex items-center justify-center h-9 px-4 rounded-key bg-copper text-sheet hover:bg-copper-ink transition-colors whitespace-nowrap"
+          >
+            <span data-design-text-token="ui" class="font-ui text-ui">触发星三角启动</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Circuit Selector Chips -->
+      <section aria-label="回路切换" class="flex items-center justify-between gap-md pb-md border-b border-ink/15">
+        <div class="flex items-center gap-xs flex-wrap">
+          <span class="font-label text-label text-ink-2 mr-xs">解剖回路 Circuit</span>
+          <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="inline-flex items-center h-8 px-sm rounded-key bg-ink text-vellum border border-ink whitespace-nowrap">
+            <span data-design-text-token="label" class="font-label text-label">380V 星三角压缩机主控</span>
+          </button>
+          <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="inline-flex items-center h-8 px-sm rounded-key bg-sheet text-ink border border-ink/20 hover:bg-sunken whitespace-nowrap">
+            <span data-design-text-token="label" class="font-label text-label">220V 单相风机与化霜</span>
+          </button>
+          <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="inline-flex items-center h-8 px-sm rounded-key bg-sheet text-ink border border-ink/20 hover:bg-sunken whitespace-nowrap">
+            <span data-design-text-token="label" class="font-label text-label">VFD 直流母线与绕组绝缘</span>
+          </button>
+        </div>
+        <span class="font-caption text-caption text-ink-3 shrink-0 whitespace-nowrap">点击原理图测点 <span class="font-readout text-blueprint-blue">TP-01..TP-06</span> 切换表笔</span>
+      </section>
+
+      <!-- Split Instrument Layout -->
+      <section class="grid grid-cols-12 gap-lg items-start">
+
+        <!-- Left Pane: IEC 220V/380V Electrical Schematic on Drafting Vellum -->
+        <div class="col-span-7 bg-sheet border border-ink/20 rounded-panel p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between pb-sm border-b border-ink/15 gap-sm">
+            <div class="flex items-baseline gap-sm">
+              <h2 class="font-section text-section text-ink whitespace-nowrap">IEC 380V 星三角主控原理图</h2>
+              <span class="font-readout text-caption text-ink-3 whitespace-nowrap">IEC 60617 · SHEET 02</span>
+            </div>
+            <div class="flex items-center gap-md shrink-0 whitespace-nowrap">
+              <span class="inline-flex items-center gap-xs font-caption text-caption text-ink-2">
+                <span class="w-2.5 h-2.5 rounded-pill bg-iec-vermilion inline-block" aria-hidden="true"></span>红表笔 +
+              </span>
+              <span class="inline-flex items-center gap-xs font-caption text-caption text-ink-2">
+                <span class="w-2.5 h-2.5 rounded-pill bg-ink inline-block" aria-hidden="true"></span>黑表笔 COM
+              </span>
+            </div>
+          </div>
+
+          <!-- Crisp IEC Schematic SVG -->
+          <svg viewBox="0 0 640 460" class="w-full h-auto" role="img" aria-label="IEC 380V 制冷压缩机星三角控制原理图与万用表测点">
+            <!-- Three-Phase Busbars -->
+            <g stroke-width="2" fill="none">
+              <line x1="40" y1="36" x2="420" y2="36" stroke="#EF4444" />
+              <line x1="40" y1="60" x2="420" y2="60" stroke="#F59E0B" />
+              <line x1="40" y1="84" x2="420" y2="84" stroke="#2563EB" />
+              <line x1="40" y1="108" x2="600" y2="108" stroke="#94A3B8" stroke-dasharray="4 3" />
+              <line x1="40" y1="430" x2="600" y2="430" stroke="#10B981" stroke-width="1.6" />
+            </g>
+            <g font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">
+              <text x="16" y="40" fill="#EF4444">L1</text>
+              <text x="16" y="64" fill="#F59E0B">L2</text>
+              <text x="16" y="88" fill="#2563EB">L3</text>
+              <text x="16" y="112" fill="#686B71">N</text>
+              <text x="16" y="434" fill="#10B981">PE</text>
+            </g>
+
+            <!-- Vertical Power Feeders to KM1 & Motor -->
+            <g stroke="#1A1C1F" stroke-width="1.6" fill="none">
+              <!-- L1 -> KM1 -> FR1 -> U1 -->
+              <line x1="120" y1="36" x2="120" y2="150" stroke="#EF4444" />
+              <line x1="120" y1="186" x2="120" y2="330" stroke="#EF4444" />
+              <!-- L2 -> KM1 -> FR1 -> V1 -->
+              <line x1="180" y1="60" x2="180" y2="150" stroke="#F59E0B" />
+              <line x1="180" y1="186" x2="180" y2="330" stroke="#F59E0B" />
+              <!-- L3 -> KM1 -> FR1 -> W1 -->
+              <line x1="240" y1="84" x2="240" y2="150" stroke="#2563EB" />
+              <line x1="240" y1="186" x2="240" y2="330" stroke="#2563EB" />
+            </g>
+
+            <!-- KM1 Contactor Box -->
+            <rect x="95" y="146" width="170" height="44" rx="3" fill="#FFFFFF" stroke="#1A1C1F" stroke-width="1.5" />
+            <text x="180" y="164" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#1A1C1F" text-anchor="middle">KM1 主接触器</text>
+            <text x="180" y="180" font-family="JetBrains Mono, monospace" font-size="10" fill="#15803D" text-anchor="middle">CLOSED · 吸合</text>
+
+            <!-- FR1 Thermal Overload -->
+            <rect x="95" y="230" width="170" height="36" rx="3" fill="#F5F4EF" stroke="#1A1C1F" stroke-width="1.2" />
+            <text x="180" y="252" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#1A1C1F" text-anchor="middle">FR1 热过载 (32A)</text>
+
+            <!-- Compressor Motor M1 -->
+            <circle cx="180" cy="365" r="38" fill="#FFFFFF" stroke="#1A1C1F" stroke-width="1.8" />
+            <text x="180" y="362" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#1A1C1F" text-anchor="middle">M1</text>
+            <text x="180" y="378" font-family="JetBrains Mono, monospace" font-size="10" fill="#686B71" text-anchor="middle">3~ COMP</text>
+            <line x1="180" y1="403" x2="180" y2="430" stroke="#10B981" stroke-width="1.6" />
+
+            <!-- Star / Delta Contactor Branch (Right Side) -->
+            <g stroke="#94A3B8" stroke-width="1.5" fill="none">
+              <line x1="218" y1="365" x2="340" y2="365" stroke="#1A1C1F" />
+              <rect x="340" y="340" width="100" height="50" rx="3" fill="#FFFFFF" stroke="#1A1C1F" />
+              <text x="390" y="362" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#1A1C1F" text-anchor="middle">KM3 (Δ)</text>
+              <text x="390" y="378" font-family="JetBrains Mono, monospace" font-size="10" fill="#15803D" text-anchor="middle">RUN · 26.4A</text>
+            </g>
+
+            <!-- 24V Control Ladder (Right Pane) -->
+            <g stroke="#2563EB" stroke-width="1.4" fill="none">
+              <line x1="480" y1="108" x2="480" y2="390" />
+              <rect x="455" y="146" width="120" height="36" rx="3" fill="#FFFFFF" stroke="#2563EB" />
+              <text x="515" y="168" font-family="JetBrains Mono, monospace" font-size="11" fill="#1D4ED8" text-anchor="middle">TC1 380V/24V</text>
+              <rect x="455" y="216" width="120" height="36" rx="3" fill="#FFFFFF" stroke="#1A1C1F" />
+              <text x="515" y="238" font-family="JetBrains Mono, monospace" font-size="11" fill="#1A1C1F" text-anchor="middle">HP / LP 保护</text>
+              <rect x="455" y="286" width="120" height="36" rx="3" fill="#FFFFFF" stroke="#1A1C1F" />
+              <text x="515" y="308" font-family="JetBrains Mono, monospace" font-size="11" fill="#1A1C1F" text-anchor="middle">KT1 星三角延时</text>
+            </g>
+
+            <!-- Clickable Numbered Test Points -->
+            <g class="cursor-pointer">
+              <!-- TP-01 (L1) -->
+              <g class="tp-node" data-tp="TP-01" data-val="398.4 V" data-mode="AC V" data-desc="L1 - L2 线电压正常">
+                <circle cx="120" cy="118" r="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2" />
+                <rect x="74" y="108" width="36" height="18" rx="2" fill="#1D4ED8" />
+                <text x="92" y="121" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">TP-01</text>
+              </g>
+              <!-- TP-02 (L2) -->
+              <g class="tp-node" data-tp="TP-02" data-val="397.9 V" data-mode="AC V" data-desc="L2 - L3 线电压正常">
+                <circle cx="180" cy="118" r="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2" />
+                <rect x="192" y="108" width="36" height="18" rx="2" fill="#1D4ED8" />
+                <text x="210" y="121" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">TP-02</text>
+              </g>
+              <!-- TP-03 (U1 Out) -->
+              <g class="tp-node" data-tp="TP-03" data-val="229.6 V" data-mode="AC V" data-desc="U1 对地相电压正常">
+                <circle cx="120" cy="296" r="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2" />
+                <rect x="74" y="286" width="36" height="18" rx="2" fill="#FFFFFF" stroke="#1D4ED8" />
+                <text x="92" y="299" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">TP-03</text>
+              </g>
+              <!-- TP-04 (24V Control) -->
+              <g class="tp-node" data-tp="TP-04" data-val="24.2 V" data-mode="AC V" data-desc="24V 控制二次侧正常">
+                <circle cx="480" cy="198" r="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2" />
+                <rect x="492" y="188" width="36" height="18" rx="2" fill="#FFFFFF" stroke="#1D4ED8" />
+                <text x="510" y="201" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">TP-04</text>
+              </g>
+            </g>
+
+            <!-- Red & Black Multimeter Probe Leads Attached to TP-01 & TP-02 -->
+            <path d="M 120,118 C 120,76 280,24 620,24" fill="none" stroke="#C4211D" stroke-width="2.6" stroke-linecap="round" />
+            <circle cx="120" cy="118" r="4" fill="#C4211D" />
+            <path d="M 180,118 C 200,82 320,44 620,44" fill="none" stroke="#1A1C1F" stroke-width="2.6" stroke-linecap="round" />
+            <circle cx="180" cy="118" r="4" fill="#1A1C1F" />
+          </svg>
+        </div>
+
+        <!-- Right Pane: Fluke True-RMS Digital Multimeter + Oscilloscope Strip -->
+        <div class="col-span-5 flex flex-col gap-md">
+
+          <!-- Anodized Slate Fluke DMM -->
+          <div class="bg-slate text-slate-ink rounded-instrument p-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-xs">
+                <span class="w-2 h-2 rounded-pill bg-fluke-amber" aria-hidden="true"></span>
+                <span class="font-label text-label text-fluke-amber">FLUKE 87V · TRUE-RMS</span>
+              </div>
+              <span class="font-readout text-caption text-slate-ink/70">CAT III 600V</span>
+            </div>
+
+            <!-- Olive-Tint Reflective LCD (#D6DACB / #15180F) -->
+            <div class="bg-lcd-bg text-lcd-ink rounded-panel p-md border border-ink/40 flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span id="dmm-mode-label" class="font-readout text-caption font-bold tracking-wide">AC VOLTS · AUTO RANGE</span>
+                <span class="font-readout text-caption font-bold tabular-nums">50.00 Hz</span>
+              </div>
+              <div class="flex items-baseline justify-end gap-sm py-xs">
+                <span id="dmm-readout" class="font-readout text-numeral text-lcd-ink tabular-nums leading-none">398.4</span>
+                <span id="dmm-unit" class="font-readout text-title text-lcd-ink">V</span>
+              </div>
+              <!-- LCD Analog Bargraph -->
+              <div class="flex items-center justify-between pt-xs border-t border-lcd-ink/20">
+                <span class="font-readout text-micro">0</span>
+                <div class="flex-1 mx-sm h-[6px] bg-lcd-ink/15 rounded-tag overflow-hidden flex">
+                  <div class="w-[66%] bg-lcd-ink"></div>
+                </div>
+                <span class="font-readout text-micro tabular-nums">600V</span>
+              </div>
+            </div>
+
+            <!-- 7-Position Tactile Mode Keys -->
+            <div class="grid grid-cols-7 gap-xs" role="group" aria-label="万用表档位选择">
+              <button type="button" data-mode="AC V" data-val="398.4" data-unit="V" class="dmm-key h-[34px] rounded-key bg-fluke-amber text-slate font-readout text-caption font-bold">AC V</button>
+              <button type="button" data-mode="DC V" data-val="0.02" data-unit="V" class="dmm-key h-[34px] rounded-key bg-slate-2 text-slate-ink border border-slate-ink/15 hover:border-slate-ink/40 font-readout text-caption">DC V</button>
+              <button type="button" data-mode="Ω" data-val="1.42" data-unit="Ω" class="dmm-key h-[34px] rounded-key bg-slate-2 text-slate-ink border border-slate-ink/15 hover:border-slate-ink/40 font-readout text-caption">Ω</button>
+              <button type="button" data-mode="Diode" data-val="0.54" data-unit="V" class="dmm-key h-[34px] rounded-key bg-slate-2 text-slate-ink border border-slate-ink/15 hover:border-slate-ink/40 font-readout text-caption">Diode</button>
+              <button type="button" data-mode="μF" data-val="45.2" data-unit="μF" class="dmm-key h-[34px] rounded-key bg-slate-2 text-slate-ink border border-slate-ink/15 hover:border-slate-ink/40 font-readout text-caption">μF</button>
+              <button type="button" data-mode="500V MΩ" data-val="482" data-unit="MΩ" class="dmm-key h-[34px] rounded-key bg-slate-2 text-slate-ink border border-slate-ink/15 hover:border-slate-ink/40 font-readout text-micro">500MΩ</button>
+              <button type="button" data-mode="Clamp A" data-val="26.4" data-unit="A" class="dmm-key h-[34px] rounded-key bg-slate-2 text-slate-ink border border-slate-ink/15 hover:border-slate-ink/40 font-readout text-caption">Clamp A</button>
+            </div>
+
+            <!-- Probe Connection Status -->
+            <div class="pt-sm border-t border-slate-ink/15 flex items-center justify-between">
+              <span id="probe-status" class="font-caption text-caption text-pt-on-slate">红笔 TP-01 (L1) · 黑笔 TP-02 (L2)</span>
+              <span class="inline-flex items-center gap-xs">
+                <span class="w-2 h-2 rounded-pill bg-lamp-ok" aria-hidden="true"></span>
+                <span class="font-caption text-caption text-lamp-ok">正常</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Dark-Chassis Star-Delta Startup Current Oscilloscope Strip -->
+          <div class="bg-slate-2 text-slate-ink rounded-instrument p-md flex flex-col gap-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label text-slate-ink">星三角启动电流示波器 Y-Δ CURRENT</span>
+              <span class="font-readout text-caption text-fluke-amber tabular-nums">PEAK 84.2 A</span>
+            </div>
+
+            <svg viewBox="0 0 460 120" class="w-full h-auto" role="img" aria-label="星三角启动电流波形示波器">
+              <g stroke="rgba(236,234,227,0.10)" stroke-width="1">
+                <line x1="30" y1="20" x2="445" y2="20" />
+                <line x1="30" y1="50" x2="445" y2="50" />
+                <line x1="30" y1="80" x2="445" y2="80" />
+                <line x1="30" y1="100" x2="445" y2="100" />
+              </g>
+              <!-- RLA Threshold -->
+              <line x1="30" y1="68" x2="445" y2="68" stroke="#3DD68C" stroke-width="1" stroke-dasharray="3 3" />
+              <!-- Current Waveform -->
+              <polyline points="30,100 42,100 48,46 65,56 140,60 185,60 192,22 204,54 240,66 445,66" fill="none" stroke="#F5A524" stroke-width="2" stroke-linejoin="round" />
+              <g font-family="JetBrains Mono, monospace" font-size="9.5" fill="#ECEAE3" opacity="0.75">
+                <text x="48" y="38">Y: 38A</text>
+                <text x="192" y="15" fill="#FF6A5C">Δ 切换: 84.2A</text>
+                <text x="340" y="60" fill="#3DD68C">稳态: 26.4A</text>
+              </g>
+            </svg>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const modeKeys = document.querySelectorAll('.dmm-key');
+      const readout = document.getElementById('dmm-readout');
+      const unit = document.getElementById('dmm-unit');
+      const modeLabel = document.getElementById('dmm-mode-label');
+      modeKeys.forEach((key) => {
+        key.addEventListener('click', () => {
+          modeKeys.forEach((k) => {
+            k.className = 'dmm-key h-[34px] rounded-key bg-slate-2 text-slate-ink border border-slate-ink/15 hover:border-slate-ink/40 font-readout text-caption';
+          });
+          key.className = 'dmm-key h-[34px] rounded-key bg-fluke-amber text-slate font-readout text-caption font-bold';
+          if (readout) readout.textContent = key.dataset.val;
+          if (unit) unit.textContent = key.dataset.unit;
+          if (modeLabel) modeLabel.textContent = key.dataset.mode + ' · AUTO RANGE';
+        });
+      });
+
+      const tpNodes = document.querySelectorAll('.tp-node');
+      const probeStatus = document.getElementById('probe-status');
+      tpNodes.forEach((node) => {
+        node.addEventListener('click', () => {
+          if (readout) readout.textContent = node.dataset.val.split(' ')[0];
+          if (probeStatus) probeStatus.textContent = '红笔 ' + node.dataset.tp + ' · ' + node.dataset.desc;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

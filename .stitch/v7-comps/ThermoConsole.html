@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>热力表组与压焓诊断台 — FIELD MASTER v7</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    input[type="range"].braun-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: #EBE9E2;
+      border-radius: 2px;
+      border: 1px solid rgba(26,28,31,0.18);
+    }
+    input[type="range"].braun-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 20px;
+      border-radius: 3px;
+      background: #1A1C1F;
+      border: 1px solid #101317;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-vellum text-ink font-body antialiased">
+  <div class="min-h-screen flex w-full">
+
+    <!-- Fixed 236px Braun Function Rail -->
+    <aside class="w-[236px] shrink-0 min-h-screen bg-vellum border-r border-ink/15 flex flex-col justify-between p-md">
+      <div class="flex flex-col gap-lg">
+        <!-- Brand Block -->
+        <div class="pb-md border-b border-ink/15 flex flex-col gap-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-title text-section text-ink tracking-tight">FIELD MASTER</span>
+            <span class="font-readout text-caption text-copper-ink bg-sunken px-xs py-[2px] rounded-tag border border-ink/15 tabular-nums">v7.0</span>
+          </div>
+          <p class="font-caption text-caption text-ink-3">商用暖通与制冷实战工作台</p>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav aria-label="主功能导航" class="flex flex-col gap-xs">
+          <a href="#" class="h-[36px] px-sm rounded-key flex items-center justify-between text-ink-2 hover:bg-sunken hover:text-ink transition-colors">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">route</span>
+              <span class="font-ui text-ui">通关路线</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">ROUTE</span>
+          </a>
+          <a href="#" class="h-[36px] px-sm rounded-key flex items-center justify-between text-ink-2 hover:bg-sunken hover:text-ink transition-colors">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_open</span>
+              <span class="font-ui text-ui">案例卷宗</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">CASES</span>
+          </a>
+          <a href="#" aria-current="page" class="h-[36px] px-sm rounded-key flex items-center justify-between bg-sheet text-ink border border-ink/15 shadow-[0_1px_2px_rgba(16,19,23,0.08)]">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px] text-copper" aria-hidden="true">speed</span>
+              <span class="font-ui text-ui">热力压焓台</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">THERMO</span>
+          </a>
+          <a href="#" class="h-[36px] px-sm rounded-key flex items-center justify-between text-ink-2 hover:bg-sunken hover:text-ink transition-colors">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">electric_meter</span>
+              <span class="font-ui text-ui">万用表实验台</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">BENCH</span>
+          </a>
+          <a href="#" class="h-[36px] px-sm rounded-key flex items-center justify-between text-ink-2 hover:bg-sunken hover:text-ink transition-colors">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_tree</span>
+              <span class="font-ui text-ui">排故决策拓扑</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">TREE</span>
+          </a>
+          <a href="#" class="h-[36px] px-sm rounded-key flex items-center justify-between text-ink-2 hover:bg-sunken hover:text-ink transition-colors">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+              <span class="font-ui text-ui">精读手册</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">MANUAL</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Rail Footer -->
+      <div class="pt-md border-t border-ink/15 flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-caption text-caption text-ink-3">声学反馈 Piezo</span>
+          <button type="button" class="inline-flex items-center gap-xs h-[26px] px-xs rounded-key bg-sheet border border-ink/20 text-ink-2 hover:text-ink">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">volume_off</span>
+            <span class="font-readout text-micro">MUTE</span>
+          </button>
+        </div>
+        <div class="flex items-center justify-between text-ink-3">
+          <span class="font-caption text-caption">制式标准</span>
+          <span class="font-readout text-caption text-ink tabular-nums">SI · barG</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 p-xl flex flex-col gap-lg max-w-[1204px]">
+
+      <!-- Ruled Title Block (No Kicker Above Heading) -->
+      <header class="pb-md border-b border-ink/20 flex items-center justify-between gap-md">
+        <div class="flex items-baseline gap-md flex-wrap">
+          <h1 class="font-display text-display-sm text-ink text-balance">热力表组与压焓诊断台</h1>
+          <span class="font-label text-label text-ink-3">Thermo &amp; lg P-h Instrument Console</span>
+        </div>
+        <div class="flex items-center gap-sm shrink-0">
+          <button
+            data-component-id="chip-with-icon"
+            data-component-type="chip"
+            data-component-variant="with-icon"
+            type="button"
+            class="inline-flex items-center gap-xs h-8 px-sm rounded-key bg-sheet text-blueprint-blue border border-blueprint-blue/30 hover:bg-sunken transition-colors whitespace-nowrap"
+          >
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">thermostat</span>
+            <span data-design-text-token="label" class="font-label text-label tabular-nums">thermoEngine PT</span>
+          </button>
+          <button
+            data-component-id="button-primary"
+            data-component-type="button"
+            data-component-variant="primary"
+            type="button"
+            class="inline-flex items-center justify-center h-9 px-4 rounded-key bg-copper text-sheet hover:bg-copper-ink transition-colors whitespace-nowrap"
+          >
+            <span data-design-text-token="ui" class="font-ui text-ui">锁定基准工况</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Refrigerant Mechanical Key Row & Fault Preset Strips -->
+      <section aria-label="冷媒与故障预设" class="flex flex-col gap-sm pb-md border-b border-ink/15">
+        <div class="flex items-center justify-between gap-md flex-wrap">
+          <div class="flex items-center gap-xs flex-wrap" role="group" aria-label="冷媒型号选择">
+            <span class="font-label text-label text-ink-2 mr-xs">冷媒类型 Refrigerant</span>
+            <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-ref="R22" class="ref-key inline-flex items-center gap-xs h-[30px] px-sm rounded-key bg-sheet text-ink border border-ink/20 hover:bg-sunken transition-colors">
+              <span class="w-2 h-2 rounded-pill bg-refrigerant-r22" aria-hidden="true"></span>
+              <span data-design-text-token="label" class="font-label text-label tabular-nums">R22</span>
+            </button>
+            <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" data-ref="R410A" class="ref-key inline-flex items-center gap-xs h-[30px] px-sm rounded-key bg-ink text-vellum border border-ink transition-colors">
+              <span class="w-2 h-2 rounded-pill bg-refrigerant-r410a" aria-hidden="true"></span>
+              <span data-design-text-token="label" class="font-label text-label tabular-nums">R410A</span>
+            </button>
+            <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-ref="R134a" class="ref-key inline-flex items-center gap-xs h-[30px] px-sm rounded-key bg-sheet text-ink border border-ink/20 hover:bg-sunken transition-colors">
+              <span class="w-2 h-2 rounded-pill bg-refrigerant-r134a" aria-hidden="true"></span>
+              <span data-design-text-token="label" class="font-label text-label tabular-nums">R134a</span>
+            </button>
+            <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-ref="R404A" class="ref-key inline-flex items-center gap-xs h-[30px] px-sm rounded-key bg-sheet text-ink border border-ink/20 hover:bg-sunken transition-colors">
+              <span class="w-2 h-2 rounded-pill bg-refrigerant-r404a" aria-hidden="true"></span>
+              <span data-design-text-token="label" class="font-label text-label tabular-nums">R404A</span>
+            </button>
+            <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-ref="R32" class="ref-key inline-flex items-center gap-xs h-[30px] px-sm rounded-key bg-sheet text-ink border border-ink/20 hover:bg-sunken transition-colors">
+              <span class="w-2 h-2 rounded-pill bg-blueprint-blue" aria-hidden="true"></span>
+              <span data-design-text-token="label" class="font-label text-label tabular-nums">R32</span>
+            </button>
+            <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-ref="R744" class="ref-key inline-flex items-center gap-xs h-[30px] px-sm rounded-key bg-sheet text-ink border border-ink/20 hover:bg-sunken transition-colors">
+              <span class="w-2 h-2 rounded-pill bg-iec-emerald" aria-hidden="true"></span>
+              <span data-design-text-token="label" class="font-label text-label tabular-nums">R744 CO₂</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-xs flex-wrap" role="group" aria-label="故障工况预设">
+            <span class="font-label text-label text-ink-2 mr-xs">工况预设 Preset</span>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="inline-flex items-center h-[30px] px-sm rounded-key bg-ink text-vellum border border-ink">
+              <span data-design-text-token="label" class="font-label text-label">标准工况 Nominal</span>
+            </button>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="inline-flex items-center h-[30px] px-sm rounded-key bg-sheet text-ink-2 border border-ink/15 hover:text-ink">
+              <span data-design-text-token="label" class="font-label text-label">冷凝器脏堵 Dirty Cond</span>
+            </button>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="inline-flex items-center h-[30px] px-sm rounded-key bg-sheet text-ink-2 border border-ink/15 hover:text-ink">
+              <span data-design-text-token="label" class="font-label text-label">膨胀阀供液不足 Starved</span>
+            </button>
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" class="inline-flex items-center h-[30px] px-sm rounded-key bg-sheet text-ink-2 border border-ink/15 hover:text-ink">
+              <span data-design-text-token="label" class="font-label text-label">冷媒过量 Overcharge</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Dual-Instrument Grid -->
+      <section class="grid grid-cols-12 gap-lg items-stretch">
+
+        <!-- Left: Recessed Dark Slate Testo/Fieldpiece Digital Dual Manifold -->
+        <div class="col-span-5 bg-slate text-slate-ink rounded-instrument p-lg flex flex-col justify-between gap-lg">
+          <div class="flex items-center justify-between pb-sm border-b border-slate-ink/15">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[18px] text-fluke-amber" aria-hidden="true">analytics</span>
+              <span class="font-label text-label text-slate-ink">TESTO 550s · DUAL MANIFOLD</span>
+            </div>
+            <span id="manifold-ref-tag" class="font-readout text-caption text-pt-on-slate tabular-nums">R410A · PT</span>
+          </div>
+
+          <!-- Dual Pressure Readouts -->
+          <div class="grid grid-cols-2 gap-md pb-md border-b border-slate-ink/15">
+            <!-- Low Side -->
+            <div class="bg-slate-2 rounded-panel p-md flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-caption text-caption text-gauge-low">低压吸气 LP</span>
+                <span class="inline-flex items-center gap-xs">
+                  <span class="w-2 h-2 rounded-pill bg-lamp-ok" aria-hidden="true"></span>
+                  <span class="font-caption text-caption text-lamp-ok">正常</span>
+                </span>
+              </div>
+              <div id="lp-bar" class="font-readout text-display-sm text-gauge-low tabular-nums">8.08 <span class="text-label">barG</span></div>
+              <div class="flex items-center justify-between pt-xs border-t border-slate-ink/10">
+                <span class="font-caption text-caption text-slate-ink/70">饱和 T_sat</span>
+                <span id="lp-tsat" class="font-readout text-ui text-slate-ink tabular-nums">+4.2 °C</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-caption text-caption text-slate-ink/70">过热度 SH</span>
+                <span id="lp-sh" class="font-readout text-ui text-lamp-ok tabular-nums">6.8 K</span>
+              </div>
+            </div>
+
+            <!-- High Side -->
+            <div class="bg-slate-2 rounded-panel p-md flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-caption text-caption text-fluke-amber">高压排气 HP</span>
+                <span class="inline-flex items-center gap-xs">
+                  <span class="w-2 h-2 rounded-pill bg-lamp-ok" aria-hidden="true"></span>
+                  <span class="font-caption text-caption text-lamp-ok">正常</span>
+                </span>
+              </div>
+              <div id="hp-bar" class="font-readout text-display-sm text-fluke-amber tabular-nums">26.42 <span class="text-label">barG</span></div>
+              <div class="flex items-center justify-between pt-xs border-t border-slate-ink/10">
+                <span class="font-caption text-caption text-slate-ink/70">饱和 T_sat</span>
+                <span id="hp-tsat" class="font-readout text-ui text-slate-ink tabular-nums">+45.0 °C</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-caption text-caption text-slate-ink/70">过冷度 SC</span>
+                <span id="hp-sc" class="font-readout text-ui text-lamp-ok tabular-nums">5.4 K</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Column Slate Instrument Panel (测点 / 实测 / 正常基准 + Lamp & Word) -->
+          <div class="flex flex-col gap-xs">
+            <div class="grid grid-cols-12 pb-xs border-b border-slate-ink/15 text-slate-ink/60">
+              <span class="col-span-5 font-caption text-caption">测点 Point</span>
+              <span class="col-span-3 font-caption text-caption text-right">实测 Value</span>
+              <span class="col-span-4 font-caption text-caption text-right">基准 · 状态</span>
+            </div>
+
+            <div class="grid grid-cols-12 items-center py-xs border-b border-slate-ink/10">
+              <span class="col-span-5 font-ui text-ui text-slate-ink">吸气过热度 SH</span>
+              <span class="col-span-3 font-readout text-readout text-lamp-ok text-right tabular-nums">6.8 K</span>
+              <span class="col-span-4 flex items-center justify-end gap-xs">
+                <span class="font-readout text-caption text-slate-ink/60 tabular-nums">5–8K</span>
+                <span class="w-2 h-2 rounded-pill bg-lamp-ok" aria-hidden="true"></span>
+                <span class="font-caption text-caption text-lamp-ok">正常</span>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-12 items-center py-xs border-b border-slate-ink/10">
+              <span class="col-span-5 font-ui text-ui text-slate-ink">冷凝过冷度 SC</span>
+              <span class="col-span-3 font-readout text-readout text-lamp-ok text-right tabular-nums">5.4 K</span>
+              <span class="col-span-4 flex items-center justify-end gap-xs">
+                <span class="font-readout text-caption text-slate-ink/60 tabular-nums">4–7K</span>
+                <span class="w-2 h-2 rounded-pill bg-lamp-ok" aria-hidden="true"></span>
+                <span class="font-caption text-caption text-lamp-ok">正常</span>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-12 items-center py-xs border-b border-slate-ink/10">
+              <span class="col-span-5 font-ui text-ui text-slate-ink">排气过热度 DSH</span>
+              <span class="col-span-3 font-readout text-readout text-lamp-warn text-right tabular-nums">33.4 K</span>
+              <span class="col-span-4 flex items-center justify-end gap-xs">
+                <span class="font-readout text-caption text-slate-ink/60 tabular-nums">18–32K</span>
+                <span class="w-2 h-2 rounded-pill bg-lamp-warn" aria-hidden="true"></span>
+                <span class="font-caption text-caption text-lamp-warn">偏离</span>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-12 items-center py-xs">
+              <span class="col-span-5 font-ui text-ui text-slate-ink">压缩比 CR</span>
+              <span class="col-span-3 font-readout text-readout text-lamp-ok text-right tabular-nums">3.02</span>
+              <span class="col-span-4 flex items-center justify-end gap-xs">
+                <span class="font-readout text-caption text-slate-ink/60 tabular-nums">&lt;4.2</span>
+                <span class="w-2 h-2 rounded-pill bg-lamp-ok" aria-hidden="true"></span>
+                <span class="font-caption text-caption text-lamp-ok">正常</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Precision lg P-h Saturation Dome Chart + 4-Corner Telemetry Bar -->
+        <div class="col-span-7 bg-sheet border border-ink/20 rounded-panel p-lg flex flex-col justify-between gap-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-baseline gap-sm">
+              <h2 class="font-section text-section text-ink">压焓图循环推演 lg P-h Diagram</h2>
+              <span class="font-readout text-caption text-ink-3 tabular-nums">CP: 49.0 barA · 71.3 °C</span>
+            </div>
+            <div class="flex items-center gap-md">
+              <span class="inline-flex items-center gap-xs font-caption text-caption text-ink-2">
+                <span class="w-3 h-[2px] bg-ink inline-block" aria-hidden="true"></span>饱和曲线
+              </span>
+              <span class="inline-flex items-center gap-xs font-caption text-caption text-copper-ink">
+                <span class="w-3 h-[2px] bg-copper inline-block" aria-hidden="true"></span>制冷循环 1→2→3→4
+              </span>
+            </div>
+          </div>
+
+          <!-- Precision SVG lg P-h Chart -->
+          <div class="w-full">
+            <svg viewBox="0 0 680 340" class="w-full h-auto" role="img" aria-label="R410A 压焓图与四点制冷循环">
+              <!-- Grid Hairlines -->
+              <g stroke="rgba(26,28,31,0.08)" stroke-width="1">
+                <line x1="60" y1="40" x2="650" y2="40" />
+                <line x1="60" y1="95" x2="650" y2="95" />
+                <line x1="60" y1="150" x2="650" y2="150" />
+                <line x1="60" y1="205" x2="650" y2="205" />
+                <line x1="60" y1="260" x2="650" y2="260" />
+                <line x1="60" y1="300" x2="650" y2="300" />
+                <line x1="140" y1="30" x2="140" y2="300" />
+                <line x1="240" y1="30" x2="240" y2="300" />
+                <line x1="340" y1="30" x2="340" y2="300" />
+                <line x1="440" y1="30" x2="440" y2="300" />
+                <line x1="540" y1="30" x2="540" y2="300" />
+                <line x1="640" y1="30" x2="640" y2="300" />
+              </g>
+
+              <!-- Axes -->
+              <line x1="60" y1="30" x2="60" y2="300" stroke="#1A1C1F" stroke-width="1.2" />
+              <line x1="60" y1="300" x2="650" y2="300" stroke="#1A1C1F" stroke-width="1.2" />
+
+              <!-- Y Axis Labels (barA) -->
+              <g font-family="JetBrains Mono, monospace" font-size="10.5" fill="#686B71" text-anchor="end">
+                <text x="52" y="44">50</text>
+                <text x="52" y="99">30</text>
+                <text x="52" y="154">20</text>
+                <text x="52" y="209">10</text>
+                <text x="52" y="264">5</text>
+                <text x="52" y="303">2</text>
+                <text x="52" y="20" text-anchor="start" fill="#1A1C1F" font-weight="600">P (barA)</text>
+              </g>
+
+              <!-- X Axis Labels (kJ/kg) -->
+              <g font-family="JetBrains Mono, monospace" font-size="10.5" fill="#686B71" text-anchor="middle">
+                <text x="140" y="318">200</text>
+                <text x="240" y="318">250</text>
+                <text x="340" y="318">300</text>
+                <text x="440" y="318">350</text>
+                <text x="540" y="318">400</text>
+                <text x="640" y="318">450 kJ/kg</text>
+              </g>
+
+              <!-- Saturation Dome -->
+              <path d="M 110,295 C 145,215 215,90 325,52 C 425,52 495,125 510,295" fill="rgba(235,233,226,0.45)" stroke="#1A1C1F" stroke-width="1.8" />
+              <!-- Critical Point -->
+              <circle cx="325" cy="52" r="3.5" fill="#1A1C1F" />
+              <text x="325" y="40" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#1A1C1F" text-anchor="middle">CP</text>
+
+              <!-- 4-Point Refrigeration Cycle Polygon (1 -> 2 -> 3 -> 4 -> 1) -->
+              <polygon points="502,212 566,108 262,108 262,212" fill="rgba(194,84,26,0.08)" stroke="#C2541A" stroke-width="2.4" stroke-linejoin="round" />
+
+              <!-- Cycle Direction Arrows -->
+              <polygon points="536,156 540,164 531,161" fill="#C2541A" />
+              <polygon points="410,108 418,104 418,112" fill="#C2541A" />
+              <polygon points="262,162 258,154 266,154" fill="#C2541A" />
+              <polygon points="386,212 378,208 378,216" fill="#C2541A" />
+
+              <!-- State Point Nodes -->
+              <g font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">
+                <!-- Point 1 -->
+                <circle cx="502" cy="212" r="5" fill="#FFFFFF" stroke="#C2541A" stroke-width="2" />
+                <text x="514" y="216" fill="#1A1C1F">1 · 吸气 (+11.0°C)</text>
+                <!-- Point 2 -->
+                <circle cx="566" cy="108" r="5" fill="#FFFFFF" stroke="#C2541A" stroke-width="2" />
+                <text x="576" y="106" fill="#1A1C1F">2 · 排气 (+78.4°C)</text>
+                <!-- Point 3 -->
+                <circle cx="262" cy="108" r="5" fill="#FFFFFF" stroke="#C2541A" stroke-width="2" />
+                <text x="250" y="102" fill="#1A1C1F" text-anchor="end">3 · 过冷 (+39.6°C)</text>
+                <!-- Point 4 -->
+                <circle cx="262" cy="212" r="5" fill="#FFFFFF" stroke="#C2541A" stroke-width="2" />
+                <text x="250" y="216" fill="#1A1C1F" text-anchor="end">4 · 节流后</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 4-Corner Telemetry Bar -->
+          <div class="grid grid-cols-4 gap-md pt-md border-t border-ink/15">
+            <div class="flex flex-col gap-[2px]">
+              <span class="font-caption text-caption text-ink-3">趋近温差 Approach</span>
+              <div class="flex items-baseline justify-between">
+                <span class="font-readout text-readout text-ink tabular-nums">4.8 K</span>
+                <span class="font-caption text-caption text-iec-emerald">正常</span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-[2px] pl-md border-l border-ink/15">
+              <span class="font-caption text-caption text-ink-3">干燥过滤器 Drier ΔT</span>
+              <div class="flex items-baseline justify-between">
+                <span class="font-readout text-readout text-ink tabular-nums">0.2 K</span>
+                <span class="font-caption text-caption text-iec-emerald">正常</span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-[2px] pl-md border-l border-ink/15">
+              <span class="font-caption text-caption text-ink-3">额定电流比 %RLA</span>
+              <div class="flex items-baseline justify-between">
+                <span class="font-readout text-readout text-ink tabular-nums">78.4 %</span>
+                <span class="font-caption text-caption text-iec-emerald">正常</span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-[2px] pl-md border-l border-ink/15">
+              <span class="font-caption text-caption text-ink-3">视液镜 Sight Glass</span>
+              <div class="flex items-baseline justify-between">
+                <span class="font-ui text-ui text-ink">满液透明</span>
+                <span class="font-caption text-caption text-iec-emerald">正常</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tactile Parameter Sliders -->
+      <section aria-label="热力参数实时调节" class="grid grid-cols-4 gap-md">
+        <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-xs bg-sheet border border-ink/15 rounded-panel p-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label" class="font-label text-label text-ink">蒸发温度 T_evap</span>
+            <span id="val-tevap" data-design-text-token="readout" class="font-readout text-readout text-ink tabular-nums">+4.2 °C</span>
+          </div>
+          <input id="slider-tevap" type="range" min="-25" max="15" value="4.2" step="0.2" class="braun-slider w-full">
+          <div class="flex items-center justify-between text-ink-3">
+            <span data-design-text-token="caption" class="font-caption text-caption tabular-nums">-25°C</span>
+            <span data-design-text-token="caption" class="font-caption text-caption tabular-nums">+15°C</span>
+          </div>
+        </label>
+
+        <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-xs bg-sheet border border-ink/15 rounded-panel p-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label" class="font-label text-label text-ink">冷凝温度 T_cond</span>
+            <span id="val-tcond" data-design-text-token="readout" class="font-readout text-readout text-ink tabular-nums">+45.0 °C</span>
+          </div>
+          <input id="slider-tcond" type="range" min="25" max="65" value="45.0" step="0.5" class="braun-slider w-full">
+          <div class="flex items-center justify-between text-ink-3">
+            <span data-design-text-token="caption" class="font-caption text-caption tabular-nums">25°C</span>
+            <span data-design-text-token="caption" class="font-caption text-caption tabular-nums">65°C</span>
+          </div>
+        </label>
+
+        <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-xs bg-sheet border border-ink/15 rounded-panel p-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label" class="font-label text-label text-ink">吸气过热度 SH</span>
+            <span id="val-sh" data-design-text-token="readout" class="font-readout text-readout text-ink tabular-nums">6.8 K</span>
+          </div>
+          <input id="slider-sh" type="range" min="1" max="20" value="6.8" step="0.2" class="braun-slider w-full">
+          <div class="flex items-center justify-between text-ink-3">
+            <span data-design-text-token="caption" class="font-caption text-caption tabular-nums">1.0 K</span>
+            <span data-design-text-token="caption" class="font-caption text-caption tabular-nums">20.0 K</span>
+          </div>
+        </label>
+
+        <label data-component-id="slider-continuous" data-component-type="slider" data-component-variant="continuous" class="flex flex-col gap-xs bg-sheet border border-ink/15 rounded-panel p-md">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label" class="font-label text-label text-ink">冷凝过冷度 SC</span>
+            <span id="val-sc" data-design-text-token="readout" class="font-readout text-readout text-ink tabular-nums">5.4 K</span>
+          </div>
+          <input id="slider-sc" type="range" min="0" max="15" value="5.4" step="0.2" class="braun-slider w-full">
+          <div class="flex items-center justify-between text-ink-3">
+            <span data-design-text-token="caption" class="font-caption text-caption tabular-nums">0.0 K</span>
+            <span data-design-text-token="caption" class="font-caption text-caption tabular-nums">15.0 K</span>
+          </div>
+        </label>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const refButtons = document.querySelectorAll('.ref-key');
+      const refTag = document.getElementById('manifold-ref-tag');
+      refButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          refButtons.forEach((b) => {
+            b.setAttribute('aria-pressed', 'false');
+            b.className = 'ref-key inline-flex items-center gap-xs h-[30px] px-sm rounded-key bg-sheet text-ink border border-ink/20 hover:bg-sunken transition-colors';
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.className = 'ref-key inline-flex items-center gap-xs h-[30px] px-sm rounded-key bg-ink text-vellum border border-ink transition-colors';
+          if (refTag) refTag.textContent = btn.dataset.ref + ' · PT';
+        });
+      });
+
+      const bindSlider = (id, outId, unit, sign) => {
+        const s = document.getElementById(id);
+        const o = document.getElementById(outId);
+        if (!s || !o) return;
+        s.addEventListener('input', () => {
+          const v = parseFloat(s.value);
+          o.textContent = (sign && v > 0 ? '+' : '') + v.toFixed(1) + ' ' + unit;
+        });
+      };
+      bindSlider('slider-tevap', 'val-tevap', '°C', true);
+      bindSlider('slider-tcond', 'val-tcond', '°C', true);
+      bindSlider('slider-sh', 'val-sh', 'K', false);
+      bindSlider('slider-sc', 'val-sc', 'K', false);
+    })();
+  </script>
+</body>
+</html>

@@ -35,6 +35,9 @@ colors:
   diagram-wire-dim: "#8FA3B8"
   diagram-ok: "#4ade80"
   diagram-fault: "#f87171"
+  lcd-bg: "#D6DACB"
+  lcd-ink: "#15180F"
+  refrigerant-r22: "#16A34A"
   refrigerant-r410a: "#D9468F"
   refrigerant-r134a: "#0EA5E9"
   refrigerant-r404a: "#EA580C"
@@ -162,14 +165,14 @@ The world is dual-scene. Light vellum is for daytime study at a desk. Anodized s
 
 **Key Characteristics:**
 - One ruled sheet per workspace and one focal instrument. No boxes nested inside boxes.
-- A left function rail on desktop, and a top bar plus a 5-key tab bar on mobile.
+- One set of four destinations: Library, Field bay, Casebook, Drills & exams. Desktop uses the function rail; mobile uses a top bar and four fixed keys.
 - Measurements always set in mono with tabular figures. Prose is never set in mono.
 - IEC red / green / blue appear only as signal lamps and verdicts, never as decoration.
 
 ## Colors
 
 ### Primary
-- **Copper Winding** (`#C2541A`, text `#A8440F`): primary actions, the current route station, the active rail icon, tick-meter fill, and step numerals. Dark theme: **Fluke Amber** `#F5A524`.
+- **Copper Winding** (`#C2541A`, text `#A8440F`): primary actions. Dark theme: **Fluke Amber** `#F5A524`. Selection uses ink or a raised sheet.
 
 ### Neutral
 - **Drafting Vellum** (`#F5F4EF`): ground. **Sheet** (`#FFFFFF`): raised keys, panels and job cards. **Sunken** (`#EBE9E2`): segmented-control tracks and reasoning wells.
@@ -178,7 +181,8 @@ The world is dual-scene. Light vellum is for daytime study at a desk. Anodized s
 
 ### Diagram & refrigerant palettes
 - Schematic SVGs (VFD cabinet, multimeter labs, plant photos) draw wires in their own signal palette: live `#EF4444`, control `#2563EB`, earth `#10B981`, amber energized `#F59E0B`/`#FBBF24`, de-energized wire `#94A3B8`. These colours are tied to the diagrams, not to UI chrome.
-- Each refrigerant has an identifying colour in the thermo bench: R410A `#D9468F`, R134a `#0EA5E9`, R404A `#EA580C`, R32 `#2563EB`, R744 `#10B981`.
+- Each refrigerant has an identifying colour in the thermo bench: R22 `#16A34A`, R410A `#D9468F`, R134a `#0EA5E9`, R404A `#EA580C`, R32 `#2563EB`, R744 `#10B981`.
+- Recessed dark instrument chassis (Fluke DMM, Testo manifold, electrical oscilloscope, 500V Megger) always render on `--slate` (`#101317`) / `--slate-2` (`#181C22`) with `--slate-ink` (`#ECEAE3`) and `--lcd` (`#F5A524`) in both light and dark themes so instrument contrast never collapses.
 
 ### Signals (IEC)
 - **Vermilion** `#C4211D` for alarm, trap and LOTO. **Emerald** `#15803D` for normal, best move and done. **Ochre** `#8F5C00` for warn and noise. **Blueprint blue** `#1D4ED8` for instrument and tool tags, PT chips and cross-references.
@@ -212,7 +216,7 @@ Ramp (px): 10.5 · 11.5 · 12.5 · 13.5 · 15 · 16.5 · 19 · 21 · 22.5 · 26 
 - Desktop: a fixed 236px rail, with content beside it at up to 1180px (route) or 1480px (casebook, benches).
 - Casebook: a 304px sticky finder and a dossier (max 900px). Below 1180px the finder becomes a drawer.
 - Studio: a 264px index and the reader (max 820px). The bench dock is inline at ≥1500px and a floating sheet below that.
-- ≤1023px: the rail is replaced by a 52px sticky top bar and a fixed 5-key tab bar (路线 / 案例 / 实景 / 实训 / 精读). The bench views add a segmented bench switch.
+- ≤1023px: a 52px sticky top bar and the four destinations replace the rail. The language key opens the settings and training notes dialog. The station directory works identically at either width.
 - More space above a heading than below it. Stages and dossier sections are separated by hairlines, not cards.
 
 ## Elevation & Depth
@@ -239,7 +243,7 @@ Sunken track; the selected segment is a raised sheet key. Used for sub-views, th
 30px, ruled; selected chips are solid ink (Braun black key). Used for case-family filters and troubleshooting-tree pickers.
 
 ### Navigation
-Rail links are 36px with icon, label and a mono hint. The active link is a raised sheet with a copper icon. Mobile tabs are icon over label; active is ink text with a copper icon.
+Rail links pair one pictogram with one name. The active link is a raised sheet; mobile keys stack the pictogram and name. The first sheet is a six-volume index with numbered chapters, reading progress and priority labels. Core and Extended are labels, not visibility rules. Keep references beside technical reading and collapse them above the article on small screens. In Field bay, the station directory replaces the old bench switch. A station may switch measurement tasks but must not repeat the global navigation.
 
 ### Instrument panel (signature)
 Slate, 3 columns (测点 / 实测 / 正常基准). Each row has a lamp and a status word; the reading is in mono and coloured by status. Live **PT chips** convert any `barG` / `kPa(g)` value to a saturation temperature through `thermoEngine`.
@@ -249,6 +253,12 @@ Options A/B/C are ruled rows. Selecting one turns its key ink; **锁定这一刀
 
 ### Verification timeline
 A 36px ink-ring node on a 2px rule. Each step shows an instrument tag (blueprint blue) and the action, then a dashed **揭晓读数** key. The revealed slate readout has amber figures, followed by a copper-arrow deduction.
+
+### Motion, Tactile Instruments & Topology (v7)
+- **Mechanical springs**: Active rail indicators, segmented switches, and bench tabs slide via shared `layoutId` springs (`stiffness: 520, damping: 38, mass: 0.7`) rather than snapping.
+- **Rolling numeric drums**: Live measurements (manifold gauges, Fluke DMM LCD, electrical timer, route counters) roll continuously via `NumberFlow` with tabular numerals.
+- **Physical continuity**: P-h domes reflect each refrigerant's real critical point (including transcritical R744 CO₂); circuit probes click directly onto SVG test points with dynamic red/black probe leads; troubleshooting trees render alongside a live `@xyflow/react` decision topology highlighting the energized path.
+- **Optional tactile piezo audio**: Mute-by-default Web Audio micro-detent clicks and 2.4kHz continuity beep toggleable from the rail/topbar. All animations collapse cleanly under `prefers-reduced-motion: reduce`.
 
 ## Do's and Don'ts
 

@@ -7,10 +7,12 @@ export interface OemAlarmSpec {
   resetPolicy: 'manual' | 'auto' | 'first-auto' | '3x-24h';
   firstCheck30s: string;
   trapWarning: string;
+  enFirstCheck30s?: string;
+  enTrapWarning?: string;
   linkedKp: string;
 }
 
-export const OEM_ALARMS: OemAlarmSpec[] = [
+const RAW_OEM_ALARMS: OemAlarmSpec[] = [
   // =========================================================================
   // 1. Carrier TouchPilot (30XA / 30XW) — Verified from touchPilotController.ts
   // =========================================================================
@@ -126,7 +128,7 @@ export const OEM_ALARMS: OemAlarmSpec[] = [
     severity: 'major',
     resetPolicy: 'manual',
     firstCheck30s:
-      '核对吸气温度传感器（15012）与吸气压力传感器（12004）读数是否真实，摸干燥过滤器前后有无温差（脏堵），检查 EEV 步进电机插头及液管视镜是否满气泡。',
+      '核对吸气温度传感器（15012）与吸气压力传感器（12004）读数是否真实，用探头核对干燥过滤器温差与压差，检查 EEV 步进电机插头及液管视镜是否满气泡。',
     trapWarning:
       '高过热度说明压机回气冷却不足，切勿只把过热度报警阈值改大或跳过 EEV 驱动自检，缺氟干磨会导致排气温度飙升、线圈绝缘烤焦。',
     linkedKp: 'ref.txv-eev',
@@ -139,7 +141,7 @@ export const OEM_ALARMS: OemAlarmSpec[] = [
     severity: 'critical',
     resetPolicy: 'manual',
     firstCheck30s:
-      '摸压缩机吸气管和油箱外壳是否结霜发凉；核查 EEV 电子膨胀阀步数是否卡在全开回不去、吸气探头是否脱离管壁（读出假高过热度误导阀开大）。',
+      '从安全区观察结霜位置，并核对吸气和油温记录；核查 EEV 电子膨胀阀步数是否卡在全开回不去、吸气探头是否脱离管壁（读出假高过热度误导阀开大）。',
     trapWarning:
       '低过热度等于冷媒液体正在灌进螺杆压缩机！盲目复位硬跑会把油池稀释起泡，瞬间引发拉缸或阀片/转子液击碎裂。',
     linkedKp: 'ref.txv-eev',
@@ -325,7 +327,7 @@ export const OEM_ALARMS: OemAlarmSpec[] = [
     severity: 'critical',
     resetPolicy: 'manual',
     firstCheck30s:
-      '先用手摸与红外测温枪核对排气管真实温度（排除热敏电阻漂移），再结合低压/过热度查是不是缺氟干磨、喷液冷却毛细管/电磁阀堵死或四通阀串气。',
+      '先用适配温度探头核对排气管真实温度（排除热敏电阻漂移），再结合低压/过热度查是不是缺氟干磨、喷液冷却毛细管/电磁阀堵死或四通阀串气。',
     trapWarning:
       '把排气温度探头从套管里拔出来悬空散热是最恶劣的违规操作——失去了高温停机保护，压缩机电机绕组很快就会过热退磁甚至烧毁。',
     linkedKp: 'mind.cost-irreversible-gate',
@@ -381,7 +383,7 @@ export const OEM_ALARMS: OemAlarmSpec[] = [
     severity: 'critical',
     resetPolicy: 'manual',
     firstCheck30s:
-      '读油压与吸气/排气压力的真实压差，摸油箱油温与加热器工作电流（排除冷媒稀释油液起泡），查看内置油滤压差报警记录与机械油泵/供油电磁阀动作。',
+      '读油压与吸气/排气压力的真实压差，核对油箱温度与加热器工作电流记录（排除冷媒稀释油液起泡），查看内置油滤压差报警记录与机械油泵/供油电磁阀动作。',
     trapWarning:
       'MicroTech 禁止通过 BMS 远程清除低油压报警就是为了强制人工到场检查油位与油滤；现场若直接无脑点 Clear 强启，极易拉伤轴承。',
     linkedKp: 'chiller.screw-capacity-oil',
@@ -482,3 +484,47 @@ export const OEM_ALARMS: OemAlarmSpec[] = [
     linkedKp: 'coldchain.pumpdown-cycle',
   },
 ];
+
+const ALARM_EN: Record<string, [string, string]> = {
+  '15001': ['Check raw thermistor value in controller menu (−40 °C = open, +150 °C = short), compare against mechanical thermometers, and inspect SIOB plug for moisture/corrosion.', 'Never splice in a generic 10k NTC without checking the R-T curve—a mismatched Beta curve skews capacity staging and invites false freeze or overload.'],
+  '15002': ['Compare display LWT against thermowell reference probe; isolate and pull plug to measure resistance vs NTC table, and check thermal paste / water ingress in pocket.', 'LWT controls loading and freeze protection—never swap EWT/LWT probes or leave a probe dangling outside insulation or you risk bursting the evaporator.'],
+  '12001': ['Compare screen discharge pressure against a mechanical gauge; check 5 V supply and 0.5–4.5 V return at the plug for oil ingress or chafed wiring to chassis.', 'Confirm an internal Schrader core is fitted before backing off a high-side transducer under pressure—or you risk a 15+ bar oil-refrigerant jet.'],
+  '12004': ['Compare Circuit A vs B suction pressure at standstill; inspect weatherpack plug under lagging for condensate wicking and shorting the shared 5 V rail.', 'Sweaty suction plugs fail again in two weeks unless sealed properly with a downward drip loop.'],
+  '12010': ['Compare suction, discharge, and oil pressure before start—all three should match at standstill. Check plug and 5 V feed if oil reads wild.', 'Never assume a faulty oil transducer and bypass oil protection—starved screw rotors seize in seconds.'],
+  '4101': ['Open control cabinet and inspect Compressor Board A (TCPM) power and RX/TX LEDs; test the 24 V AC control fuse first, then LEN/CCN plugs and termination.', 'Don’t order an expensive TCPM board before proving the 24 V fuse and bus plug aren’t the culprit.'],
+  '10001': ['DO NOT hit Reset! Verify CHW pump amps, waterside ΔP, and true LWT > 3 °C, then pull fault history for SST and LWT just before trip.', 'Repeated blind resets under low water flow or low charge will freeze and split evaporator tubes—mixing water into refrigerant and writing off the chiller.'],
+  '10005': ['Check Circuit A suction superheat and EXV opening: split low water flow / low setpoint from starved liquid supply or a blocked metering device.', 'Don’t ignore a first-auto reset—if load stays low or the strainer is choked, the next trip locks out or bursts past 10001 freeze protection.'],
+  '10008': ['Verify suction thermistor (15012) and transducer (12004) accuracy, check drier ΔT/ΔP, inspect EXV stepper plug, and look for sight-glass flashing.', 'Never raise the superheat trip limit—running starved robs motor cooling and cooks discharge temps.'],
+  '10011': ['Inspect frost pattern from a safe position and cross-check suction & oil logs; verify EXV step count isn’t stuck open or suction probe detached from pipe.', 'Low superheat means liquid refrigerant is flooding the screw rotors—blind resets dilute oil and cause slugging.'],
+  '10014': ['Pull the wiring diagram and half-split the Customer Safety Loop with a multimeter across pump interlocks, tower fans, and fire-trip relays.', 'Never bridge safety interlocks with a copper jumper—they guard against failed pumps or active fire alarms.'],
+  '10037': ['Split air-cooled vs water-cooled: on 30XA verify all condenser fans stage cleanly and fins aren’t matted; on 30XW check CW ΔT and tower fans.', 'Never vent refrigerant to "drop head pressure" on a hot afternoon without checking heat rejection first—you’ll trip on LP tonight.'],
+  '10067': ['Check oil sight glass for foaming or starvation, inspect oil filter ΔP, confirm manual oil valves are open, and verify oil sump heater operation.', 'Low oil delta-P is life-or-death on a screw machine—never spam manual resets or you’ll seize the rotors in 10 seconds.'],
+  '10070': ['Review preceding 10084 warnings and oil-vs-discharge ΔP before trip; inspect filter blockage and check for system acid/sludge shedding.', 'Never bypass an oil filter or force a restart after 10070—starvation and 10067 seizure follow immediately.'],
+  '10075': ['Check oil separator float switch and true glass level; inspect whether extended low-load operation trapped oil in the evaporator or oil-return solenoid failed.', 'Don’t dump extra oil straight in when level reads low—trapped oil can return all at once and overfill the sump.'],
+  '10078': ['Verify discharge thermistor accuracy, then check suction superheat and condensing pressure to split low charge, blocked liquid injection, or fouled condenser.', 'Discharge > 110–120 °C cokes POE oil and bakes stator enamel—never bypass or pull a discharge sensor out of its pocket.'],
+  '10091': ['Verify CHW pump amps and evaporator waterside ΔP, bleed air, and pull the Y-strainer before checking paddle switch continuity or thermal flow sensor dirt.', 'Bridging a flow switch is industry public enemy #1—a stopped pump freezes and bursts a heat exchanger in under 30 seconds.'],
+  '1110': ['LOTO and inspect delta (KM-X2) and star (KM-X3) contacts for pitting/arcing, mechanical interlock drag, CT wiring, and star-to-delta transition delay.', 'Star-delta current spikes mean burnt contacts or live phase-to-phase arcing—blind restarts can blow the contactor or motor.'],
+  'U0': ['Hook up gauges to compare standstill and running suction, confirm service valves are backseated/open, inspect flare/braze oil stains, and listen for EEV clicks.', 'U0 doesn’t guarantee low gas—closed service valves, plugged driers, or jammed EEVs pull low suction too.'],
+  'U4': ['Disconnect F1/F2 at outdoor board, test wiring continuity and insulation to earth, check ~16 V DC pulsing comms bus, and check if indoor units lost power.', 'F1/F2 is a low-voltage powered comms bus—applying 230 V or crossing mains destroys every indoor PCB on the floor.'],
+  'E3': ['Check outdoor louvre recirculation, clogged condenser fins, and DC outdoor fan speed before testing HP switch continuity or refrigerant overcharge.', 'Never bridge a high-pressure switch or vent gas when airflow is blocked—the HP cutout prevents vessel rupture.'],
+  'E4': ['Verify suction transducer against a mechanical gauge; check indoor filters/airflow and leaks in cooling, or outdoor defrost/reversing valve bypass in heating.', 'Repeatedly cycling a unit pulling deep vacuum sucks air and moisture through leaks, wrecking oil and refrigerant.'],
+  'L5': ['LOTO and verify DC bus < 20 V, unplug compressor U/V/W leads, diode-check all six IPM legs, and Megger windings at 500 V DC plus check phase balance.', 'Never fit a replacement inverter board without unplugging and testing the compressor first—a shorted motor blows the new IPM instantly.'],
+  'F3': ['Cross-check true pipe temp with an independent probe first, then split low charge, blocked liquid-injection capillary/solenoid, or reversing valve bypass.', 'Pulling a discharge sensor out of its well to cool it removes thermal protection and cooks the compressor windings.'],
+  'AL01': ['Open MicroTech Alarm History for Mask 1 & Mask 2 snapshots, inspect phase-failure relay LEDs, and half-split the 24 V/230 V safety interlock chain.', 'Never clear AL01 and bump-start until phase sequence and safety chain integrity are proven—reverse screw rotation destroys bearings.'],
+  'AL02': ['Prove real CHW pump flow and flow switch state, verify LWT against a pocket thermometer, and check pre-trip EXV steps in history.', 'Repeated AL02 resets without proving water flow and glycol mix risk freezing and splitting evaporator tubes.'],
+  'MT-HPR': ['Compare physical high gauge against MicroTech readout and compute Condenser Approach (SCT − CWL); >3–4 K points straight to condenser water flow, tower, or scale.', 'Don’t jump straight to venting refrigerant on older water-cooled chillers—70% of high-head trips are condenser fouling or tower faults.'],
+  'MT-OIL': ['Check true net oil delta-P vs suction/discharge, verify sump heater operation (rule out refrigerant dilution foam), and inspect oil filter ΔP plus lube solenoid.', 'MicroTech locks out remote BMS reset on low oil for a reason—blind resets scuff bearings fast.'],
+  'MT-FLO': ['Check pump amps and waterside ΔP across evaporator, bleed high-point air, and flush Y-strainer before blaming a sticky paddle or dirty flow switch.', 'Extending flow-switch delay or jumping terminals masks pump cavitation and airlocks—inviting tube freeze-ups.'],
+  'P1': ['Controller may now run on COn/COF fixed timer cycle! Isolate power, inspect P1 plug corrosion, verify true room air temp, and test NTC resistance vs chart.', 'Don’t treat P1 as a harmless display glitch—fixed-timer failover can freeze chilled produce overnight or lose box temp.'],
+  'P2': ['Inspect evaporator coil for ice build-up; check P2 waterproof plug and lead where heaters may have melted or shorted the probe.', 'With P2 faulted, defrost falls back to max duration MdF—leaving either heavy residual ice or wild box temperature swings.'],
+  'HA': ['Hold off stripping gear—ask store staff about hot product loads or propped doors, then check coil frost/fan rotation inside and condensing/pump-down outside.', 'Never mask HA by raising ALU limits or extending ALd alarm delays—stock spoils silently while alarms stay mute.'],
+  'A1': ['Pull S3 return / S4 supply / S5 defrost probe temps and last defrost timestamp; check case honeycombing blocked by stock, jammed night blinds, or starved EEV.', 'Good rack suction pressure doesn’t clear a case fault—blocked air curtains or reversed fans spoil stock locally.'],
+  'E29': ['Isolate power, check AK-CC55 sensor plugs, compare S3 vs S4 temps, confirm probe type config (Pt1000 vs NTC), and inspect for rodent/broom damage.', 'Verify Pt1000 vs NTC 10k before swapping Danfoss probes—mixing types throws readings off by tens of degrees.'],
+  'EK-LP': ['Fit mechanical gauge to verify true suction pressure; check LLSV coil energization, iced evaporator/stalled fans, and frosted filter drier.', 'Never wind a mechanical LP cutout down into vacuum—air and moisture pulled through shaft seals cause ice blockages.'],
+};
+
+export const OEM_ALARMS: OemAlarmSpec[] = RAW_OEM_ALARMS.map((al) => ({
+  ...al,
+  enFirstCheck30s: ALARM_EN[al.code]?.[0] ?? al.firstCheck30s,
+  enTrapWarning: ALARM_EN[al.code]?.[1] ?? al.trapWarning,
+}));

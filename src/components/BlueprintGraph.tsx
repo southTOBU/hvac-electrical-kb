@@ -1,17 +1,18 @@
-import React, { useMemo, useState } from 'react';
+import type React from 'react';
+import { useMemo, useState } from 'react';
 import {
   Background,
   Controls,
-  Edge,
+  type Edge,
   MarkerType,
   MiniMap,
-  Node,
+  type Node,
   ReactFlow,
 } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
 import { ArrowRight, CheckCircle2, Network } from 'lucide-react';
-import { DOMAINS, filterKpsByTrack, KP_BY_ID, KP_LIST } from '../data/contentStore';
-import { KnowledgePoint, TrackFilter } from '../types';
+import { articles, DOMAINS, filterKpsByTrack, KP_BY_ID, KP_LIST } from '../data/contentStore';
+import { useLanguage } from '../language';
+import type { KnowledgePoint, TrackFilter } from '../types';
 
 interface BlueprintGraphProps {
   selectedKpId: string;
@@ -28,7 +29,11 @@ export const BlueprintGraph: React.FC<BlueprintGraphProps> = ({
   onFocusKp,
   onOpenKpArticle,
 }) => {
+  const { zh, pick } = useLanguage();
   const [domainFilter, setDomainFilter] = useState<string>('mind');
+  const titleOf = (kp: KnowledgePoint) => (zh ? kp.title : articles[kp.id]?.english?.title ?? kp.title);
+  const summaryOf = (kp: KnowledgePoint) => (zh ? kp.summary : articles[kp.id]?.english?.summary ?? kp.summary);
+  const domainOf = (kp: KnowledgePoint) => (zh ? kp.domainTitle : articles[kp.id]?.english?.domainTitle ?? kp.domainTitle);
 
   const visibleKps = useMemo(() => {
     const base = filterKpsByTrack(KP_LIST, trackFilter);
@@ -38,8 +43,8 @@ export const BlueprintGraph: React.FC<BlueprintGraphProps> = ({
     for (const id of inDom) {
       const k = KP_BY_ID[id];
       if (!k) continue;
-      k.prereqs.forEach((p) => expanded.add(p));
-      k.dependents.forEach((d) => expanded.add(d));
+      for (const p of k.prereqs) expanded.add(p);
+      for (const d of k.dependents) expanded.add(d);
     }
     return KP_LIST.filter((k) => expanded.has(k.id));
   }, [domainFilter, trackFilter]);
@@ -75,7 +80,7 @@ export const BlueprintGraph: React.FC<BlueprintGraphProps> = ({
                     {isDone ? '✓' : isS ? 'S' : ''}
                   </span>
                 </div>
-                <div className="rf-kp-title">{kp.title}</div>
+                <div className="rf-kp-title">{zh ? kp.title : articles[kp.id]?.english?.title ?? kp.title}</div>
               </div>
             ),
           },
@@ -129,16 +134,23 @@ export const BlueprintGraph: React.FC<BlueprintGraphProps> = ({
     }
 
     return { nodes: rfNodes, edges: rfEdges };
-  }, [visibleKps, selectedKpId, readKps]);
+  }, [visibleKps, selectedKpId, readKps, zh]);
 
-  const activeKp = KP_BY_ID[selectedKpId] ?? visibleKps[0] ?? KP_LIST[0];
+  const activeKp = visibleKps.find(k => k.id === selectedKpId) ?? visibleKps[0];
+  const DOMAIN_SHORT_EN: Record<string, string> = {
+    safe: 'Safe & MEN', meter: 'Instruments', mind: 'Triage Mindset', ts: 'Fault Trees',
+    fund: 'Fundamentals', prot: 'Protection', motor: 'Motors', comp: 'Compressors',
+    ctrl: 'Control Gear', draw: 'Schematics', inv: 'VSDs', sens: 'Sensors & Bus',
+    bas: 'BMS Controls', ref: 'Refrigeration', craft: 'Pipework', chiller: 'Chillers & Water',
+    coldchain: 'Cold Chain',
+  };
 
   return (
     <div className="atlas-page">
       <div className="atlas-bar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Network size={16} className="icon-accent" />
-          <strong>全库前置依赖与因果图谱（React Flow）</strong>
+          <strong>{pick('Select any topic to inspect prerequisites and downstream unlocks', '选择知识点，查看先修和后续课程')}</strong>
         </div>
         <div className="pill-row" style={{ margin: 0 }}>
           <button
@@ -146,7 +158,7 @@ export const BlueprintGraph: React.FC<BlueprintGraphProps> = ({
             className={`filter-pill ${domainFilter === 'all' ? 'active' : ''}`}
             onClick={() => setDomainFilter('all')}
           >
-            全库 ({KP_LIST.length})
+            {pick(`All (${KP_LIST.length})`, `全库 (${KP_LIST.length})`)}
           </button>
           {DOMAINS.map((d) => (
             <button
@@ -155,7 +167,7 @@ export const BlueprintGraph: React.FC<BlueprintGraphProps> = ({
               className={`filter-pill ${domainFilter === d.id ? 'active' : ''}`}
               onClick={() => setDomainFilter(d.id)}
             >
-              {d.title}
+              {zh ? d.title : DOMAIN_SHORT_EN[d.id] ?? d.title}
             </button>
           ))}
         </div>
@@ -164,6 +176,7 @@ export const BlueprintGraph: React.FC<BlueprintGraphProps> = ({
       <div className="atlas-split">
         <div className="atlas-canvas-host">
           <ReactFlow
+            key={domainFilter}
             nodes={nodes}
             edges={edges}
             fitView
@@ -190,37 +203,37 @@ export const BlueprintGraph: React.FC<BlueprintGraphProps> = ({
         {activeKp && (
           <aside className="atlas-inspector">
             <div className="mono" style={{ fontSize: 12, color: 'var(--cobalt)', fontWeight: 700 }}>
-              {activeKp.id} · {activeKp.domainTitle}
+              {activeKp.id} · {domainOf(activeKp)}
             </div>
-            <h3 style={{ margin: '6px 0 8px', fontSize: 18 }}>{activeKp.title}</h3>
+            <h3 style={{ margin: '6px 0 8px', fontSize: 18 }}>{titleOf(activeKp)}</h3>
             <p style={{ margin: '0 0 12px', fontSize: 13.5, color: 'var(--ink-2)' }}>
-              {activeKp.summary}
+              {summaryOf(activeKp)}
             </p>
             {activeKp.bilingualTerms.length > 0 && (
               <div className="term-chip-row" style={{ marginBottom: 12 }}>
                 {activeKp.bilingualTerms.map((t) => (
                   <span key={t} className="term-chip mono">
-                    {t}
+                    {zh ? t : t.split(/[（(]|[\u4e00-\u9fff]/)[0]?.trim() || t}
                   </span>
                 ))}
               </div>
             )}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14, fontSize: 13 }}>
               <div>
-                <strong>前置依赖：</strong>
+                <strong>{pick('Prerequisites:', '前置依赖：')}</strong>
                 {activeKp.prereqs.length
-                  ? activeKp.prereqs.map((p) => KP_BY_ID[p]?.title || p).join('、')
-                  : '起点基础节点'}
+                  ? activeKp.prereqs.map((p) => KP_BY_ID[p] ? titleOf(KP_BY_ID[p]) : p).join(zh ? '、' : ', ')
+                  : pick('Entry foundation', '起点基础节点')}
               </div>
               <div>
-                <strong>后续解锁：</strong>
+                <strong>{pick('Unlocks:', '后续解锁：')}</strong>
                 {activeKp.dependents.length
-                  ? activeKp.dependents.slice(0, 5).map((d) => KP_BY_ID[d]?.title || d).join('、')
-                  : '终端实战应用'}
+                  ? activeKp.dependents.slice(0, 5).map((d) => KP_BY_ID[d] ? titleOf(KP_BY_ID[d]) : d).join(zh ? '、' : ', ')
+                  : pick('Terminal site application', '终端实战应用')}
               </div>
               {readKps.has(activeKp.id) && (
                 <div style={{ color: 'var(--emerald)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <CheckCircle2 size={14} /> 已标记掌握
+                  <CheckCircle2 size={14} /> {pick('Marked read', '已标记掌握')}
                 </div>
               )}
             </div>
@@ -230,7 +243,7 @@ export const BlueprintGraph: React.FC<BlueprintGraphProps> = ({
               style={{ width: '100%', justifyContent: 'center' }}
               onClick={() => onOpenKpArticle(activeKp.id)}
             >
-              进入同屏精读与联动实验台 <ArrowRight size={14} />
+              {pick('Open full topic & lab station', '进入同屏精读与联动实验台')} <ArrowRight size={14} />
             </button>
           </aside>
         )}

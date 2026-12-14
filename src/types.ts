@@ -3,7 +3,12 @@ export type SafetyLevel = 'none' | 'low' | 'high';
 export type TrackFilter = 'all' | 'cn-2027' | 'nz-2028';
 
 export type AppView =
+  | 'library'
+  | 'field'
+  | 'exam'
   | 'roadmap'
+  | 'reference'
+  | 'instruments'
   | 'casebook'
   | 'real-plant'
   | 'hardware-lab'
@@ -11,7 +16,6 @@ export type AppView =
   | 'triage-drills'
   | 'studio';
 
-export type BenchMode = 'thermo' | 'electrical' | 'half-split' | 'anatomy';
 
 export interface DomainSpec {
   id: string;
@@ -101,10 +105,12 @@ export interface TroubleshootingTree {
 }
 
 export interface SearchHit {
-  kind: 'kp' | 'ts' | 'alarm' | 'drill';
+  kind: 'kp' | 'ts' | 'case' | 'alarm' | 'drill' | 'lab' | 'photo';
   id: string;
   title: string;
+  enTitle?: string;
   subtitle: string;
+  enSubtitle?: string;
   snippet: string;
   domain?: string;
   score: number;

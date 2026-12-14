@@ -1,7 +1,9 @@
-import React from 'react';
+import { SchematicTarget } from './SchematicTarget';
+import type React from 'react';
 import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch';
 import { Eye, Maximize2, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
-import { PhotoHotspot, PhotoSceneMeta } from '../data/realPlantHotspots';
+import type { PhotoHotspot, PhotoSceneMeta } from '../data/realPlantHotspots';
+import { useLanguage } from '../language';
 
 export interface LivePhotoLampGlow {
   /** Center percentage [cx%, cy%] & radius % */
@@ -42,10 +44,10 @@ interface InteractivePhotoStageProps {
 }
 
 const TONE_COLOR: Record<NonNullable<PhotoHotspot['tone']>, string> = {
-  cobalt: '#2563EB',
-  emerald: '#10B981',
-  amber: '#F59E0B',
-  vermilion: '#EF4444',
+  cobalt: 'var(--diag-ctrl)',
+  emerald: 'var(--diag-earth)',
+  amber: 'var(--diag-amber)',
+  vermilion: 'var(--diag-live)',
 };
 
 export const InteractivePhotoStage: React.FC<InteractivePhotoStageProps> = ({
@@ -61,26 +63,29 @@ export const InteractivePhotoStage: React.FC<InteractivePhotoStageProps> = ({
   onSelect,
   onOpenLightbox,
 }) => {
+  const { zh, pick } = useLanguage();
   const activeHotspot =
     scene.hotspots.find((h) => h.id === hoveredId) ??
     scene.hotspots.find((h) => h.id === selectedId) ??
     null;
+  const sceneTitle = zh ? scene.title : scene.enTitle ?? scene.title;
+  const sceneSubtitle = zh ? scene.subtitle : scene.enSubtitle ?? scene.subtitle;
 
   return (
     <div className="ips-card">
       <div className="ips-hdr">
         <div className="ips-hdr-txt">
-          <strong className="ips-title">{scene.title}</strong>
-          <span className="ips-sub">{scene.subtitle}</span>
+          <strong className="ips-title">{sceneTitle}</strong>
+          <span className="ips-sub">{sceneSubtitle} · {pick('Overlaid wires & lamps are simulated, not live energy proof.', '叠线与灯态为模拟，不代表现场带电状态。')}</span>
         </div>
         {onOpenLightbox && (
           <button
             type="button"
-            className="bp-btn"
+            className="btn btn-sm"
             onClick={onOpenLightbox}
-            title="全屏原图检查"
+            title={pick('Inspect full-res original photo', '全屏原图检查')}
           >
-            <Maximize2 size={13} /> 全屏原图
+            <Maximize2 size={13} /> {pick('Full photo', '全屏原图')}
           </button>
         )}
       </div>
@@ -100,8 +105,8 @@ export const InteractivePhotoStage: React.FC<InteractivePhotoStageProps> = ({
                   type="button"
                   className="ips-zoom-btn"
                   onClick={() => zoomIn(0.4)}
-                  aria-label="放大"
-                  title="滚轮或点我放大看清线号"
+                  aria-label={pick('Zoom in', '放大')}
+                  title={pick('Scroll or click to inspect wire tags', '滚轮或点我放大看清线号')}
                 >
                   <ZoomIn size={13} />
                 </button>
@@ -109,7 +114,7 @@ export const InteractivePhotoStage: React.FC<InteractivePhotoStageProps> = ({
                   type="button"
                   className="ips-zoom-btn"
                   onClick={() => zoomOut(0.4)}
-                  aria-label="缩小"
+                  aria-label={pick('Zoom out', '缩小')}
                 >
                   <ZoomOut size={13} />
                 </button>
@@ -117,8 +122,8 @@ export const InteractivePhotoStage: React.FC<InteractivePhotoStageProps> = ({
                   type="button"
                   className="ips-zoom-btn"
                   onClick={() => resetTransform()}
-                  aria-label="重置视角"
-                  title="重置缩放"
+                  aria-label={pick('Reset zoom', '重置视角')}
+                  title={pick('Reset zoom', '重置缩放')}
                 >
                   <RotateCcw size={13} />
                 </button>
@@ -131,7 +136,7 @@ export const InteractivePhotoStage: React.FC<InteractivePhotoStageProps> = ({
                 <div className="ips-stage-inner">
                   <img
                     src={scene.src}
-                    alt={scene.title}
+                    alt={sceneTitle}
                     className="ips-base-img"
                     draggable={false}
                   />
@@ -141,8 +146,9 @@ export const InteractivePhotoStage: React.FC<InteractivePhotoStageProps> = ({
                     className="ips-svg-overlay"
                     viewBox="0 0 100 100"
                     preserveAspectRatio="none"
-                    aria-label={`${scene.title} 交互热区层`}
+                    aria-label={pick(`${sceneTitle} interactive hotspots`, `${scene.title} 交互热区层`)}
                   >
+                    <title>{pick('Field component pins and simulated status', '现场部件定位与模拟状态')}</title>
                     {/* Animated Current X-Ray Wires (for Soft Starter Bypass 95A vs 270A!) */}
                     {wireOverlays.map((w) => (
                       <g key={w.id}>
@@ -169,8 +175,8 @@ export const InteractivePhotoStage: React.FC<InteractivePhotoStageProps> = ({
                     ))}
 
                     {/* Live Physical Lamp / Relay Glow Dots Directly on Real Photo */}
-                    {liveGlows.map((g, idx) => (
-                      <g key={idx} pointerEvents="none">
+                    {liveGlows.map(g => (
+                      <g key={`${g.cx}:${g.cy}`} pointerEvents="none">
                         <circle cx={g.cx} cy={g.cy} r={g.r * 1.9} fill={g.color} fillOpacity={0.28} />
                         <circle
                           cx={g.cx}
@@ -193,28 +199,25 @@ export const InteractivePhotoStage: React.FC<InteractivePhotoStageProps> = ({
                       const isQuestTarget = questTargetId === hs.id;
                       const isDone = completedHotspotIds?.has(hs.id) ?? false;
                       const strokeCol = isQuestTarget
-                        ? '#F59E0B'
+                        ? 'var(--diag-amber)'
                         : TONE_COLOR[hs.tone ?? 'cobalt'];
                       const active = isHovered || isSelected || isLinked || isQuestTarget;
 
+                      const codeText = zh ? hs.code : hs.enCode ?? hs.code;
+                      const nameText = zh ? hs.name : hs.enName ?? hs.name;
+
                       return (
-                        <g
+                        <SchematicTarget
                           key={hs.id}
                           className="ips-hotspot-group"
-                          role="button"
-                          tabIndex={0}
-                          aria-label={`${hs.code} ${hs.name}`}
+                          data-hotspot={hs.id}
+                          aria-pressed={isSelected}
+                          aria-label={`${codeText} ${nameText}`}
                           onMouseEnter={() => onHover(hs.id)}
                           onMouseLeave={() => onHover(null)}
                           onClick={(e) => {
                             e.stopPropagation();
                             onSelect(hs);
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              onSelect(hs);
-                            }
                           }}
                         >
                           <rect
@@ -247,10 +250,10 @@ export const InteractivePhotoStage: React.FC<InteractivePhotoStageProps> = ({
                                 ? Math.min(96.5, y + h + 0.3)
                                 : Math.max(0.4, y - 3.1)
                             }
-                            width={Math.min(34, Math.max(10, hs.code.length * 1.9 + 2.8))}
+                            width={Math.min(34, Math.max(10, codeText.length * 1.9 + 2.8))}
                             height={3.0}
                             rx={0.6}
-                            fill={active ? strokeCol : 'rgba(9, 19, 31, 0.84)'}
+                            fill={active ? strokeCol : 'var(--scrim-deep)'}
                           />
                           <text
                             x={x + 1.0}
@@ -261,13 +264,13 @@ export const InteractivePhotoStage: React.FC<InteractivePhotoStageProps> = ({
                             }
                             fontSize={1.85}
                             fontWeight={700}
-                            fill="#ffffff"
+                            fill="var(--slate-ink)"
                             style={{ pointerEvents: 'none', userSelect: 'none' }}
                           >
                             {isDone ? '✓ ' : isQuestTarget ? '★ ' : ''}
-                            {hs.code}
+                            {codeText}
                           </text>
-                        </g>
+                        </SchematicTarget>
                       );
                     })}
                   </svg>
@@ -322,20 +325,21 @@ export const InteractivePhotoStage: React.FC<InteractivePhotoStageProps> = ({
         {activeHotspot ? (
           <>
             <div className="ips-hud-top">
-              <span className="mono ips-hud-code">{activeHotspot.code}</span>
-              <strong className="ips-hud-name">{activeHotspot.name}</strong>
-              <span className="mono ips-hud-layer">{activeHotspot.layerTag}</span>
-              {activeHotspot.actionHint && (
-                <span className="ips-hud-action">{activeHotspot.actionHint}</span>
+              <span className="mono ips-hud-code">{zh ? activeHotspot.code : activeHotspot.enCode ?? activeHotspot.code}</span>
+              <strong className="ips-hud-name">{zh ? activeHotspot.name : activeHotspot.enName ?? activeHotspot.name}</strong>
+              <span className="mono ips-hud-layer">{zh ? activeHotspot.layerTag : activeHotspot.enLayerTag ?? activeHotspot.layerTag}</span>
+              {(zh ? activeHotspot.actionHint : activeHotspot.enActionHint) && (
+                <span className="ips-hud-action">{zh ? activeHotspot.actionHint : activeHotspot.enActionHint}</span>
               )}
             </div>
-            <p className="ips-hud-one">{activeHotspot.oneLiner}</p>
-            <p className="ips-hud-detail">{activeHotspot.detailLine}</p>
+            <p className="ips-hud-one">{zh ? activeHotspot.oneLiner : activeHotspot.enOneLiner ?? activeHotspot.oneLiner}</p>
+            <p className="ips-hud-detail">{zh ? activeHotspot.detailLine : activeHotspot.enDetailLine ?? activeHotspot.detailLine}</p>
+            <a className="inline-ref" href={`#/studio/${activeHotspot.linkedKp}`}>{pick('Read topic for this point', '精读该点位原理')}</a>
           </>
         ) : (
           <div className="ips-hud-empty">
             <Eye size={14} />
-            <span>把鼠标移到照片上任意标框元件（或滚动缩放），这里立刻显示一句人话作用并点亮对侧联动部位。</span>
+            <span>{pick('Hover or click any pin on the photo (scroll to zoom) to inspect it and highlight linked items across views.', '把鼠标移到照片上任意标框元件（或滚动缩放），这里立刻显示一句人话作用并点亮对侧联动部位。')}</span>
           </div>
         )}
       </div>

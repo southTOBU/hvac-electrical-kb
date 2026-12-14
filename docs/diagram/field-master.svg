@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 430" role="img" aria-labelledby="caption">
+  <title id="caption">FIELD MASTER 信息架构：学习主线、现场速查与测量复盘</title>
+  <defs>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --text: white;
+        --text-muted: #94a3b8;
+        --arrow: #64748b;
+        --color-primary-fill: rgba(8,51,68,0.4);
+        --color-primary-stroke: #22d3ee;
+        --color-secondary-fill: rgba(6,78,59,0.4);
+        --color-secondary-stroke: #34d399;
+        --color-accent-fill: rgba(120,53,15,0.3);
+        --color-accent-stroke: #fbbf24;
+        --color-neutral-fill: rgba(30,41,59,0.5);
+        --color-neutral-stroke: #94a3b8;
+      }
+      text { font:600 12px 'JetBrains Mono','Noto Sans SC','Microsoft YaHei',sans-serif; fill:var(--text); text-anchor:middle }
+      .title { font-size:16px; text-anchor:start }
+      .note { fill:var(--text-muted); font-size:10px; font-weight:400 }
+      .library { fill:var(--color-neutral-fill); stroke:var(--color-neutral-stroke) }
+      .learn { fill:var(--color-primary-fill); stroke:var(--color-primary-stroke) }
+      .operate { fill:var(--color-accent-fill); stroke:var(--color-accent-stroke) }
+      .review { fill:var(--color-secondary-fill); stroke:var(--color-secondary-stroke) }
+      .link { stroke:var(--arrow); stroke-width:1.5; fill:none; marker-end:url(#tip) }
+    </style>
+    <marker id="tip" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto">
+      <path fill="var(--arrow)" d="M0 0L8 4 0 8Z"/>
+    </marker>
+  </defs>
+  <rect width="820" height="430" fill="var(--bg)"/>
+  <text x="30" y="43" class="title">FIELD MASTER　/　从报修现象到验收证据</text>
+  <path class="link" d="M210 109H250"/>
+  <path class="link" d="M410 149V169H145V189"/>
+  <path class="link" d="M410 149V189"/>
+  <path class="link" d="M410 169H675V189"/>
+  <path class="link" d="M145 270V290H410V310"/>
+  <path class="link" d="M410 270V310"/>
+  <path class="link" d="M675 270V290H410V310"/>
+  <rect x="30" y="69" width="180" height="80" rx="4" class="library"/>
+  <rect x="250" y="69" width="540" height="80" rx="4" class="learn"/>
+  <rect x="30" y="190" width="230" height="80" rx="4" class="operate"/>
+  <rect x="295" y="190" width="230" height="80" rx="4" class="operate"/>
+  <rect x="560" y="190" width="230" height="80" rx="4" class="operate"/>
+  <rect x="30" y="311" width="760" height="56" rx="4" class="review"/>
+  <text x="120" y="95">本地内容与模型</text>
+  <text x="120" y="115" class="note">Markdown / JSON / TypeScript</text>
+  <text x="120" y="133" class="note">分类表、前置关系、实验注册</text>
+  <text x="520" y="94">学习路径　/　安全与仪表 → 电与热 → 系统与部件 → 测量练习 → 现场交付</text>
+  <text x="520" y="115">现场速查　/　设备、现象、实验、安全、前置图谱</text>
+  <text x="520" y="134" class="note">精读库 116 篇　·　主线 81 篇　·　Ctrl + K 全局搜索</text>
+  <text x="145" y="215">测量挑战与物理直觉</text>
+  <text x="145" y="235" class="note">电路、水路、冷媒　/　3D 接触器</text>
+  <text x="145" y="252" class="note">选测点、改工况、保留同条件证据</text>
+  <text x="410" y="215">双表热力与实景机房</text>
+  <text x="410" y="235" class="note">6 种冷媒、真空回升、11 张现场图</text>
+  <text x="410" y="252" class="note">区分物性插值、趋势模型与情景快照</text>
+  <text x="675" y="215">案例卷宗与排故树</text>
+  <text x="675" y="235" class="note">30 宗合成工单　/　17 棵决策树</text>
+  <text x="675" y="252" class="note">先提出反证，再揭示读数与根因</text>
+  <text x="410" y="334">复测验收　/　安全边界、修复前后数据、停工升级、NZ 工单与口述训练</text>
+  <text x="410" y="353" class="note">复盘缺失证据，返回关联知识点　·　阅读与案例进度保存在本机浏览器</text>
+  <text x="410" y="397" class="note">训练分数不等于现场授权。原始讲义与照片保留，外部知识库导出为独立步骤。</text>
+</svg>

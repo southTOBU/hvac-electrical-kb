@@ -1,3 +1,5 @@
+import type { SourceId } from '../fieldSources';
+
 export type CaseMachineFamily =
   | 'chiller'
   | 'coldchain'
@@ -49,6 +51,7 @@ export interface FieldCaseStudy {
   difficulty: CaseDifficulty;
   /** Honest provenance tag per Harness Core Rules */
   provenance: string;
+  sources?: SourceId[];
   equipment: string;
   siteContext: string;
   /** Tags mapped to core skills so each skill repeats across 3+ cases */

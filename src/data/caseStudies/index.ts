@@ -1,21 +1,11 @@
 import type { FieldCaseStudy, CaseMachineFamily, CaseJobType } from './types';
-import { CHILLER_CASES } from './chillerCases';
-import { COLDCHAIN_CASES } from './coldchainCases';
-import { VRF_CASES } from './vrfCases';
-import { RTU_AHU_CASES } from './rtuAhuCases';
-import { ELEC_BMS_CASES } from './elecBmsCases';
-import { NZ_WORK_CASES } from './nzWorkCases';
 
 export * from './types';
 
-export const ALL_FIELD_CASES: FieldCaseStudy[] = [
-  ...CHILLER_CASES,
-  ...COLDCHAIN_CASES,
-  ...VRF_CASES,
-  ...RTU_AHU_CASES,
-  ...ELEC_BMS_CASES,
-  ...NZ_WORK_CASES,
-];
+const batches = import.meta.glob<Record<string, FieldCaseStudy[]>>('./*Cases.ts', { eager: true });
+export const ALL_FIELD_CASES: FieldCaseStudy[] = Object.values(batches)
+  .flatMap(batch => Object.values(batch).flat())
+  .sort((a, b) => a.caseNo.localeCompare(b.caseNo, 'en', { numeric: true }));
 
 const FAMILY_LABELS: { id: 'all' | CaseMachineFamily; label: string; short: string }[] = [
   { id: 'all', label: '全部实战案例', short: '全部' },

@@ -14,7 +14,7 @@ export const COLDCHAIN_CASES: FieldCaseStudy[] = [
     region: 'NZ',
     tier: 'Tier 1 原厂/大型承包商',
     difficulty: '中级实战 (85分必会)',
-    provenance: '高保真行业综合实录（基于新西兰商超冷链 R744/HFC 一线排故规范与真实故障样本提炼）',
+    provenance: '合成教学工单，非真实维修或验收记录。背景：新西兰商超冷链 R744/HFC 一线排故规范与典型故障场景。',
     equipment:
       'Bitzer 4EES-4Y 半封闭活塞风冷压缩冷凝机组 + Danfoss EVR 10 液管电磁阀（LLSV）+ TE 5 热力膨胀阀，冷媒 R448A，库温 0 ~ +2 °C',
     siteContext:
@@ -45,7 +45,7 @@ export const COLDCHAIN_CASES: FieldCaseStudy[] = [
       safetyFirst:
         '屋顶机械平台核查防坠护栏与安全带（Working at Heights），穿防滑钢头靴；确认 R448A（A1 不可燃、~5 K 滑移温差）回收钢瓶年检标及 80% 满充红线；开电箱前备妥个人 LOTO 挂锁与经校验验电笔。',
       fiveSenses30s:
-        '站在屋顶机旁掐秒表：压缩机启动抽气 18 秒切停，静置仅 27 秒又猛然重启，精准 45 秒一轮回（80 次/小时，远超比泽尔允许的 6~10 次/小时上限）；接触器铁芯烫手且散发轻微胶木焦味；最关键线索——库内已达 +0.8 °C、温控器制冷输出已灭，手背轻触液管电磁阀（LLSV）下游铜管却冰凉凝露，耳朵贴近阀体能清晰听见持续的“嘶嘶”节流气流声。',
+        '站在屋顶机旁掐秒表：压缩机启动抽气 18 秒切停，静置仅 27 秒又猛然重启，精准 45 秒一轮回（80 次/小时，远超比泽尔允许的 6~10 次/小时上限）；接触器铁芯烫手且散发轻微胶木焦味；最关键线索——库内已达 +0.8 °C、温控器制冷输出已灭，用温度探头核实液管电磁阀（LLSV）下游铜管却冰凉凝露，耳朵贴近阀体能清晰听见持续的“嘶嘶”节流气流声。',
       telemetry: [
         {
           label: '库温 / LLSV 线圈供电电压',
@@ -106,7 +106,7 @@ export const COLDCHAIN_CASES: FieldCaseStudy[] = [
         },
       ],
       bossMasterLogic:
-        'Pump-down 系统的吸气压力反弹排查只需记住“前门后门切割法”：先拔掉 LLSV 线圈插头彻底排除电气误送电，接着手摸+听诊 LLSV 阀后是否存在异常温降与嘶嘶声，最后趁压缩机抽空切停瞬间关紧储液器出口 King Valve。如果关死 King Valve 后吸气压力 5 分钟纹丝不动，铁证是前门 LLSV 内部串液（Passing）；若关死 King Valve 吸气压力照样飙升，则是后门压缩机排气阀片破损高压倒灌！',
+        'Pump-down 系统的吸气压力反弹排查只需记住“前门后门切割法”：先拔掉 LLSV 线圈插头彻底排除电气误送电，接着测温并核对声音记录 LLSV 阀后是否存在异常温降与嘶嘶声，最后趁压缩机抽空切停瞬间关紧储液器出口 King Valve。如果关死 King Valve 后吸气压力 5 分钟纹丝不动，铁证是前门 LLSV 内部串液（Passing）；若关死 King Valve 吸气压力照样飙升，则是后门压缩机排气阀片破损高压倒灌！',
     },
     stage4Verification: [
       {
@@ -206,7 +206,7 @@ Remedial Works Completed:
     region: 'NZ',
     tier: 'Tier 1 原厂/大型承包商',
     difficulty: '中级实战 (85分必会)',
-    provenance: '高保真行业综合实录（基于新西兰商超冷链 R744/HFC 一线排故规范与真实故障样本提炼）',
+    provenance: '合成教学工单，非真实维修或验收记录。背景：新西兰商超冷链 R744/HFC 一线排故规范与典型故障场景。',
     equipment:
       'Hussmann 3.75 m 冷冻海鲜风幕展示柜（R448A 并联分支，Danfoss AK-CC550 柜控，230 VAC 2×1100W 盘管电热管 + 450W 接水盘加热丝，16A / 30mA Type A RCBO）',
     siteContext:
@@ -399,7 +399,7 @@ Remedial Works & Commissioning:
     region: 'NZ',
     tier: 'Tier 1 原厂/大型承包商',
     difficulty: '大型综合 (100%+ 进阶)',
-    provenance: '高保真行业综合实录（基于新西兰商超冷链 R744/HFC 一线排故规范与真实故障样本提炼）',
+    provenance: '合成教学工单，非真实维修或验收记录。背景：新西兰商超冷链 R744/HFC 一线排故规范与典型故障场景。',
     equipment:
       'R744 (CO₂) 跨临界 Booster 并联机架（4×MT Bitzer 4FTE-30K + 2×LT 2JME-3K，Danfoss AK-PC 781A 机架控，CCMT 24 高压调节阀 HPV + CCMT 8 闪发气旁通阀 FGPV + 屋顶 V 型风冷气体冷却器 Gas Cooler）',
     siteContext:
@@ -427,9 +427,9 @@ Remedial Works & Commissioning:
     },
     stage2SiteSurvey: {
       safetyFirst:
-        '进入 CO₂ 机房前必须先核查门口固定式 CO₂ 报警仪读数（< 5000 ppm PEL）并随身佩戴个人便携式 CO₂ 气体检测仪；穿戴低温防冻手套与护目面罩；所有拟接表阀与充注软管必须为 **R744 专用 ≥ 130–140 bar 高压级**，严禁误接普通 60 bar HFC 歧管表！严记 CO₂ 三相点红线（4.17 barg / -56.6 °C）及“严禁在两道关闭阀门之间闷死液态 CO₂”的铁律。',
+        '先在安全区核对固定探测、通风、撤离路线与进场许可。职业暴露限值不是进场许可。报警、疑似泄漏或状态不明时不得进入，按预案撤离和报告。获准后仍须遵守个人监测和防护要求。分别核对各压力区额定值，禁止封闭液态 CO₂ 或擅自放压。',
       fiveSenses30s:
-        '进门不急着碰屏幕，先冲屋顶看气体冷却器（Gas Cooler）：6 台 EC 轴流风机 100% 满速呼啸，但迎风面翅片被周边工地灰尘、花粉与杨絮糊成了一层密不透风的灰色“毛毯”，出风口风量微弱且热浪滚烫！回到机房看 AK-PC 781A 实时曲线：高压侧在 74~98 barg 锯齿狂震，HPV（CCMT 24）在 18%~90% 猛抽，FGPV（闪发气旁通阀）已死顶 100% 全开仍压不住 45.2 barg 的 Flash Tank，4 台 MT 压缩机全速拉满吸气压力被迫抬至 31.5 barg，触发卖场 AK-SM 800A 负荷保护锁死冷柜化霜倒计时。',
+        '安全区远程趋势：高侧 74~98 barg，HPV 开度在 18%~90% 往复；FGPV 已到 100%，闪发桶仍升至 45.2 barg。MT 吸气升至 31.5 barg，冷柜进入 Defrost Hold。获准检查后发现气冷器迎风面严重积灰，六台风机满速而实际风量小。',
       telemetry: [
         {
           label: '环境温度 / 气冷器出口实测（Tgc_out）',
@@ -476,10 +476,10 @@ Remedial Works & Commissioning:
         },
         {
           id: 'opt-b',
-          text: '先切风界保散热（立刻用低压雾化水急救冲刷糊死的屋顶气冷器把 Tgc_out 从 38 °C 压回 31 °C，腰斩闪发气负荷），同步核查 Sgc 出口探头导热延迟与 HPV 上游滤网/步进线圈，再验证 FGPV 旁通与 Defrost Hold 释放。',
+          text: '立即升级压力告警，按本站应急程序控制风险，保留保护和远程趋势。确认安全后再核查气冷器端差、出口探头滞后和阀组反馈。',
           isBestFirstMove: true,
           bossFeedback:
-            '教科书级跨临界大师决策！在 CO₂ 跨临界区，Tgc_out 每涨 1 K 最优高压就跳升约 2.7 bar，闪发气比例更是陡增！先把气冷器端差从 9 K 救回 2 K，Flash Tank 压力立竿见影退出 48 bar 悬崖，再顺手解决干裂的探头硅脂和半堵的 HPV 滤网，一举根治猎振！',
+            '先控制风险，再判断高压目标是否随气冷器出口温度正常变化。温度与最优压力的关系取决于控制曲线；不能凭阀位振荡就换阀。',
         },
         {
           id: 'opt-c',
@@ -490,7 +490,7 @@ Remedial Works & Commissioning:
         },
       ],
       bossMasterLogic:
-        '跨临界 CO₂ Booster 的总开关永远长在屋顶气冷器出口（Tgc_out）！当脏堵让 Tgc_out 从 31 °C 飙升至 38 °C，一方面最优高压目标从 ~76.6 barg 猛跳到 ~95.5 barg，另一方面节流后进入闪发桶的**闪发气（Flash Gas）比例从 ~30% 暴涨至 > 48%**！巨量闪发气瞬间把 FGPV 顶满 100% 且塞满 4 台 MT 压缩机，导致中压桶冲向 45.2 bar、MT 吸气抬高并触发冷柜 Defrost Hold。而 Sgc 出口探头套管硅脂干裂带来的 45 秒感温滞后 + HPV 前滤网半堵压差，则是诱发 HPV 剧烈相位滞后猎振（Hunting）的帮凶！',
+        '本例出口温度由 31 升至 38 ℃，控制器目标由约 76.6 升至 95.5 barg。气冷器出口焓与闪发桶压力共同影响节流后的闪发比例。对照同负荷趋势、出口探头响应和滤网压差，区分散热问题与调节滞后。',
     },
     stage4Verification: [
       {
@@ -498,21 +498,21 @@ Remedial Works & Commissioning:
         instrument: '红外热像仪 + Testo 115i 贴壁温度夹（屋顶气冷器）',
         action: '检查屋顶 V 型气冷器翅片脏堵比例，并在气冷器总出口裸铜管紧贴实测 Tgc_out，与机房 AK-PC 屏幕 Sgc 示数横向对比。',
         observedReading: '迎风面 75% 翅片被杨絮灰毯封堵；实际出口铜管 +38.0 °C（环境 29.0 °C → 端差 9.0 K，严重超标！）；AK-PC 屏幕 Sgc 却滞后显示 +35.8 °C，拔出探头见套管内导热硅脂早已粉化干裂。',
-        deduction: '同时锁定两大元凶：气冷器严重脏堵制造了巨量闪发气，探头硅脂粉化制造了 45 秒感温相位滞后！',
+        deduction: '端差和探头延迟分别支持散热受阻与测温滞后；需分开复测，不能据此直接断定阀损坏。',
       },
       {
         stepNo: 2,
-        instrument: '低压水雾临时降温测试 + AK-PC 781A 实时趋势图',
-        action: '避开 EC 风机接线盒，对屋顶气冷器脏堵翅片表面施加温和雾化水辅助散热，连续观察 5 分钟热力响应。',
-        observedReading: '仅 4 分钟内 Tgc_out 从 38.0 °C 跌回 31.8 °C，目标最优高压从 96 barg 回落至 78 barg，Flash Tank 压力迅速由 45.2 barg 降至 39.4 barg 脱离 PSV 险境！',
-        deduction: '铁证验证：Flash Tank 逼近泄压阀的主凶就是气冷器散热瘫痪导致的闪发气井喷，绝非冷媒过充！',
+        instrument: '同负荷历史趋势与授权清洁后的复测记录',
+        action: '核对安全处置、隔离和原厂清洁记录，比较恢复运行前后的同负荷趋势，未获批准不得带电冲洗。',
+        observedReading: '对照两段稳定记录，Tgc_out 从 38.0 °C 降至 31.8 °C，高压目标从 96 降至 78 barg，闪发桶从 45.2 降至 39.4 barg。',
+        deduction: '改善散热后多项指标同步回落，支持散热受阻是主要因素，但不排除其他故障。',
       },
       {
         stepNo: 3,
-        instrument: '双通道贴壁测温 + Fluke 117 电阻档（HPV 及前置滤网）',
-        action: '检测 HPV（CCMT 24）上游高压不锈钢滤网前后温差以判别脏堵压降，并断电短测 CCMT 24 双极步进电机线圈阻值。',
-        observedReading: 'HPV 上游滤网前后存在 2.8 K 异常节流温降（证实局部杂物半堵）；CCMT 24 步进线圈 A-B 52.1 Ω、C-D 52.3 Ω，对地绝缘 > 500 MΩ（步进电机本体完好，省下高昂换阀费！）。',
-        deduction: '排除 HPV 阀门损坏，精准锁定“探头滞后 + 前置滤网半堵”共同导致 HPV 猎振。',
+        instrument: '配对温度记录、滤网压差趋势、授权离线线圈检测报告',
+        action: '比较同负荷滤网压差与历史基线，核对线圈检测报告和阀门响应。',
+        observedReading: '滤网两端温差 2.8 K，压差高于同流量清洁基线。两组线圈 52.1 Ω 与 52.3 Ω。',
+        deduction: '温差配合压差支持局部阻力偏高，线圈接近并不能证明机械行程正常。隔离检查后才确认滤网积污。',
       },
       {
         stepNo: 4,
@@ -526,16 +526,16 @@ Remedial Works & Commissioning:
       rootCauseFinal:
         '屋顶气体冷却器翅片被杨絮与工地粉尘堵塞 75%，造成 29 °C 盛夏工况下 Tgc_out 飙至 38.0 °C（端差 9.0 K），触发 CO₂ 跨临界闪发气量暴增压垮 FGPV 并将 Flash Tank 推至 45.2 bar 逼近 48 bar PSV；叠加 Sgc 出口探头导热硅脂干裂滞后与 HPV 上游滤网半堵，共同诱发 HPV 剧烈猎振及卖场冷柜 Defrost Hold。',
       partsAndTools: [
-        'R744 高压级（≥ 130 bar）专用检测歧管表与高压软管、便携式个人 CO₂ 报警仪、防冻低温手套与护目面罩',
+        '与对应压力区最高允许压力和工况匹配的 R744 专用工具、个人 CO₂ 检测仪及现场规定的防护用品',
         '中性翅片专用清洗剂（铝翅片友好）+ 低压宽扇面冲洗水枪（严禁高压水枪打倒铝片）+ 软毛刷',
         '高导热银基导热硅脂 + 闭孔橡塑保温管（Armaflex）+ 不锈钢扎带',
         'HPV 上游高压 Y 型过滤器备件滤网 + R744 高压垫片（预约夜间低负荷隔离清洗）',
       ],
       repairSteps: [
-        '先以低压水雾紧急稳压（使 Flash Tank 迅速脱离 45.2 bar 高危区）；随后逐组 LOTO 隔离屋顶 EC 风机供电，用软毛刷清除表层杨絮毛毡，喷涂中性翅片清洗剂浸泡 10 分钟后从内向外反向低压彻底冲净气冷器翅片。',
+        '立即升级并执行本站压力异常预案。确认许可、屋顶防护、能源隔离及原厂清洁要求后，由授权人员清洁气冷器。',
         '拆下气冷器总出口 Sgc 温度探头，清理套管内粉化干渣，涂抹足量新导热硅脂重新压紧安装，并用全新 Armaflex 保温层严密包覆防止屋顶热风干扰测量。',
         '复启全部 6 台 EC 风机并核查旋转方向与转速曲线，在 AK-PC 781A 上观察 P_gc、Tgc_out、HPV 与 FGPV 稳定收敛；核查 48 bar PSV 铅封完好无嘶嘶微漏。',
-        '就 HPV 上游半堵高压滤网制定当晚 23:00 闭店低负荷隔离工单（或切至备用旁通回路）：执行高压段隔离时，仅从顶部气相口缓慢向安全通风高空泄压并严格控制管内压力维持在三相点 6 barg 以上，严禁液相直排结干冰，也严禁在两闭阀间封闭液态 CO₂；取出清洗滤网复装后，经 40 bar OFN 试漏、抽空至 < 400 microns 并用气相 CO₂ 预充破三相点（> 7 barg）后再液相平衡投运！',
+        '滤网另开高压作业许可，按设备专用隔离、卸压与无残压验证程序由授权人员完成。记录积污情况、复装、检漏、恢复及复验结果；禁止带压拆卸或套用通用压力阈值。',
         '在 AK-SM 800A 核实全部 12 台生鲜冷柜退出 Defrost Hold、分批有序化霜且柜温回归合格区间，最后将气冷器夏季高频冲洗纳入 PM 预防维保计划。',
       ],
       acceptanceData: [
@@ -549,27 +549,27 @@ Asset: CO2 Transcritical Booster Pack (4x MT Bitzer / 2x LT Bitzer / Danfoss AK-
 Reported Fault: Flash Tank climbing to 45.2 barg (approaching 48 barg PSV), violent HPV hunting (18-90%), 12x MT cases stuck in Defrost Hold at 29°C summer ambient.
 
 Safety & Diagnostics:
-- Verified plantroom fixed CO2 monitor (<5000 ppm) and wore personal CO2 detector + cryo PPE. Observed strict R744 safety limits (triple point 4.17 barg / -56.6°C dry-ice hazard; >=130 bar rated tools only).
+- Checked alarms, ventilation, emergency arrangements and entry authorisation. Used personal CO2 monitoring and specified PPE. Exposure limits are not entry permits.
 - Rooftop Gas Cooler inspection revealed ~75% fin face choked with pollen/construction dust; actual Tgc_out measured 38.0°C at 29.0°C ambient (9.0 K approach vs 2.0 K spec), driving optimal HP target to ~95.5 barg and massive flash gas surge saturating FGPV at 100%.
 - Cross-checked AK-PC Sgc outlet probe: lagged -2.2 K (~45s response lag) due to dried thermal compound in thermowell, compounding HPV hunting; also detected 2.8 K ΔT across upstream HPV high-pressure strainer (CCMT 24 stepper coils tested healthy at 52.1/52.3 Ω).
 
 Remedial Works & Verification:
-1. Applied controlled emergency mist cooling to bring Flash Tank safely down from 45.2 to 39.4 barg immediately.
+1. Escalated the pressure alarm and followed the site emergency plan. Checked authorisation and isolation before remedial work.
 2. Isolated EC fans under LOTO and executed full counter-flow chemical & low-pressure wash of Gas Cooler coil.
-3. Cleaned Sgc probe pocket, applied fresh thermal compound, re-insulated pipework; zero sensor lag confirmed.
-4. Scheduled/executed controlled low-load isolation (vapour-bleed only, kept >6 barg above triple point during blowdown, vacuum <400 microns, vapour break >7 barg before liquid equalisation) to clear HPV upstream strainer.
+3. Restored sensor contact and insulation. Compared response with an independent probe.
+4. The authorised team confirmed fouling, serviced the strainer under a separate permit and recorded leak checks and recommissioning.
 5. Post-repair commissioning: Tgc_out 31.0°C (2.0 K approach), P_gc steady at 76.8 barg, HPV smooth at ~51%, Flash Tank rock-solid at 36.8 barg, FGPV settled to 44%. All 12 MT cases exited Defrost Hold cleanly. Recommended adding monthly summer gas cooler wash to PM schedule.`,
     },
     stage6PostMortem: {
       whatYouLearn: [
         '吃透跨临界 CO₂ 核心热力杠杆：Tgc_out 哪怕只多热 7 K（31→38 °C），闪发气量就足以把 FGPV 顶死 100% 并将 Flash Tank 推向泄压阀！',
         '学会看懂商超全局连锁报警：卖场 12 台冷柜卡死 Defrost Hold 并不是柜子全坏了，而是屋顶气冷器脏堵一路传导至 MT 吸气抬升触发的机架保护！',
-        '刻入骨髓的 R744 安全红线：三相点 5.18 bar abs（4.17 barg / -56.6 °C）绝不可液态直排、绝不把液态 CO₂ 锁死在两阀之间、抽空后必先气态充注升破 7 barg 再液态充注！',
+        'R744 三相点约 5.18 bar 绝压、−56.6 ℃。降压可能形成干冰堵塞，压力指示不能单独证明可拆卸。严禁困液，恢复须按经批准的专用程序。',
       ],
       rookieTrapToAvoid:
         '三大 CO₂ 禁忌：拿 60 bar 普通氟表去接 100 bar 高压管、见 Flash Tank 45 bar 就瞎开液阀放气结干冰、或者看 HPV 抖动就急着花大几千纽币换掉其实完全正常的 CCMT 步进阀！',
       gameRuleTakeaway:
-        'R744 跨临界中压桶告急先奔屋顶量 Tgc 端差：洗净气冷器+校好出口探头就能消掉八成危情；牢记三相点 5.18 bar 绝对压力红线，永远敬畏高压 CO₂！',
+        '先执行压力应急预案；获准后对比气冷器端差、独立温度和阀位趋势。不得把某一台控制器的压力曲线当成全部机组的标准。',
     },
   },
 
@@ -586,7 +586,7 @@ Remedial Works & Verification:
     region: 'CN',
     tier: 'Tier 2 优质区域工程商',
     difficulty: '中级实战 (85分必会)',
-    provenance: '高保真行业综合实录（基于新西兰商超冷链 R744/HFC 一线排故规范与真实故障样本提炼）',
+    provenance: '合成教学工单，非真实维修或验收记录。背景：新西兰商超冷链 R744/HFC 一线排故规范与典型故障场景。',
     equipment:
       '谷轮半封闭风冷压缩冷凝机组（R404A，-18 °C 冻库）+ Danfoss DML 163 液管干燥过滤器 + SGP 视液镜 + Danfoss TE 2 热力膨胀阀',
     siteContext:
@@ -610,13 +610,13 @@ Remedial Works & Verification:
       rawComplaint:
         '“冷库降温慢得急死人，拉了三个小时还卡在 -8.5 °C！我们厂电工上去看了视液镜，里面全是白花花的气泡直冒，低压表也跌到 0.9 bar 了，肯定漏氟缺雪种了！你带两瓶 R404A 过来赶紧直接补满，中午这批肉要出库！”',
       hiddenNoiseWarning:
-        '冷链维修界害惨最多新手的“视觉诈骗案”：低压低 + 视液镜冒泡 + 高过热度（22 K），在“缺氟”和“液管脏堵”上表象完全重合！如果你不测过冷度（SC = 8.0 K 偏高）也不摸干燥过滤器温差（ΔT = 7.5 K 且结白霜），听信甲方往里盲加 R404A，高压分分钟爆表跳机甚至损毁压缩机！',
+        '冷链维修界害惨最多新手的“视觉诈骗案”：低压低 + 视液镜冒泡 + 高过热度（22 K），在“缺氟”和“液管脏堵”上表象完全重合！如果你不测过冷度（SC = 8.0 K 偏高）也不测干燥过滤器温差（ΔT = 7.5 K 且结白霜），听信甲方往里盲加 R404A，高压分分钟爆表跳机甚至损毁压缩机！',
     },
     stage2SiteSurvey: {
       safetyFirst:
         '立即口头叫停现场电工准备接瓶加氟的动作；评估后续动火银焊风险：冻库保温板多为聚氨酯（PU）夹芯板，焊花极易引燃内部保温层阴燃！必须提前申请动火作业许可（Hot Work Permit）、清理易燃物、铺设防火毯并配备 2 具干粉灭火器与专人看火；回收与充注 R404A 全程戴护目镜与防冻手套。',
       fiveSenses30s:
-        '走到屋顶冷凝机组旁一眼便破案：液管干燥过滤器（位于视液镜上游）入口手摸微温（+6 °C），而过滤器出口螺母以及下游 10 cm 处的视液镜接头表面竟**凝结了一层清晰可见的白霜**！视液镜内气液两相剧烈翻滚，试湿环颜色已偏向黄绿（提示微水）；压缩机吸气腔壳体明显烫手，回气管干热无霜，运行电流低于额定值。',
+        '走到屋顶冷凝机组旁一眼便破案：液管干燥过滤器（位于视液镜上游）入口探头测温确认微温（+6 °C），而过滤器出口螺母以及下游 10 cm 处的视液镜接头表面竟**凝结了一层清晰可见的白霜**！视液镜内气液两相剧烈翻滚，试湿环颜色已偏向黄绿（提示微水）；压缩机吸气腔壳体明显烫手，回气管干热无霜，运行电流低于额定值。',
       telemetry: [
         {
           label: '冷库库温（设定 -18.0 °C）',
@@ -759,7 +759,7 @@ Remedial Works Completed:
         '工艺细节决定成败：拆堵塞/含水旧过滤器必须用割管器（防止明火把湿分子筛与残油烤爆或烧炭进管路），焊新件全程通 OFN 氮气，抽空压死 < 500 microns！',
       ],
       rookieTrapToAvoid:
-        '现场最惨烈的翻车就是听信客户“你看镜子冒泡快加氟”的催促，没量过冷度也没摸过滤器温差就直接灌雪种——最后高压爆表、浪费冷媒、还得花双倍时间全回收重干！',
+        '现场最惨烈的翻车就是听信客户“你看镜子冒泡快加氟”的催促，没量过冷度也没测过滤器温差就直接灌雪种——最后高压爆表、浪费冷媒、还得花双倍时间全回收重干！',
       gameRuleTakeaway:
         '见到视液镜冒泡手先别碰钢瓶：先算 SC 过冷度，再夹过滤器 ΔT！高 SH 配高 SC 是堵不是缺，拆完滤芯顺手必查 TXV 入口网！',
     },
@@ -778,7 +778,7 @@ Remedial Works Completed:
     region: 'NZ',
     tier: 'Tier 2 优质区域工程商',
     difficulty: '大型综合 (100%+ 进阶)',
-    provenance: '高保真行业综合实录（基于新西兰商超冷链 R744/HFC 一线排故规范与真实故障样本提炼）',
+    provenance: '合成教学工单，非真实维修或验收记录。背景：新西兰商超冷链 R744/HFC 一线排故规范与典型故障场景。',
     equipment:
       '3 台 Bitzer Ecoline 4DES-7Y 半封闭活塞并联机架（R448A 中温商超系统，Bitzer Delta-P II 电子油压差保护 OPS + 高效聚结式油分离器 + 低压储油器/OPR 压差阀 + 3 套机械浮球/TraxOil 油位调节器）',
     siteContext:
@@ -808,7 +808,7 @@ Remedial Works Completed:
       safetyFirst:
         '并联机架其余 2/3 号机仍在自动加卸载运行：严禁在未隔离前触碰 1 号机曲轴箱电加热带或排气管！先在机架控制器将 1 号机打至 OFF 锁定禁用，对其独立主断路器挂个人 LOTO 锁并做 Prove-Test-Prove 三步验电；拆卸油位调节器法兰前必须彻底关闭 1 号机吸排气截止阀与供油截止阀并确认曲轴箱表压已泄放回收至 0 barg，严防带压喷油伤眼！',
       fiveSenses30s:
-        '蹲在三台比泽尔压缩机前一字排开同时看三块视油镜——瞬间破译全局：1 号机曲轴箱视油镜彻底干空（0%），Bitzer Delta-P II 红色报警 LED 长亮锁定；紧邻的 2 号机视油镜却被翻泡浑浊的 POE 油完全淹过顶部（100% 满溢！）；3 号机油位安稳停在 1/2 中线。手背顺藤摸瓜：油分离器底部回油铜管烫手温热（+52.4 °C，油分正欢快往储油器回油）；低压储油器视镜液位 65% 饱满；而供往 1 号机油位调节器的细供油管阀前微温、进曲轴箱阀体后却一片冰凉！',
+        '蹲在三台比泽尔压缩机前一字排开同时看三块视油镜——瞬间破译全局：1 号机曲轴箱视油镜彻底干空（0%），Bitzer Delta-P II 红色报警 LED 长亮锁定；紧邻的 2 号机视油镜却被翻泡浑浊的 POE 油完全淹过顶部（100% 满溢！）；3 号机油位安稳停在 1/2 中线。沿管路查看温度记录：油分离器底部回油铜管烫手温热（+52.4 °C，油分正欢快往储油器回油）；低压储油器视镜液位 65% 饱满；而供往 1 号机油位调节器的细供油管阀前微温、进曲轴箱阀体后却一片冰凉！',
       telemetry: [
         {
           label: '1 号机油压差（Delta-P II 实测）',
@@ -858,7 +858,7 @@ Remedial Works Completed:
           text: '按并联油路“三级瀑布”定位：确认油分离器回油温热与储油器压差（1.4 bar）正常后，直切末端故障——隔离拆检 1 号机卡死的机械油位调节器/进油微滤网，并同步排查 2 号机油位调节器内漏常开与夜间吸气立管回油策略。',
           isBestFirstMove: true,
           bossFeedback:
-            '20 年商超并联大机架总监的黄金视野！前两级供油源（油分+储油器）经手摸压测双证无罪，三台机头却出现“一旱一涝一正常”的极端割裂，铁定是末端油位调节器一个卡死关门（1 号）、一个内漏常开（2 号）！同时顺查吸气立管 P 弯与低负荷回油提频，根治后患！',
+            '20 年商超并联大机架总监的黄金视野！前两级供油源（油分+储油器）经测温与压力双证无罪，三台机头却出现“一旱一涝一正常”的极端割裂，铁定是末端油位调节器一个卡死关门（1 号）、一个内漏常开（2 号）！同时顺查吸气立管 P 弯与低负荷回油提频，根治后患！',
         },
         {
           id: 'opt-c',
@@ -869,7 +869,7 @@ Remedial Works Completed:
         },
       ],
       bossMasterLogic:
-        '商超并联机架油路排故牢记 **“三级瀑布审计法”**：\n1. **第一级（油分离器）**：摸底部回油铜管是否持续温热（低于排气温 10~20 K），判断油分浮球有没有卡死不回油；\n2. **第二级（低压储油器 + OPR 压差阀）**：看储油器液位（40%~75%）并测压差（储油器压力比吸气总管高 1.0~1.5 bar），确认公共油源有粮又有劲；\n3. **第三级（各机头油位调节器）**：若前两级健康却出现“1 号空、2 号满、3 号稳”的分化，99% 是 1 号机调节器进油微滤网/浮球针阀被油泥卡死关闭、2 号机调节器阀座磨损内漏常开！切记严禁反复按 Delta-P II Reset，每次无油硬启都在疯狂拉伤曲轴连杆瓦！',
+        '商超并联机架油路排故牢记 **“三级瀑布审计法”**：\n1. **第一级（油分离器）**：核对回油管温度趋势与浮球动作记录，温差不能单独证明回油；\n2. **第二级（低压储油器 + OPR 压差阀）**：看储油器液位（40%~75%）并测压差（储油器压力比吸气总管高 1.0~1.5 bar），确认公共油源有粮又有劲；\n3. **第三级（各机头油位调节器）**：若前两级健康却出现“1 号空、2 号满、3 号稳”的分化，优先排查 1 号机调节器进油微滤网/浮球针阀被油泥卡死关闭、2 号机调节器阀座磨损内漏常开！切记严禁反复按 Delta-P II Reset，每次无油硬启都在疯狂拉伤曲轴连杆瓦！',
     },
     stage4Verification: [
       {
@@ -946,7 +946,7 @@ Remedial Works & Sign-Off:
     },
     stage6PostMortem: {
       whatYouLearn: [
-        '建立并联机架油路“三级瀑布”排故心法：先摸油分回油管温热 → 再查储油器液位与 OPR 压差（1.0~1.5 bar）→ 最后横向对比所有压缩机视油镜直锁末端油位调节器！',
+        '建立并联机架油路“三级瀑布”排故心法：先查油分回油管测温记录 → 再查储油器液位与 OPR 压差（1.0~1.5 bar）→ 最后横向对比所有压缩机视油镜直锁末端油位调节器！',
         '深刻警惕“过量油击（Overfill Oil Slugging）”与“缺油干磨”同样致命：2 号机满油淹顶起泡绝不能视而不见，必须同步治理内漏针阀并排出多余发泡油。',
         '学会在不让商超停店的前提下“交替隔离抢修”单台压缩机与油滤芯，并将低负荷夜间吸气立管流速与强制扫油参数纳入最终闭环。',
       ],

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>排故推演与决策拓扑 — FIELD MASTER v7</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-vellum text-ink font-body antialiased">
+  <div class="min-h-screen flex w-full">
+
+    <!-- Fixed 236px Braun Function Rail -->
+    <aside class="w-[236px] shrink-0 min-h-screen bg-vellum border-r border-ink/15 flex flex-col justify-between p-md">
+      <div class="flex flex-col gap-lg">
+        <div class="pb-md border-b border-ink/15 flex flex-col gap-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-title text-section text-ink tracking-tight">FIELD MASTER</span>
+            <span class="font-readout text-caption text-copper-ink bg-sunken px-xs py-[2px] rounded-tag border border-ink/15 tabular-nums">v7.0</span>
+          </div>
+          <p class="font-caption text-caption text-ink-3">商用暖通与制冷实战工作台</p>
+        </div>
+
+        <nav aria-label="主功能导航" class="flex flex-col gap-xs">
+          <a href="#" class="h-[36px] px-sm rounded-key flex items-center justify-between text-ink-2 hover:bg-sunken hover:text-ink transition-colors">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">route</span>
+              <span class="font-ui text-ui">通关路线</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">ROUTE</span>
+          </a>
+          <a href="#" class="h-[36px] px-sm rounded-key flex items-center justify-between text-ink-2 hover:bg-sunken hover:text-ink transition-colors">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_open</span>
+              <span class="font-ui text-ui">案例卷宗</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">CASES</span>
+          </a>
+          <a href="#" class="h-[36px] px-sm rounded-key flex items-center justify-between text-ink-2 hover:bg-sunken hover:text-ink transition-colors">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">speed</span>
+              <span class="font-ui text-ui">热力压焓台</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">THERMO</span>
+          </a>
+          <a href="#" class="h-[36px] px-sm rounded-key flex items-center justify-between text-ink-2 hover:bg-sunken hover:text-ink transition-colors">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">electric_meter</span>
+              <span class="font-ui text-ui">万用表实验台</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">BENCH</span>
+          </a>
+          <a href="#" aria-current="page" class="h-[36px] px-sm rounded-key flex items-center justify-between bg-sheet text-ink border border-ink/15 shadow-[0_1px_2px_rgba(16,19,23,0.08)]">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px] text-copper" aria-hidden="true">account_tree</span>
+              <span class="font-ui text-ui">排故决策拓扑</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">TREE</span>
+          </a>
+          <a href="#" class="h-[36px] px-sm rounded-key flex items-center justify-between text-ink-2 hover:bg-sunken hover:text-ink transition-colors">
+            <span class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">menu_book</span>
+              <span class="font-ui text-ui">精读手册</span>
+            </span>
+            <span class="font-readout text-micro text-ink-3">MANUAL</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-md border-t border-ink/15 flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-caption text-caption text-ink-3">声学反馈 Piezo</span>
+          <button type="button" class="inline-flex items-center gap-xs h-[26px] px-xs rounded-key bg-sheet border border-ink/20 text-ink-2 hover:text-ink">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">volume_off</span>
+            <span class="font-readout text-micro">MUTE</span>
+          </button>
+        </div>
+        <div class="flex items-center justify-between text-ink-3">
+          <span class="font-caption text-caption">当前工单</span>
+          <span class="font-readout text-caption text-ink tabular-nums">CASE-04 · 3/5</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 p-xl flex flex-col gap-lg max-w-[1204px]">
+
+      <!-- Ruled Title Block -->
+      <header class="pb-md border-b border-ink/20 flex items-baseline justify-between gap-md">
+        <div class="flex items-baseline gap-md flex-wrap">
+          <h1 class="font-display text-display-sm text-ink text-balance">排故推演与决策拓扑</h1>
+          <span class="font-label text-label text-ink-3">Troubleshooting Decision Topology &amp; Command Workbench</span>
+        </div>
+        <div class="flex items-center gap-sm">
+          <span class="font-readout text-caption text-ink-2 bg-sunken px-sm py-xs rounded-key border border-ink/15 tabular-nums">STEP 03 / 05</span>
+          <button
+            data-component-id="button-secondary"
+            data-component-type="button"
+            data-component-variant="secondary"
+            type="button"
+            class="inline-flex items-center justify-center h-[36px] px-[14px] rounded-key bg-sheet text-ink border border-ink/20 shadow-[0_1px_2px_rgba(16,19,23,0.08)] hover:bg-sunken transition-colors"
+          >
+            <span data-design-text-token="ui" class="font-ui text-ui">重置推演路径</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Case Picker Chips -->
+      <section aria-label="故障树案例选择" class="flex items-center justify-between gap-md pb-md border-b border-ink/15">
+        <div class="flex items-center gap-xs flex-wrap">
+          <span class="font-label text-label text-ink-2 mr-xs">排故树 Tree</span>
+          <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="inline-flex items-center h-[30px] px-sm rounded-key bg-ink text-vellum border border-ink">
+            <span data-design-text-token="label" class="font-label text-label tabular-nums">CASE-04 · 高压报警跳机 HP Trip</span>
+          </button>
+          <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="inline-flex items-center h-[30px] px-sm rounded-key bg-sheet text-ink border border-ink/20 hover:bg-sunken">
+            <span data-design-text-token="label" class="font-label text-label tabular-nums">CASE-07 · 压缩机不启动 No Start</span>
+          </button>
+          <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="inline-flex items-center h-[30px] px-sm rounded-key bg-sheet text-ink border border-ink/20 hover:bg-sunken">
+            <span data-design-text-token="label" class="font-label text-label tabular-nums">CASE-11 · 吸气带液结霜 Floodback</span>
+          </button>
+        </div>
+        <span class="font-caption text-caption text-iec-emerald">已验证 2 个前置节点</span>
+      </section>
+
+      <!-- Two-Column Live Diagnostic Bench -->
+      <section class="grid grid-cols-12 gap-lg items-stretch">
+
+        <!-- Left Column: Active Diagnostic Step Card (Job Card with 1.5px Ink Outline) -->
+        <div class="col-span-5 bg-sheet border-[1.5px] border-ink rounded-panel p-lg flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-md">
+            <!-- Step Heading (No Kicker Above) -->
+            <div class="flex items-baseline justify-between pb-sm border-b border-ink/15">
+              <h2 class="font-title text-heading text-ink">
+                <span class="font-readout text-copper mr-xs tabular-nums">03</span>测量冷凝器换热温差与过冷度
+              </h2>
+            </div>
+
+            <!-- Safety LOTO Tag -->
+            <div class="flex items-center gap-xs px-sm py-xs rounded-key bg-sunken border border-iec-vermilion/30 text-iec-vermilion">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">lock</span>
+              <span class="font-label text-label">LOTO 安全警示：高压带压运行，严禁直接拆卸压力开关阀芯</span>
+            </div>
+
+            <!-- Instrument Check Instruction -->
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center gap-xs">
+                <span class="material-symbols-outlined text-[16px] text-blueprint-blue" aria-hidden="true">build</span>
+                <span class="font-label text-label text-blueprint-blue">仪器实测指令 · Testo 550s + 管钳温度计</span>
+              </div>
+              <p class="font-body text-body text-ink-2">
+                实测高压表压 <span class="font-readout text-ink bg-sunken px-xs rounded-tag tabular-nums">31.8 barG</span> (饱和 <span class="font-readout text-ink tabular-nums">+52.4 °C</span>)，液管实测 <span class="font-readout text-ink tabular-nums">+41.2 °C</span>，冷凝器进出风/水温差 <span class="font-readout text-ink tabular-nums">ΔT = 2.1 K</span>（正常基准 5–8 K）。
+              </p>
+            </div>
+
+            <!-- Lock-In Decision Options (A / B / C Ruled Rows) -->
+            <div class="flex flex-col gap-xs pt-xs" role="radiogroup" aria-label="排故判定选项">
+              <button type="button" class="decision-opt text-left p-sm rounded-key bg-ink text-vellum border border-ink flex items-start gap-sm transition-colors">
+                <span class="font-readout text-ui font-bold shrink-0">A</span>
+                <span class="font-ui text-ui">冷凝器换热恶化（结垢或风机风量不足），导致高压饱和温度飙升</span>
+              </button>
+              <button type="button" class="decision-opt text-left p-sm rounded-key bg-vellum text-ink border border-ink/20 hover:bg-sunken flex items-start gap-sm transition-colors">
+                <span class="font-readout text-ui font-bold text-ink-3 shrink-0">B</span>
+                <span class="font-ui text-ui">电子膨胀阀开度过大，导致蒸发器过载引发高压跳机</span>
+              </button>
+              <button type="button" class="decision-opt text-left p-sm rounded-key bg-vellum text-ink border border-ink/20 hover:bg-sunken flex items-start gap-sm transition-colors">
+                <span class="font-readout text-ui font-bold text-ink-3 shrink-0">C</span>
+                <span class="font-ui text-ui">系统内混入大量不凝性气体（空气），需立即全系统放空抽真空</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Single Copper Primary Action -->
+          <div class="pt-md border-t border-ink/15 flex items-center justify-between gap-sm">
+            <button
+              data-component-id="button-secondary"
+              data-component-type="button"
+              data-component-variant="secondary"
+              type="button"
+              class="inline-flex items-center justify-center h-[36px] px-[14px] rounded-key bg-sheet text-ink border border-ink/20 hover:bg-sunken transition-colors"
+            >
+              <span data-design-text-token="ui" class="font-ui text-ui">揭晓读数</span>
+            </button>
+            <button
+              data-component-id="button-primary"
+              data-component-type="button"
+              data-component-variant="primary"
+              type="button"
+              class="inline-flex items-center justify-center h-[36px] px-[14px] rounded-key bg-copper text-sheet hover:bg-copper-ink transition-colors"
+            >
+              <span data-design-text-token="ui" class="font-ui text-ui">锁定这一刀</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Architectural Node-Graph Decision Tree Topology (React Flow Aesthetic) -->
+        <div class="col-span-7 bg-sheet border border-ink/20 rounded-panel p-lg flex flex-col justify-between gap-md">
+          <div class="flex items-center justify-between pb-sm border-b border-ink/15 gap-sm">
+            <div class="flex items-baseline gap-sm">
+              <h2 class="font-section text-section text-ink whitespace-nowrap">决策树拓扑图 Decision Topology</h2>
+              <span class="font-readout text-caption text-ink-3 whitespace-nowrap">CASE-04</span>
+            </div>
+            <div class="flex items-center gap-md shrink-0 whitespace-nowrap">
+              <span class="inline-flex items-center gap-xs font-caption text-caption text-iec-emerald">
+                <span class="w-2.5 h-2.5 rounded-pill bg-iec-emerald inline-block" aria-hidden="true"></span>已验证
+              </span>
+              <span class="inline-flex items-center gap-xs font-caption text-caption text-copper-ink">
+                <span class="w-2.5 h-2.5 rounded-pill bg-copper inline-block" aria-hidden="true"></span>当前激活路径
+              </span>
+              <span class="inline-flex items-center gap-xs font-caption text-caption text-ink-3">
+                <span class="w-2.5 h-2.5 rounded-pill bg-ink/25 inline-block" aria-hidden="true"></span>已排除分支
+              </span>
+            </div>
+          </div>
+
+          <!-- SVG Node-Graph Topology on Drafting Grid -->
+          <svg viewBox="0 0 680 460" class="w-full h-auto" role="img" aria-label="排故决策拓扑图：已验证绿色节点、当前激活铜色路径与已排除灰暗分支">
+            <defs>
+              <pattern id="vellum-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1" fill="rgba(26,28,31,0.12)" />
+              </pattern>
+            </defs>
+            <rect x="0" y="0" width="680" height="460" rx="4" fill="#F5F4EF" />
+            <rect x="0" y="0" width="680" height="460" rx="4" fill="url(#vellum-dots)" />
+
+            <!-- Edges: Visited (Emerald) -->
+            <path d="M 340,78 L 340,126" fill="none" stroke="#15803D" stroke-width="2.2" />
+            <!-- Edges: Energized Active Path (Copper) -->
+            <path d="M 340,192 L 340,218 L 210,218 L 210,244" fill="none" stroke="#C2541A" stroke-width="2.5" />
+            <circle cx="275" cy="218" r="4" fill="#C2541A" />
+            <!-- Edges: Active to Target (Copper Dashed) -->
+            <path d="M 210,320 L 210,368" fill="none" stroke="#C2541A" stroke-width="2" stroke-dasharray="5 4" />
+            <!-- Edges: Eliminated Branch (Dimmed) -->
+            <path d="M 340,192 L 340,218 L 490,218 L 490,244" fill="none" stroke="rgba(26,28,31,0.22)" stroke-width="1.5" stroke-dasharray="4 4" />
+
+            <!-- Node 01: Visited (Emerald) -->
+            <g>
+              <rect x="210" y="20" width="260" height="58" rx="4" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6" />
+              <text x="226" y="42" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#15803D">N-01 · 已验证 正常</text>
+              <text x="226" y="62" font-family="Archivo, sans-serif" font-size="13" font-weight="600" fill="#1A1C1F">高压开关手动复位与电源核查</text>
+            </g>
+
+            <!-- Node 02: Visited (Emerald) -->
+            <g>
+              <rect x="210" y="126" width="260" height="66" rx="4" fill="#FFFFFF" stroke="#15803D" stroke-width="1.6" />
+              <text x="226" y="148" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#15803D">N-02 · 398V / 28.4A 正常</text>
+              <text x="226" y="168" font-family="Archivo, sans-serif" font-size="13" font-weight="600" fill="#1A1C1F">测量压缩机三相电压与运行电流</text>
+            </g>
+
+            <!-- Node 03: Current Pulsing Decision Node (Copper) -->
+            <g>
+              <rect x="70" y="244" width="280" height="76" rx="4" fill="#FFFFFF" stroke="#C2541A" stroke-width="2.4" />
+              <circle cx="88" cy="264" r="4.5" fill="#C2541A" />
+              <text x="100" y="268" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#A8440F">N-03 · 当前决策节点 ACTIVE</text>
+              <text x="86" y="290" font-family="Archivo, sans-serif" font-size="13.5" font-weight="700" fill="#1A1C1F">冷凝器换热 ΔT 与过冷度 SC 判定</text>
+              <text x="86" y="308" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#44474D">HP 31.8 barG · ΔT 2.1 K</text>
+            </g>
+
+            <!-- Node 04: Eliminated Branch (Dimmed) -->
+            <g opacity="0.45">
+              <rect x="380" y="244" width="220" height="76" rx="4" fill="#FFFFFF" stroke="rgba(26,28,31,0.35)" stroke-width="1.2" />
+              <text x="396" y="268" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#686B71">N-04 · 已排除</text>
+              <text x="396" y="290" font-family="Archivo, sans-serif" font-size="13" font-weight="600" fill="#44474D">膨胀阀冰堵 / 供液不足</text>
+              <text x="396" y="308" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#686B71">SH 正常 · 非缺液工况</text>
+            </g>
+
+            <!-- Node 05: Target Remediation Node -->
+            <g>
+              <rect x="70" y="368" width="280" height="66" rx="4" fill="#FFFFFF" stroke="#1A1C1F" stroke-width="1.4" stroke-dasharray="4 3" />
+              <text x="86" y="390" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600" fill="#A8440F">N-05 · 下一步目标动作</text>
+              <text x="86" y="412" font-family="Archivo, sans-serif" font-size="13" font-weight="600" fill="#1A1C1F">清洗冷凝器翅片/水路并复测 HP</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const opts = document.querySelectorAll('.decision-opt');
+      opts.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          opts.forEach((o) => {
+            o.className = 'decision-opt text-left p-sm rounded-key bg-vellum text-ink border border-ink/20 hover:bg-sunken flex items-start gap-sm transition-colors';
+          });
+          opt.className = 'decision-opt text-left p-sm rounded-key bg-ink text-vellum border border-ink flex items-start gap-sm transition-colors';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

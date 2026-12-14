@@ -19,6 +19,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes('/node_modules/three/')) return 'assembly';
           if (id.includes('node_modules')) return 'vendor';
           if (id.includes('/content/kb/')) return 'kb-articles';
           if (id.includes('/content/questions/') || id.includes('/content/troubleshooting/')) {

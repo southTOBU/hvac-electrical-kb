@@ -1,11 +1,14 @@
 /**
  * Deterministic Commercial Refrigeration Thermodynamics & Fault Physics Engine
  * Pure TypeScript, zero external runtime dependencies.
- * Saturation pressures fitted via Antoine/Wagner correlations to ASHRAE/CoolProp tables
- * for R410A, R134a, R404A, R32, and R744 (CO2, including transcritical gas-cooler region).
+ * Saturation pressures interpolated from paired CoolProp bubble/dew isobars
+ * for R22, R410A, R134a, R404A, R32, and R744 (CO2, including transcritical gas-cooler region).
  */
 
-export type RefrigerantId = 'R410A' | 'R134a' | 'R404A' | 'R32' | 'R744';
+import { gas, properties } from './properties.ts';
+import { ptEdges } from './ptEdges.ts';
+
+export type RefrigerantId = 'R22' | 'R410A' | 'R134a' | 'R404A' | 'R32' | 'R744';
 
 export interface RefrigerantSpec {
   id: RefrigerantId;
@@ -17,25 +20,35 @@ export interface RefrigerantSpec {
   typicalApp: string;
   oilType: string;
   color: string;
-  // Antoine constants for log10(P_bar_abs) = A - B / (T_C + C)
-  antoine: [number, number, number];
   // Typical liquid/vapor enthalpy baseline for visual lg P-h dome (kJ/kg)
   hCrit: number;
   hLatent0C: number;
 }
 
 export const REFRIGERANTS: Record<RefrigerantId, RefrigerantSpec> = {
+  R22: {
+    id: 'R22',
+    name: 'R22（国内存量老水机 / 螺杆机 / 传统定频）',
+    safetyClass: 'A1',
+    glideK: 0.0,
+    criticalTempC: 96.145,
+    criticalPressureBarA: 49.9,
+    typicalApp: '国内存量水冷螺杆机（约克/顿汉布什/汉钟/国祥）、风冷模块与老式工业冷水机',
+    oilType: '矿物油（MO）/ 烷基苯油（AB，不强吸湿但忌混入 POE）',
+    color: '#16A34A',
+    hCrit: 305,
+    hLatent0C: 205,
+  },
   R410A: {
     id: 'R410A',
     name: 'R410A（商用 VRF / 模块机主力）',
     safetyClass: 'A1',
     glideK: 0.1,
-    criticalTempC: 71.4,
-    criticalPressureBarA: 49.0,
+    criticalTempC: 71.344,
+    criticalPressureBarA: 49.012,
     typicalApp: '大金 VRV / 美的 MDV / 风冷热泵模块机',
     oilType: 'POE 酯类油（强吸湿）',
     color: '#D9468F',
-    antoine: [4.5511, 957.88, 262.54],
     hCrit: 310,
     hLatent0C: 221,
   },
@@ -44,12 +57,11 @@ export const REFRIGERANTS: Record<RefrigerantId, RefrigerantSpec> = {
     name: 'R134a（水冷螺杆 / 离心大冷机主力）',
     safetyClass: 'A1',
     glideK: 0.0,
-    criticalTempC: 101.1,
-    criticalPressureBarA: 40.6,
+    criticalTempC: 101.062,
+    criticalPressureBarA: 40.59276,
     typicalApp: '开利 30XW/19XR / 约克 / 麦克维尔大型水冷机组',
     oilType: 'POE 酯类油',
     color: '#0EA5E9',
-    antoine: [4.3133, 941.29, 244.73],
     hCrit: 300,
     hLatent0C: 199,
   },
@@ -58,12 +70,11 @@ export const REFRIGERANTS: Record<RefrigerantId, RefrigerantSpec> = {
     name: 'R404A（商超低温冷库 / 并联机组）',
     safetyClass: 'A1',
     glideK: 0.7,
-    criticalTempC: 72.1,
-    criticalPressureBarA: 37.3,
+    criticalTempC: 72.12,
+    criticalPressureBarA: 37.348,
     typicalApp: '比泽尔/谷轮商超并联机组、-18℃ 冷冻库',
     oilType: 'POE 酯类油',
     color: '#EA580C',
-    antoine: [3.9645, 721.19, 226.80],
     hCrit: 295,
     hLatent0C: 166,
   },
@@ -72,12 +83,11 @@ export const REFRIGERANTS: Record<RefrigerantId, RefrigerantSpec> = {
     name: 'R32（A2L 微燃 · 澳新新一代主流）',
     safetyClass: 'A2L',
     glideK: 0.0,
-    criticalTempC: 78.1,
-    criticalPressureBarA: 57.8,
+    criticalTempC: 78.105,
+    criticalPressureBarA: 57.82645,
     typicalApp: '新西兰商用轻商分体、新一代 VRV 与热泵',
     oilType: 'POE / PVE 油（须防爆真空泵与回收机）',
     color: '#2563EB',
-    antoine: [4.6250, 991.14, 266.82],
     hCrit: 350,
     hLatent0C: 315,
   },
@@ -86,12 +96,11 @@ export const REFRIGERANTS: Record<RefrigerantId, RefrigerantSpec> = {
     name: 'R744 CO₂（新西兰商超跨临界杀手锏）',
     safetyClass: 'A1',
     glideK: 0.0,
-    criticalTempC: 31.1,
-    criticalPressureBarA: 73.8,
+    criticalTempC: 30.9782,
+    criticalPressureBarA: 73.77298,
     typicalApp: 'McAlpine Hussmann / 新西兰 22%+ 超市 Booster 跨临界并联机',
     oilType: 'PAG / 高压专用 POE 油',
     color: '#10B981',
-    antoine: [4.8833, 966.10, 289.19],
     hCrit: 335,
     hLatent0C: 231,
   },
@@ -99,23 +108,60 @@ export const REFRIGERANTS: Record<RefrigerantId, RefrigerantSpec> = {
 
 const ATM_BAR = 1.01325;
 
-/** Saturation pressure in bar gauge (barG) at temperature T (°C) */
-export function satPressureBarG(fluid: RefrigerantId, tempC: number): number {
-  const spec = REFRIGERANTS[fluid];
-  const clampedT = Math.min(tempC, spec.criticalTempC - 0.1);
-  const [A, B, C] = spec.antoine;
-  const pAbs = Math.pow(10, A - B / (clampedT + C));
-  return Math.max(-0.95, pAbs - ATM_BAR);
+function blend(a: number, b: number, fraction: number) {
+  return a + (b - a) * Math.max(0, Math.min(1, fraction));
+}
+
+function interpolate(axis: number[], values: number[], x: number) {
+  const upper = axis.findIndex(v => v >= x);
+  if (upper < 0) return values[values.length - 1];
+  if (!upper) return values[0];
+  return blend(values[upper - 1], values[upper], (x - axis[upper - 1]) / (axis[upper] - axis[upper - 1]));
+}
+
+function saturation(fluid: RefrigerantId, t: number, col: 0 | 1) {
+  const rows = properties[fluid];
+  const i = rows.findIndex(row => row[col] >= t);
+  if (i < 0) return rows[rows.length - 1];
+  if (!i) return rows[0];
+  const [a, b] = [rows[i - 1], rows[i]];
+  return a.map((v, k) => blend(v, b[k], (t - a[col]) / (b[col] - a[col])));
+}
+
+const offsets = [0, 5, 10, 20, 40, 60, 80, 100, 140, 200, 260];
+const enthalpies = (row: number[]) => [row[4], ...row.slice(9, 19)];
+
+function gasRow(p: number, quantity: 0 | 1) {
+  const row = Math.max(0, Math.min(22, Math.floor((p - 74) / 2)));
+  return gas[row][quantity].map((v, i) => blend(v, gas[row + 1][quantity][i], (p - 74) / 2 - row));
+}
+
+const ptTables = Object.fromEntries((Object.keys(properties) as RefrigerantId[]).map(fluid =>
+  [fluid, [...properties[fluid], ...ptEdges[fluid]].sort((a,b)=>a[2]-b[2])]
+)) as Record<RefrigerantId, number[][]>;
+
+// Do not extend the saturation line through a critical point or clip to an endpoint.
+function ptValue(fluid: RefrigerantId, x: number, from: number, to: number) {
+  const rows = ptTables[fluid];
+  const i = rows.findIndex(row => row[from] >= x - 1e-9);
+  if (i < 0 || x < rows[0][from] - 1e-9) return Number.NaN;
+  if (i === 0) return rows[0][to];
+  const a = rows[i-1], b = rows[i];
+  return blend(a[to], b[to], (x-a[from])/(b[from]-a[from]));
+}
+
+export function satPressureBarG(fluid: RefrigerantId, tempC: number, side: 'bubble' | 'dew' = 'bubble'): number {
+  return ptValue(fluid, tempC, side === 'dew' ? 1 : 0, 2) - ATM_BAR;
 }
 
 /** Inverse saturation temperature (°C) from gauge pressure (barG) */
-export function satTempFromBarG(fluid: RefrigerantId, pBarG: number): number {
-  const spec = REFRIGERANTS[fluid];
-  const pAbs = Math.max(0.15, pBarG + ATM_BAR);
-  if (pAbs >= spec.criticalPressureBarA) return spec.criticalTempC;
-  const [A, B, C] = spec.antoine;
-  const logP = Math.log10(pAbs);
-  return B / (A - logP) - C;
+export function satTempFromBarG(fluid: RefrigerantId, pBarG: number, side: 'bubble' | 'dew' = 'bubble'): number {
+  return ptValue(fluid, pBarG + ATM_BAR, 2, side === 'dew' ? 1 : 0);
+}
+
+export function chillerEnthalpy(evap: number, cond: number) {
+  // Synthetic R134a duty: 5 K suction superheat and 5 K liquid subcooling.
+  return { h1: saturation('R134a', evap, 1)[9], h4: saturation('R134a', cond, 0)[5] };
 }
 
 export type ThermoFaultId =
@@ -168,7 +214,7 @@ export const THERMO_FAULT_PRESETS: ThermoFaultPreset[] = [
     restrictionPct: 0,
     airContamPct: 0,
     masterVerdict: '经典三特征：低压低 + 过热度飙高（>12K） + 过冷度塌陷（<2K）！视液镜出现连续翻滚气泡，压缩机电流偏低但排气过热。',
-    firstAction: '严禁直接补氟！先用氮气保压 + 电子检漏查油迹找漏点，补焊抽真空至 <500 microns 后电子秤定量充注。',
+    firstAction: '不要凭低压直接补充冷媒。核对风水侧、历史充注量及泄漏证据；由授权人员按设备程序检漏、修复并复验。',
     linkedKp: 'ref.sh-sc-matrix',
   },
   {
@@ -181,8 +227,8 @@ export const THERMO_FAULT_PRESETS: ThermoFaultPreset[] = [
     evapFlowPct: 100,
     restrictionPct: 75,
     airContamPct: 0,
-    masterVerdict: '与缺氟的生死分水岭：同样是低压低 + 过热度极高，但冷媒全憋在冷凝器里导致【过冷度飙高（>10K）】！手摸干燥过滤器进温出凉（甚至结霜）一秒实锤！',
-    firstAction: '用点温枪/手摸干燥过滤器前后温差（>2K 即判脏堵），回收冷媒更换干燥过滤器与清洗 TXV 滤网。',
+    masterVerdict: '本例吸气过热度高，但上游过冷度并未塌陷。对比过滤器两端温差与同负荷压差，区分局部节流、供液不足和测温误差。',
+    firstAction: '用配对探头复测，交换探头排除偏差。对照压差与上游过冷度，避免仅按温差换件。不要徒手试温。',
     linkedKp: 'mind.five-senses-30s',
   },
   {
@@ -195,8 +241,8 @@ export const THERMO_FAULT_PRESETS: ThermoFaultPreset[] = [
     evapFlowPct: 100,
     restrictionPct: 0,
     airContamPct: 0,
-    masterVerdict: '排气高压狂飙、压缩机电流飙升、冷却水进出水温差反而变小，但【冷凝趋近温差 Approach 暴涨至 >7℃】——热量被水垢挡在铜管里传不出去！',
-    firstAction: '先确认冷却塔风机皮带与水泵 Y 滤正常，再用冷凝趋近温差锁定壳管结垢，安排机械通炮清洗。',
+    masterVerdict: '同负荷下冷凝压力和趋近温差一起升高，支持散热受阻。水温差还受流量与负荷影响，不能单凭高压判定结垢。',
+    firstAction: '对照冷却介质进出口温度、流量、负荷和探头偏差，再查换热面及不凝气。',
     linkedKp: 'chiller.approach-temp',
   },
   {
@@ -224,7 +270,7 @@ export const THERMO_FAULT_PRESETS: ThermoFaultPreset[] = [
     restrictionPct: 0,
     airContamPct: 0,
     masterVerdict: '排气高压飙高、压缩机电流偏高、【过冷度异常飙高（>11K）】而过热度偏低，系统在夏季高温午后极易跳高压保护。',
-    firstAction: '切勿对空排放！接回收机回收多余冷媒至带秤回收钢瓶，逐步回调至铭牌标准过冷度 4–7K。',
+    firstAction: '不得排放或仅按过冷度调整充注量。核对原厂目标、管长、储液器和实际称重记录，排除换热异常。',
     linkedKp: 'craft.recovery-charging',
   },
   {
@@ -237,8 +283,8 @@ export const THERMO_FAULT_PRESETS: ThermoFaultPreset[] = [
     evapFlowPct: 100,
     restrictionPct: 0,
     airContamPct: 75,
-    masterVerdict: '高压表针高频微颤、排气温度偏高；最铁证据是【停机彻底冷透后，实测高压对应饱和温度仍高出环境温度 >3℃】！',
-    firstAction: '整机停机冷透做静态饱和温差验真，确认后彻底回收旧冷媒、换干燥过滤器并双级泵抽至 <500 microns 重充。',
+    masterVerdict: '本题不凝气增加总压。高压偏高也可来自散热不足或过充，单靠运行读数不能唯一确定。',
+    firstAction: '只有已知冷媒、气液共存、充分均温且测点连通时才可比较静态压力与实际冷媒温度。先核对表计、组分和温度梯度。',
     linkedKp: 'ref.non-condensables',
   },
 ];
@@ -265,7 +311,7 @@ export interface ThermoSimOutput {
   liquidPipeTempC: number;
   dischargePipeTempC: number;
   superheatK: number;
-  subcoolingK: number;
+  subcoolingK: number | null;
   condApproachK: number;
   drierDeltaTK: number;
   ampsPctRla: number;
@@ -273,7 +319,7 @@ export interface ThermoSimOutput {
   cop: number;
   statusLevel: 'ok' | 'warn' | 'alarm';
   diagnosisHeadline: string;
-  // Normalized P-H polygon coordinates (0..100 X enthalpy, 0..100 Y log-pressure from bottom)
+  // Specific enthalpy (kJ/kg), refrigerant partial pressure (barA).
   phPoints: {
     p1: [number, number]; // Evaporator outlet (suction)
     p2: [number, number]; // Compressor discharge
@@ -283,6 +329,13 @@ export interface ThermoSimOutput {
 }
 
 export function solveThermoCycle(inp: ThermoSimInput): ThermoSimOutput {
+  const limit = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Number.isFinite(x) ? x : lo));
+  inp = {
+    fluid: inp.fluid, ambientTempC: limit(inp.ambientTempC, 18, 45),
+    chargePct: limit(inp.chargePct, 50, 140), evapFlowPct: limit(inp.evapFlowPct, 30, 120),
+    condFoulingPct: limit(inp.condFoulingPct, 0, 100), restrictionPct: limit(inp.restrictionPct, 0, 100),
+    airContamPct: limit(inp.airContamPct, 0, 100),
+  };
   const spec = REFRIGERANTS[inp.fluid];
   const chargeDelta = (inp.chargePct - 100) / 100; // -0.5 .. +0.4
   const foul = inp.condFoulingPct / 100;
@@ -316,18 +369,22 @@ export function solveThermoCycle(inp: ThermoSimInput): ThermoSimOutput {
     air * 6.0;
 
   const isTranscritical = inp.fluid === 'R744' && rawSct >= spec.criticalTempC;
-  const sctC = Number(Math.min(rawSct, isTranscritical ? 46 : spec.criticalTempC - 2.5).toFixed(1));
+  const table = properties[inp.fluid];
+  const upper = isTranscritical ? 60 : Math.min(spec.criticalTempC - 1, table[table.length - 1][0]);
+  const sctC = Number(Math.min(rawSct, upper).toFixed(1));
 
   // Pressures
-  const suctionBarG = Number(satPressureBarG(inp.fluid, sstC).toFixed(2));
+  const low = saturation(inp.fluid, sstC, 1);
+  const high = saturation(inp.fluid, sctC, 0);
+  const suctionBarG = Number((low[2] - ATM_BAR).toFixed(2));
   let dischargeBarG: number;
   if (isTranscritical) {
     // Transcritical CO2 optimal high-side pressure rises sharply with gas-cooler outlet temp (~78..108 barG)
-    dischargeBarG = Number((73.0 + (rawSct - 31.0) * 2.4 + air * 5.0).toFixed(2));
+    dischargeBarG = Number(Math.min(118, 76 + (rawSct - 31) * 2.4 + air * 5).toFixed(2));
   } else {
     // Non-condensable air adds Dalton partial pressure directly onto condenser gauge
     const airPartialBar = air * (inp.fluid === 'R410A' || inp.fluid === 'R32' ? 4.8 : 2.9);
-    dischargeBarG = Number((satPressureBarG(inp.fluid, sctC) + airPartialBar).toFixed(2));
+    dischargeBarG = Number((high[2] - ATM_BAR + airPartialBar).toFixed(2));
   }
 
   // Superheat (SH): rises on undercharge/restriction, crashes on low evap airflow/overcharge
@@ -343,7 +400,7 @@ export function solveThermoCycle(inp: ThermoSimInput): ThermoSimOutput {
   );
 
   // Subcooling (SC): drops on undercharge, rises sharply on restriction & overcharge
-  const subcoolingK = Number(
+  const subcoolingK = Number(Math.min(Math.max(0, sctC - inp.ambientTempC),
     Math.max(
       0.4,
       5.5 -
@@ -352,18 +409,14 @@ export function solveThermoCycle(inp: ThermoSimInput): ThermoSimOutput {
         rest * 11.5 -
         foul * 1.2 +
         air * 2.5
-    ).toFixed(1)
+    )).toFixed(1)
   );
 
   const suctionPipeTempC = Number((sstC + superheatK).toFixed(1));
-  const liquidPipeTempC = Number((sctC - subcoolingK).toFixed(1));
-  const compressionRatio = (dischargeBarG + ATM_BAR) / Math.max(0.5, suctionBarG + ATM_BAR);
-  const dischargePipeTempC = Number(
-    (sctC + 22 + (compressionRatio - 3) * 7.5 + Math.max(0, superheatK - 6.5) * 1.4 + air * 12).toFixed(1)
-  );
+  const liquidPipeTempC = isTranscritical ? sctC : Number((sctC - subcoolingK).toFixed(1));
 
   // Condenser Approach = effective condensing temp - cooling medium exit temp
-  const condApproachK = Number((2.2 + foul * 8.2 + air * 3.2).toFixed(1));
+  const condApproachK = isTranscritical ? Number((sctC - inp.ambientTempC).toFixed(1)) : Number((2.2 + foul * 8.2 + air * 3.2).toFixed(1));
   const drierDeltaTK = Number((0.2 + rest * 9.5).toFixed(1));
 
   // Compressor Amps % RLA
@@ -386,44 +439,54 @@ export function solveThermoCycle(inp: ThermoSimInput): ThermoSimOutput {
   const sightGlass: ThermoSimOutput['sightGlass'] =
     subcoolingK < 2.2 ? 'heavy-bubbles' : subcoolingK < 3.6 || rest > 0.55 ? 'flashing' : 'clear';
 
-  const cop = Number(
-    Math.max(1.4, Math.min(5.6, 4.3 - foul * 1.2 - Math.abs(chargeDelta) * 1.4 - rest * 1.5 - flowDeficit * 1.1 - air * 0.9)).toFixed(2)
-  );
+  const pHigh = isTranscritical ? dischargeBarG + ATM_BAR : high[2];
+  const h1 = interpolate(offsets, enthalpies(low), superheatK);
+  const s1 = interpolate(offsets, low.slice(19), superheatK);
+  const highH = isTranscritical ? gasRow(pHigh, 0) : enthalpies(high);
+  const highS = isTranscritical ? gasRow(pHigh, 1) : high.slice(19);
+  const highT = isTranscritical ? highH.map((_, i) => 30 + 2 * i) : offsets.map(x => high[1] + x);
+  const idealH = interpolate(highS, highH, s1);
+  const h2 = h1 + (idealH - h1) / 0.72;
+  const dischargePipeTempC = Number(interpolate(highH, highT, h2).toFixed(1));
+  const h3 = isTranscritical ? interpolate(highT, highH, sctC) :
+    interpolate([0, 5, 10, 20, 30], [high[3], ...high.slice(5, 9)], subcoolingK);
+  const cop = h2 > h1 ? Number(((h1 - h3) / (h2 - h1)).toFixed(2)) : 0;
 
   // Diagnosis headline & alert level
   let statusLevel: ThermoSimOutput['statusLevel'] = 'ok';
-  let diagnosisHeadline = '工况健康：SH (5–8K)、SC (4–7K)、冷凝趋近温差与电流均落在设计红线内。';
+  let diagnosisHeadline = '本模型未触发偏差提示。设备是否可运行还要核对原厂工况范围与保护状态。';
 
   if (superheatK < 2.5) {
     statusLevel = 'alarm';
-    diagnosisHeadline = '高危液击风险：吸气过热度过低（<2.5K），液态冷媒正冲回压缩机！立即查风量/化霜！';
+    diagnosisHeadline = '过热度偏低，有回液风险。先核实测点和风水侧，不能据此断言已发生液击。';
   } else if (drierDeltaTK > 3.0) {
     statusLevel = 'alarm';
-    diagnosisHeadline = '节流/过滤器脏堵：低压低 + 高过热度，但过冷度反而偏高，干燥过滤器前后出现明显冷热温差！';
+    diagnosisHeadline = '过滤器两端温差增大。对照压差、过热度和上游供液状态，排除探头偏差后再判断是否局部节流。';
   } else if (air > 0.35) {
     statusLevel = 'alarm';
-    diagnosisHeadline = '疑似不凝性气体（混入空气）：排气压与排气温度双高，建议停机冷透做静态 P-T 温差验真！';
+    diagnosisHeadline = '有不凝气分压，高侧总压不可直接反查泡点。显示的过冷度由模拟冷媒分压推算。';
   } else if (condApproachK > 5.5) {
     statusLevel = 'alarm';
-    diagnosisHeadline = '冷凝器结垢/散热极差：趋近温差 Approach 突破 5.5K 红线，高压与电流飙升！';
+    diagnosisHeadline = '冷凝趋近温差超过本题 5.5 K 参考线。检查散热条件，比较同一负荷和流量的基准。';
   } else if (superheatK > 11.5 && subcoolingK < 2.8) {
     statusLevel = 'alarm';
-    diagnosisHeadline = '典型缺冷媒泄漏：高过热度 + 低过冷度 + 视液镜冒泡 + 电流偏低，先查漏严禁直接补氟！';
-  } else if (subcoolingK > 9.5 && ampsPctRla > 96) {
+    diagnosisHeadline = '高过热度、低过冷度支持供液不足。核对负荷与泄漏证据，不凭这组读数直接补充冷媒。';
+  } else if (subcoolingK > 9.5) {
     statusLevel = 'warn';
-    diagnosisHeadline = '疑似冷媒过量充注：过冷度偏高、冷凝压力与电流偏大，需称重回收多余冷媒。';
+    diagnosisHeadline = '过冷度偏高。先区分过充、局部节流和测点偏差，不能据此直接减量。';
   } else if (superheatK > 9.5 || subcoolingK < 3.5 || condApproachK > 4.0) {
     statusLevel = 'warn';
     diagnosisHeadline = '参数轻度偏离基线：建议按“风/水 → 电 → 氟”三界顺序复测核查。';
   }
 
-  // Visual normalized P-H loop coordinates (X: 10..92 enthalpy, Y: 14..88 log pressure)
-  const yLow = Math.max(16, Math.min(46, 30 + (sstC - baseSst) * 0.9));
-  const yHigh = Math.max(54, Math.min(88, 66 + (sctC - (inp.ambientTempC + baseCondRise)) * 1.1 + air * 6));
-  const x3 = Math.max(18, Math.min(40, 32 - (subcoolingK - 5.5) * 0.85));
-  const x4 = x3; // Isenthalpic expansion (vertical drop!)
-  const x1 = Math.max(60, Math.min(84, 72 + (superheatK - 6.5) * 0.85));
-  const x2 = Math.min(93, x1 + 9 + (yHigh - yLow) * 0.14 + air * 3);
+  if (isTranscritical) {
+    diagnosisHeadline = '跨临界：高侧没有冷凝饱和温度或常规过冷度。核对气冷器出口温度、高侧控制目标与吸气过热度。';
+    statusLevel = rawSct > 48 || superheatK < 3 || drierDeltaTK > 3 || air > 0.35 ? 'alarm' : 'warn';
+  }
+  if (rawSct > upper) {
+    statusLevel = 'alarm';
+    diagnosisHeadline = `高侧超出训练表范围，按 ${upper} ℃ 边界显示。此处不能继续外推或据此诊断。`;
+  }
 
   return {
     isTranscritical,
@@ -437,7 +500,7 @@ export function solveThermoCycle(inp: ThermoSimInput): ThermoSimOutput {
     liquidPipeTempC,
     dischargePipeTempC,
     superheatK,
-    subcoolingK,
+    subcoolingK: isTranscritical ? null : subcoolingK,
     condApproachK,
     drierDeltaTK,
     ampsPctRla,
@@ -446,10 +509,7 @@ export function solveThermoCycle(inp: ThermoSimInput): ThermoSimOutput {
     statusLevel,
     diagnosisHeadline,
     phPoints: {
-      p1: [Number(x1.toFixed(1)), Number(yLow.toFixed(1))],
-      p2: [Number(x2.toFixed(1)), Number(yHigh.toFixed(1))],
-      p3: [Number(x3.toFixed(1)), Number(yHigh.toFixed(1))],
-      p4: [Number(x4.toFixed(1)), Number(yLow.toFixed(1))],
+      p1: [h1, low[2]], p2: [h2, pHigh], p3: [h3, pHigh], p4: [h3, low[2]],
     },
   };
 }
@@ -458,17 +518,11 @@ export function solveThermoCycle(inp: ThermoSimInput): ThermoSimOutput {
 export type VacuumDecayCase = 'tight' | 'moisture' | 'leak';
 
 export function getVacuumDecaySeries(mode: VacuumDecayCase): { min: number; microns: number }[] {
-  const mins = [0, 2, 4, 6, 8, 10, 12, 15];
-  if (mode === 'tight') {
-    const vals = [280, 325, 355, 372, 382, 388, 392, 395];
-    return mins.map((m, i) => ({ min: m, microns: vals[i] }));
-  }
-  if (mode === 'moisture') {
-    // Rises quickly then plateaus at water vapor pressure (~1200-1800 microns)
-    const vals = [340, 720, 1080, 1320, 1460, 1520, 1550, 1565];
-    return mins.map((m, i) => ({ min: m, microns: vals[i] }));
-  }
-  // Leak: keeps rising linearly toward atmosphere with no plateau
-  const vals = [360, 680, 1040, 1420, 1810, 2220, 2650, 3300];
-  return mins.map((m, i) => ({ min: m, microns: vals[i] }));
+  // Fixed volume: exponentially decaying desorption plus constant ingress Q/V.
+  const [start, released, tau, ingress] = {
+    tight: [280, 118, 4, 0], moisture: [340, 1260, 4.2, 0], leak: [360, 0, 1, 196],
+  }[mode];
+  return Array.from({ length: 16 }, (_, min) => ({
+    min, microns: Math.round(start + released * (1 - Math.exp(-min / tau)) + ingress * min),
+  }));
 }
