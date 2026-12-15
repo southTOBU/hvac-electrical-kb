@@ -1,0 +1,1536 @@
+{
+  "version": "2.0",
+  "coordinateSystem": "GLB local right-handed coordinates, Y up, camera on +Z looking toward -Z, relative units per instance",
+  "fieldConvention": "SfM input JPEG, top-left pixel origin, xyxy with exclusive max, projected from measured surface. Frame numbers refer to selected JPEG order, not source video indices.",
+  "regionConvention": "Normalized xywh from upper-left of atlas preview. Related camera presets show an exterior study context only.",
+  "instances": [
+    {
+      "id": "CH-B1-02",
+      "slug": "centrifugal",
+      "equipmentId": "HY-02",
+      "label": "离心式",
+      "brand": "Carrier",
+      "manufacturerModel": null,
+      "warning": "Trane CVGF 图示两级叶轮与齿轮传动。现场 Carrier 机组的级数、轴承与传动方式仍待型号资料确认。",
+      "metric": false,
+      "assets3d": [
+        {
+          "id": "glb",
+          "path": "centrifugal/centrifugal.glb",
+          "bytes": 60213344,
+          "sha256": "9148ee0b4841ec8c3440d41e7b69a478ae90d3c98861b6f6af477c65e1132637"
+        },
+        {
+          "id": "completion",
+          "path": "centrifugal/completion.glb",
+          "bytes": 9946760,
+          "sha256": "fb0b601a618e72a4a80b51c04511f63e0d49466b1d2219d9a2100b50ee0da6af"
+        },
+        {
+          "id": "viewer",
+          "path": "centrifugal/centrifugal_viewer.html",
+          "bytes": 40089271,
+          "sha256": "aba7fdded25d079521d5d87d98bed21916290d2c33866d9bcca08c809e79b63a"
+        },
+        {
+          "id": "observed",
+          "path": "centrifugal/centrifugal_observed.html",
+          "bytes": 39390565,
+          "sha256": "a36c85affb37036d4bc98fc65ab52d298f28edd7f6836240c2d5151e53e35d16"
+        },
+        {
+          "id": "ply",
+          "path": "centrifugal/centrifugal.ply",
+          "bytes": 305570764,
+          "sha256": "b02ddf2ba353f647c71961d4aa4268d1e570972789340d573c182f11dab572e6"
+        },
+        {
+          "id": "compressed",
+          "path": "centrifugal/centrifugal.compressed.ply",
+          "bytes": 75508577,
+          "sha256": "3e3c630208b45f313bdc87f0c4370c54aaefd4fb937600d46a21a101b510dd92"
+        },
+        {
+          "id": "sog",
+          "path": "centrifugal/centrifugal.sog",
+          "bytes": 26971204,
+          "sha256": "8b8f43620675e1df4d59c0874e0e501866fa8cf2bae4badc7ab28af4143ed525"
+        },
+        {
+          "id": "obj",
+          "path": "centrifugal/centrifugal.obj",
+          "bytes": 119236143,
+          "sha256": "3e4652d008f74f5b25c252375bff1e1161ee91e4cfed39bcde33da8f77da54af"
+        },
+        {
+          "id": "mtl",
+          "path": "centrifugal/centrifugal.mtl",
+          "bytes": 88,
+          "sha256": "6e2bdeae91792aad0441ee581ef986251a3a6b9227309fc5c9b608cc4d222e73"
+        },
+        {
+          "id": "texture",
+          "path": "centrifugal/centrifugal.png",
+          "bytes": 30610150,
+          "sha256": "07aec5e9888ead57b4352011d33437d49690affeeb52128fcb23ae9517087c75"
+        },
+        {
+          "id": "observed-ply",
+          "path": "centrifugal/centrifugal_observed.ply",
+          "bytes": 286578676,
+          "sha256": "a114f1591c608b9929f0f39e752408714934dd22c4be6234116c7b7838cb7999"
+        },
+        {
+          "id": "enhanced-glb",
+          "path": "centrifugal/centrifugal_enhanced.glb",
+          "bytes": 70159884,
+          "sha256": "1cd332a2772b73e9f4a3510a063b81f13cd123a3ee49d4a4da1d15caf25c65ab"
+        }
+      ],
+      "faces": 848086,
+      "cameraPresets": [
+        {
+          "id": "front",
+          "label": "正面",
+          "position": [
+            0.214,
+            0.07,
+            1.22
+          ],
+          "target": [
+            0.065,
+            0.016,
+            0
+          ],
+          "fov": 36
+        },
+        {
+          "id": "end",
+          "label": "端部",
+          "position": [
+            1.215,
+            0.133,
+            0.56
+          ],
+          "target": [
+            0.16,
+            0,
+            0
+          ],
+          "fov": 36
+        },
+        {
+          "id": "rear-view",
+          "label": "背面",
+          "position": [
+            0.21,
+            0.119,
+            -1.25
+          ],
+          "target": [
+            0.065,
+            0.016,
+            0
+          ],
+          "fov": 36
+        },
+        {
+          "id": "top",
+          "label": "俯视",
+          "position": [
+            0.065,
+            1.23,
+            0.2
+          ],
+          "target": [
+            0.065,
+            0,
+            0
+          ],
+          "fov": 36
+        },
+        {
+          "id": "shell",
+          "label": "上部机壳",
+          "position": [
+            -0.21108439043976687,
+            0.02671691259472357,
+            0.6619161641610892
+          ],
+          "target": [
+            -0.1330094829825788,
+            0.12424083345368861,
+            0.1468536498137083
+          ],
+          "fov": 36
+        },
+        {
+          "id": "cabinet",
+          "label": "显示面板",
+          "position": [
+            0.322027908968771,
+            0.06631705155963427,
+            0.5137906696791735
+          ],
+          "target": [
+            0.24931762441183725,
+            0.021197100013557606,
+            0.19140828105949498
+          ],
+          "fov": 36
+        },
+        {
+          "id": "connection",
+          "label": "左侧保温管",
+          "position": [
+            -0.49889004110061896,
+            0.08242718271081934,
+            0.597980887797797
+          ],
+          "target": [
+            -0.31710249968588383,
+            0.01695646632426438,
+            0.10819330620530966
+          ],
+          "fov": 36
+        },
+        {
+          "id": "vessel",
+          "label": "前侧筒体",
+          "position": [
+            0.03127646299497441,
+            0.007872132791759967,
+            0.7463423477958595
+          ],
+          "target": [
+            0.05307313293294533,
+            -0.04116452948751061,
+            0.1881270569517946
+          ],
+          "fov": 36
+        },
+        {
+          "id": "endcap",
+          "label": "右侧端部",
+          "position": [
+            1.0801582436135264,
+            0.041067313700237695,
+            0.10350644297535115
+          ],
+          "target": [
+            0.5171494893512578,
+            -0.0704348451939299,
+            0.03975370824194023
+          ],
+          "fov": 36
+        },
+        {
+          "id": "casting",
+          "label": "灰色铸件",
+          "position": [
+            0.15631866324041546,
+            0.08573360333847052,
+            0.5491201822061709
+          ],
+          "target": [
+            0.06304588093089257,
+            0.12198216931124845,
+            0.163189839339537
+          ],
+          "fov": 36
+        }
+      ],
+      "annotations": [
+        {
+          "id": "shell",
+          "presetId": "shell",
+          "label": "上部机壳",
+          "note": "沿深色包覆层向右看灰色铸件与弯管，再到剖面示例中找叶轮。现场未拍到叶轮或传动件。",
+          "evidence": "observed",
+          "anchor": [
+            -0.1330094829825788,
+            0.12424083345368861,
+            0.1468536498137083
+          ],
+          "surface": {
+            "node": 0,
+            "primitive": 0,
+            "face": 700644,
+            "barycentric": [
+              0.6200722214669792,
+              0.28011871836868857,
+              0.09980906016433218
+            ]
+          },
+          "field": {
+            "path": "web_media/centrifugal-shell.png",
+            "frame": "v4/frame_00029.jpg",
+            "frameSha256": "c8ba6d8f5c1c402eb73c524f5f73dde8a201aabaefca5fffaebfb391ba243e01",
+            "video": "4.mp4",
+            "size": [
+              2304,
+              1296
+            ],
+            "pixel": [
+              797.0519891837137,
+              324.18265346976784
+            ],
+            "crop": [
+              297,
+              43,
+              1297,
+              605
+            ],
+            "aligned": {
+              "path": "web_media/centrifugal-shell-aligned.jpg",
+              "position": [
+                -0.22014942924314498,
+                0.015393708307496427,
+                0.7217184979811422
+              ],
+              "target": [
+                -0.1330094829825788,
+                0.12424083345368861,
+                0.1468536498137083
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "aspect": 1.7777777777777777,
+              "fov": 15.336140767692399,
+              "size": [
+                1440,
+                810
+              ]
+            }
+          },
+          "regionIds": [
+            "cvgf-impellers",
+            "cvgf-bull-gear",
+            "cvgf-sump-pump"
+          ]
+        },
+        {
+          "id": "cabinet",
+          "presetId": "cabinet",
+          "label": "显示面板",
+          "note": "借面板位置确认观察方向。左方的蓝色机组标识可用于与图册中的现场编号比对。",
+          "evidence": "observed",
+          "anchor": [
+            0.24931762441183725,
+            0.021197100013557606,
+            0.19140828105949498
+          ],
+          "surface": {
+            "node": 0,
+            "primitive": 0,
+            "face": 748057,
+            "barycentric": [
+              0.5761998524222429,
+              0.17980238053043468,
+              0.24399776704732232
+            ]
+          },
+          "field": {
+            "path": "web_media/centrifugal-cabinet.png",
+            "frame": "v3/frame_00016.jpg",
+            "frameSha256": "050808f290f4e524170fdf8f860b5e899ce60247245d1b6d563486c76b5a6378",
+            "video": "3.mp4",
+            "size": [
+              2304,
+              1296
+            ],
+            "pixel": [
+              1063.0770309410714,
+              800.0201169543218
+            ],
+            "crop": [
+              683,
+              586,
+              1443,
+              1014
+            ],
+            "aligned": {
+              "path": "web_media/centrifugal-cabinet-aligned.jpg",
+              "position": [
+                0.3512688360660626,
+                0.08446234175938692,
+                0.6434389028076986
+              ],
+              "target": [
+                0.24931762441183725,
+                0.021197100013557606,
+                0.19140828105949498
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "aspect": 1.7777777777777777,
+              "fov": 19.741285692275593,
+              "size": [
+                1440,
+                810
+              ]
+            }
+          },
+          "regionIds": []
+        },
+        {
+          "id": "connection",
+          "presetId": "connection",
+          "label": "左侧保温管",
+          "note": "沿银色外护层观察弯头和水平接管。高光会随视角改变，虚化的切边是采集范围边界。",
+          "evidence": "observed",
+          "anchor": [
+            -0.31710249968588383,
+            0.01695646632426438,
+            0.10819330620530966
+          ],
+          "surface": {
+            "node": 0,
+            "primitive": 0,
+            "face": 497206,
+            "barycentric": [
+              0.4343543833733622,
+              0.3786648948974737,
+              0.18698072172916413
+            ]
+          },
+          "field": {
+            "path": "web_media/centrifugal-connection.png",
+            "frame": "v3/frame_00048.jpg",
+            "frameSha256": "ef2923421f82e209203e904c827083882e050c500d6ced6c473e0160de0e5584",
+            "video": "3.mp4",
+            "size": [
+              2304,
+              1296
+            ],
+            "pixel": [
+              1004.8472888464472,
+              1081.689968670278
+            ],
+            "crop": [
+              505,
+              734,
+              1505,
+              1296
+            ],
+            "aligned": {
+              "path": "web_media/centrifugal-connection-aligned.jpg",
+              "position": [
+                -0.4541584113506086,
+                0.06631710265758897,
+                0.47746109537723525
+              ],
+              "target": [
+                -0.31710249968588383,
+                0.01695646632426438,
+                0.10819330620530966
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "aspect": 1.7777777777777777,
+              "fov": 10.208401357140849,
+              "size": [
+                1440,
+                810
+              ]
+            }
+          },
+          "regionIds": []
+        },
+        {
+          "id": "vessel",
+          "presetId": "vessel",
+          "label": "前侧筒体",
+          "note": "注意深色包覆层和前方标签的相对位置。到流程图辨认示例中的换热器、导叶和经济器。",
+          "evidence": "observed",
+          "anchor": [
+            0.05307313293294533,
+            -0.04116452948751061,
+            0.1881270569517946
+          ],
+          "surface": {
+            "node": 0,
+            "primitive": 0,
+            "face": 616679,
+            "barycentric": [
+              0.41468054966358026,
+              0.14725977284341796,
+              0.4380596774930018
+            ]
+          },
+          "field": {
+            "path": "web_media/centrifugal-vessel.png",
+            "frame": "v4/frame_00021.jpg",
+            "frameSha256": "aa1e1766ef20b535a8113c5a7fce3979ab9f459dbb95a981a9e9d0f82c74fce4",
+            "video": "4.mp4",
+            "size": [
+              2304,
+              1296
+            ],
+            "pixel": [
+              1105.219262231823,
+              804.3747680796158
+            ],
+            "crop": [
+              605,
+              523,
+              1605,
+              1085
+            ],
+            "aligned": {
+              "path": "web_media/centrifugal-vessel-aligned.jpg",
+              "position": [
+                0.028646395650110325,
+                0.013789079028449367,
+                0.81369868305399
+              ],
+              "target": [
+                0.05307313293294533,
+                -0.04116452948751061,
+                0.1881270569517946
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "aspect": 1.7777777777777777,
+              "fov": 19.741285692275593,
+              "size": [
+                1440,
+                810
+              ]
+            }
+          },
+          "regionIds": [
+            "cvgf-inlet-vanes",
+            "cvgf-economizer"
+          ]
+        },
+        {
+          "id": "endcap",
+          "presetId": "endcap",
+          "label": "右侧端部",
+          "note": "对照端板和筒体的连接界面。实拍仅显示外表，端盖内的水路分隔不能从这里判断。",
+          "evidence": "observed",
+          "anchor": [
+            0.5171494893512578,
+            -0.0704348451939299,
+            0.03975370824194023
+          ],
+          "surface": {
+            "node": 0,
+            "primitive": 0,
+            "face": 60868,
+            "barycentric": [
+              0.19493726727086713,
+              0.45345995000619305,
+              0.35160278272293977
+            ]
+          },
+          "field": {
+            "path": "web_media/centrifugal-endcap.png",
+            "frame": "v4/frame_00163.jpg",
+            "frameSha256": "f4934be05b2cfecbb630b1e6a077bcb255a66bd0d985d4a34164b1ed09cc86c5",
+            "video": "4.mp4",
+            "size": [
+              2304,
+              1296
+            ],
+            "pixel": [
+              1166.2537476240127,
+              878.5264474047165
+            ],
+            "crop": [
+              666,
+              598,
+              1666,
+              1160
+            ],
+            "aligned": {
+              "path": "web_media/centrifugal-endcap-aligned.jpg",
+              "position": [
+                0.9669570523160763,
+                0.018648164577775746,
+                0.09068801792306401
+              ],
+              "target": [
+                0.5171494893512578,
+                -0.0704348451939299,
+                0.03975370824194023
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "aspect": 1.7777777777777777,
+              "fov": 19.741285692275593,
+              "size": [
+                1440,
+                810
+              ]
+            }
+          },
+          "regionIds": []
+        },
+        {
+          "id": "casting",
+          "presetId": "casting",
+          "label": "灰色铸件",
+          "note": "在包覆层与弯管之间找壳体接缝。油路图可用于学习同类机组的润滑路径，油泵和油冷却器在此没有实拍锚点。",
+          "evidence": "observed",
+          "anchor": [
+            0.06304588093089257,
+            0.12198216931124845,
+            0.163189839339537
+          ],
+          "surface": {
+            "node": 0,
+            "primitive": 0,
+            "face": 557966,
+            "barycentric": [
+              0.4957678906715689,
+              0.023269339074790972,
+              0.4809627702536401
+            ]
+          },
+          "field": {
+            "path": "web_media/centrifugal-casting.png",
+            "frame": "v3/frame_00022.jpg",
+            "frameSha256": "5a63a443f2252fd8907173acb815cc6864d69d8b39309e5aab00167921bd46b6",
+            "video": "3.mp4",
+            "size": [
+              2304,
+              1296
+            ],
+            "pixel": [
+              733.6479231085764,
+              400.3602678180059
+            ],
+            "crop": [
+              354,
+              186,
+              1114,
+              614
+            ],
+            "aligned": {
+              "path": "web_media/centrifugal-casting-aligned.jpg",
+              "position": [
+                0.17955117394211428,
+                0.07670476152597729,
+                0.6452482336993227
+              ],
+              "target": [
+                0.06304588093089257,
+                0.12198216931124845,
+                0.163189839339537
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "aspect": 1.7777777777777777,
+              "fov": 19.741285692275593,
+              "size": [
+                1440,
+                810
+              ]
+            }
+          },
+          "regionIds": [
+            "cvgf-oil-pump-symbol",
+            "cvgf-oil-cooler"
+          ]
+        },
+        {
+          "id": "cvgf-impellers",
+          "label": "两级叶轮",
+          "assetId": "cent-cut",
+          "xywh": [
+            0.1805,
+            0.5121,
+            0.164,
+            0.1429
+          ],
+          "note": "沿图 6 左下方的吸入端找到两级叶轮。回看现场上部壳体，只能确定外观与相邻接口。",
+          "topic": "两级叶轮及入口导叶",
+          "presetId": "shell",
+          "evidence": "reference",
+          "anchor": null
+        },
+        {
+          "id": "cvgf-bull-gear",
+          "label": "大齿轮",
+          "assetId": "cent-cut",
+          "xywh": [
+            0.2923,
+            0.3971,
+            0.1461,
+            0.1321
+          ],
+          "note": "沿电机轴找到大齿轮，再看小齿轮轴如何通向叶轮。实拍无法据此推断传动结构。",
+          "topic": "传动齿轮与轴承",
+          "presetId": "shell",
+          "evidence": "reference",
+          "anchor": null
+        },
+        {
+          "id": "cvgf-sump-pump",
+          "label": "油池与油泵",
+          "assetId": "cent-cut",
+          "xywh": [
+            0.288,
+            0.6607,
+            0.293,
+            0.1607
+          ],
+          "note": "在剖面底部辨认油池和油泵，再切换到油路图查找同一个功能单元。",
+          "topic": "油泵/油池",
+          "presetId": "shell",
+          "evidence": "reference",
+          "anchor": null
+        },
+        {
+          "id": "cvgf-inlet-vanes",
+          "label": "入口导叶",
+          "assetId": "cent-p",
+          "xywh": [
+            0.8521,
+            0.2412,
+            0.0521,
+            0.0687
+          ],
+          "note": "查看 ST 1 入口右侧的导叶符号，顺着箭头追踪蒸发器出口到压缩机的路径。",
+          "topic": "两级叶轮及入口导叶",
+          "presetId": "vessel",
+          "evidence": "reference",
+          "anchor": null
+        },
+        {
+          "id": "cvgf-economizer",
+          "label": "经济器",
+          "assetId": "cent-p",
+          "xywh": [
+            0.3221,
+            0.5086,
+            0.1929,
+            0.1105
+          ],
+          "note": "在冷凝器和蒸发器之间找到经济器，沿上方支路追踪至两级压缩之间。",
+          "topic": "蒸发器及经济器",
+          "presetId": "vessel",
+          "evidence": "reference",
+          "anchor": null
+        },
+        {
+          "id": "cvgf-oil-pump-symbol",
+          "label": "油泵回路",
+          "assetId": "cent-oil",
+          "xywh": [
+            0.6942,
+            0.4229,
+            0.119,
+            0.0821
+          ],
+          "note": "从油池中的泵符号出发，沿黑色实线追踪到油冷却器。灰色虚线标示冷媒。",
+          "topic": "油泵/油池",
+          "presetId": "casting",
+          "evidence": "reference",
+          "anchor": null
+        },
+        {
+          "id": "cvgf-oil-cooler",
+          "label": "油冷却器",
+          "assetId": "cent-oil",
+          "xywh": [
+            0.4504,
+            0.255,
+            0.095,
+            0.04
+          ],
+          "note": "分辨油冷却器的两条介质路径，再沿实线向上找内部过滤器。",
+          "topic": "冷凝器与油冷却支路",
+          "presetId": "casting",
+          "evidence": "reference",
+          "anchor": null
+        }
+      ]
+    },
+    {
+      "id": "CH-B1-04",
+      "slug": "screw",
+      "equipmentId": "HY-03",
+      "label": "螺杆式",
+      "brand": "Carrier",
+      "manufacturerModel": null,
+      "warning": "剖面来自 BITZER CSW，阀件布局来自 Carrier 30HX。两份资料分别用于讲解结构与回路，现场机型仍待核实。",
+      "metric": false,
+      "assets3d": [
+        {
+          "id": "glb",
+          "path": "screw/screw.glb",
+          "bytes": 83059284,
+          "sha256": "85883d04c8df7f9cc3a55f1d91e217b4350676667e3f937363302e6300f1c10c"
+        },
+        {
+          "id": "completion",
+          "path": "screw/completion.glb",
+          "bytes": 8998292,
+          "sha256": "2a2b305ffbfc3762af5865a68c1b28c3f6f07676ef82fdaa1ef0e11e9f9b3036"
+        },
+        {
+          "id": "viewer",
+          "path": "screw/screw_viewer.html",
+          "bytes": 45824237,
+          "sha256": "18b023131b4f3b7b4b88353a86174c233dc102b555a8bdb125e2e89e5dbd5715"
+        },
+        {
+          "id": "observed",
+          "path": "screw/screw_observed.html",
+          "bytes": 45065943,
+          "sha256": "14d69c72d7885099031b2a6b72be2d5be598611ecfda9400182027feb715a63c"
+        },
+        {
+          "id": "ply",
+          "path": "screw/screw.ply",
+          "bytes": 383222044,
+          "sha256": "df30b6cde3595412f7a669724058aa6db8ad20038eb58f9856154a2a6c819d5a"
+        },
+        {
+          "id": "compressed",
+          "path": "screw/screw.compressed.ply",
+          "bytes": 94696343,
+          "sha256": "d99cc0f18fb6cdd61a34fdaabc037f4aebb0ac6b9e72e5a86dbe3699bd2ae1b8"
+        },
+        {
+          "id": "sog",
+          "path": "screw/screw.sog",
+          "bytes": 31272428,
+          "sha256": "2d2c1b1965c6e7964b4fe39537ebe6e1abc4ab8af87e33377c7c7ff1b790ec9a"
+        },
+        {
+          "id": "obj",
+          "path": "screw/screw.obj",
+          "bytes": 198855548,
+          "sha256": "5433914b9624503095e107afbc4f0e89b1819ce7d2a2f5d324ccdc181139184f"
+        },
+        {
+          "id": "mtl",
+          "path": "screw/screw.mtl",
+          "bytes": 76,
+          "sha256": "52c2bb68ca8a561e63955a87cb98fe7fedce86de17633f163c8e74e4198e830f"
+        },
+        {
+          "id": "texture",
+          "path": "screw/screw.png",
+          "bytes": 34492615,
+          "sha256": "e34b78aac2590fbee2cbe31c491d2b443d9e6174464e0984e2b99545902daa6d"
+        },
+        {
+          "id": "observed-ply",
+          "path": "screw/screw_observed.ply",
+          "bytes": 358362276,
+          "sha256": "3cae2b97675787ee13cda7e803fcb5911a14b840b053e8036db5163080519dcb"
+        },
+        {
+          "id": "enhanced-glb",
+          "path": "screw/screw_enhanced.glb",
+          "bytes": 92057356,
+          "sha256": "adea79d31dbd6fd1d832b2a285cad61e0e90540a19161b5287e1742ad0b49985"
+        }
+      ],
+      "faces": 1456477,
+      "cameraPresets": [
+        {
+          "id": "front",
+          "label": "正面",
+          "position": [
+            -0.155,
+            0.088,
+            1.25
+          ],
+          "target": [
+            0.065,
+            0.016,
+            0
+          ],
+          "fov": 36
+        },
+        {
+          "id": "end",
+          "label": "端部",
+          "position": [
+            1.215,
+            0.133,
+            0.56
+          ],
+          "target": [
+            0.16,
+            0,
+            0
+          ],
+          "fov": 36
+        },
+        {
+          "id": "rear-view",
+          "label": "背面",
+          "position": [
+            0.21,
+            0.119,
+            -1.25
+          ],
+          "target": [
+            0.065,
+            0.016,
+            0
+          ],
+          "fov": 36
+        },
+        {
+          "id": "top",
+          "label": "俯视",
+          "position": [
+            0.065,
+            1.23,
+            0.2
+          ],
+          "target": [
+            0.065,
+            0,
+            0
+          ],
+          "fov": 36
+        },
+        {
+          "id": "shell",
+          "label": "上部壳体",
+          "position": [
+            -0.275964259386528,
+            0.09861868507486936,
+            0.5627653715546262
+          ],
+          "target": [
+            -0.15757169552227762,
+            0.17119739360342637,
+            0.05943592487981039
+          ],
+          "fov": 36
+        },
+        {
+          "id": "cabinet",
+          "label": "控制柜",
+          "position": [
+            0.058241518960472694,
+            0.0672978262650106,
+            0.576177215195794
+          ],
+          "target": [
+            0.0960071066023892,
+            0.049996744340077295,
+            0.1279156476325158
+          ],
+          "fov": 36
+        },
+        {
+          "id": "copper",
+          "label": "铜管与板片组",
+          "position": [
+            -0.19857140141292756,
+            0.034935539948551204,
+            0.3784988704650839
+          ],
+          "target": [
+            -0.12756309162284102,
+            -0.008434528854988835,
+            0.08653850145461131
+          ],
+          "fov": 36
+        },
+        {
+          "id": "vessel",
+          "label": "下部筒体",
+          "position": [
+            0.387268205499852,
+            0.009860717482231829,
+            0.5755441899221215
+          ],
+          "target": [
+            0.3052825978838417,
+            -0.13178408276360662,
+            0.04824910108935979
+          ],
+          "fov": 36
+        },
+        {
+          "id": "endcap",
+          "label": "螺栓端盖",
+          "position": [
+            1.015340695592533,
+            0.10892689032746275,
+            0.10388183703745518
+          ],
+          "target": [
+            0.5975667573472403,
+            -0.1386641149470947,
+            -0.04779423434545036
+          ],
+          "fov": 36
+        },
+        {
+          "id": "rear",
+          "label": "背面横管",
+          "position": [
+            0.5720559305987459,
+            0.07048059199431617,
+            -0.5624684797576981
+          ],
+          "target": [
+            0.26100188526593554,
+            0.08635719282835452,
+            -0.18347334202101073
+          ],
+          "fov": 36
+        }
+      ],
+      "annotations": [
+        {
+          "id": "shell",
+          "presetId": "shell",
+          "label": "上部壳体",
+          "note": "沿灰色外壳找到与深色包覆层交界的法兰。切换剖面，辨认转子在示例压缩机中的位置。",
+          "evidence": "observed",
+          "anchor": [
+            -0.15757169552227762,
+            0.17119739360342637,
+            0.05943592487981039
+          ],
+          "surface": {
+            "node": 0,
+            "primitive": 0,
+            "face": 626539,
+            "barycentric": [
+              0.6647428763597876,
+              0.07478298002322722,
+              0.2604741436169852
+            ]
+          },
+          "field": {
+            "path": "web_media/screw-shell.png",
+            "frame": "v1/frame_00012.jpg",
+            "frameSha256": "c7993cd0c8ca9c070154e1deecb0e33a687495bcee506411a9f7976f7bda8d5f",
+            "video": "1.mp4",
+            "size": [
+              1296,
+              2304
+            ],
+            "pixel": [
+              622.9573873259491,
+              656.0677724031414
+            ],
+            "crop": [
+              123,
+              375,
+              1123,
+              937
+            ],
+            "aligned": {
+              "path": "web_media/screw-shell-aligned.jpg",
+              "position": [
+                -0.3151818040437743,
+                0.07457698304578247,
+                0.7294932842545312
+              ],
+              "target": [
+                -0.15757169552227762,
+                0.17119739360342637,
+                0.05943592487981039
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "aspect": 1.7777777777777777,
+              "fov": 18.77223492584876,
+              "size": [
+                1440,
+                810
+              ]
+            }
+          },
+          "regionIds": [
+            "csw-rotors",
+            "csw-bearings",
+            "csw-separation"
+          ]
+        },
+        {
+          "id": "cabinet",
+          "presetId": "cabinet",
+          "label": "控制柜",
+          "note": "以蓝色商标、门缝和把手为定位标志。画面中的机房编号只用于区分现场机组。",
+          "evidence": "observed",
+          "anchor": [
+            0.0960071066023892,
+            0.049996744340077295,
+            0.1279156476325158
+          ],
+          "surface": {
+            "node": 0,
+            "primitive": 0,
+            "face": 1111498,
+            "barycentric": [
+              0.4681969615524745,
+              0.0038455548986510214,
+              0.5279574835488745
+            ]
+          },
+          "field": {
+            "path": "web_media/screw-cabinet.png",
+            "frame": "v2/frame_00023.jpg",
+            "frameSha256": "39b6dfac2796900b31d6d9367a0b45454b38f23d0c6352333892bce7db717491",
+            "video": "2.mp4",
+            "size": [
+              1296,
+              2304
+            ],
+            "pixel": [
+              650.9537768816372,
+              996.5478063858346
+            ],
+            "crop": [
+              271,
+              783,
+              1031,
+              1211
+            ],
+            "aligned": {
+              "path": "web_media/screw-cabinet-aligned.jpg",
+              "position": [
+                0.04365197817896693,
+                0.07398155227243615,
+                0.7493488995015187
+              ],
+              "target": [
+                0.0960071066023892,
+                0.049996744340077295,
+                0.1279156476325158
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "aspect": 1.7777777777777777,
+              "fov": 19.741285692275593,
+              "size": [
+                1440,
+                810
+              ]
+            }
+          },
+          "regionIds": []
+        },
+        {
+          "id": "copper",
+          "presetId": "copper",
+          "label": "铜管与板片组",
+          "note": "沿铜管弯头追踪到板片组。参考图中有两种布置，现场的具体介质与用途还需核对。",
+          "evidence": "observed",
+          "anchor": [
+            -0.12756309162284102,
+            -0.008434528854988835,
+            0.08653850145461131
+          ],
+          "surface": {
+            "node": 0,
+            "primitive": 0,
+            "face": 1186791,
+            "barycentric": [
+              0.6608863347665292,
+              0.09621527029136169,
+              0.24289839494210902
+            ]
+          },
+          "field": {
+            "path": "web_media/screw-copper.png",
+            "frame": "v2/frame_00014.jpg",
+            "frameSha256": "2b58f8a49c04fffd29fad7f99c10bb425ec3405f1948c40f59db851842486ccc",
+            "video": "2.mp4",
+            "size": [
+              1296,
+              2304
+            ],
+            "pixel": [
+              348.6959435164151,
+              1150.5511419328716
+            ],
+            "crop": [
+              0,
+              937,
+              760,
+              1365
+            ],
+            "aligned": {
+              "path": "web_media/screw-copper-aligned.jpg",
+              "position": [
+                -0.26119434246932893,
+                0.07318403889642129,
+                0.6359816500636564
+              ],
+              "target": [
+                -0.12756309162284102,
+                -0.008434528854988835,
+                0.08653850145461131
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "aspect": 1.7777777777777777,
+              "fov": 10.208401357140849,
+              "size": [
+                1440,
+                810
+              ]
+            }
+          },
+          "regionIds": [
+            "30hx-exv",
+            "30hx-economizer"
+          ]
+        },
+        {
+          "id": "vessel",
+          "presetId": "vessel",
+          "label": "下部筒体",
+          "note": "观察下部浅色筒壳、支座及上方管路。外壳纹理不能提供内部换热管排列的信息。",
+          "evidence": "observed",
+          "anchor": [
+            0.3052825978838417,
+            -0.13178408276360662,
+            0.04824910108935979
+          ],
+          "surface": {
+            "node": 0,
+            "primitive": 0,
+            "face": 1363039,
+            "barycentric": [
+              0.15978804657955198,
+              0.3623915434386261,
+              0.4778204099818219
+            ]
+          },
+          "field": {
+            "path": "web_media/screw-vessel.png",
+            "frame": "v2/frame_00033.jpg",
+            "frameSha256": "0472c5c7592c463789f57df46d70d782911cb3f2fb793a4146744c1e45ec35f1",
+            "video": "2.mp4",
+            "size": [
+              1296,
+              2304
+            ],
+            "pixel": [
+              784.3692557928782,
+              1455.2771776157022
+            ],
+            "crop": [
+              284,
+              1174,
+              1284,
+              1736
+            ],
+            "aligned": {
+              "path": "web_media/screw-vessel-aligned.jpg",
+              "position": [
+                0.42473673649814125,
+                0.07459430601175411,
+                0.8165251737273547
+              ],
+              "target": [
+                0.3052825978838417,
+                -0.13178408276360662,
+                0.04824910108935979
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "aspect": 1.7777777777777777,
+              "fov": 15.336140767692399,
+              "size": [
+                1440,
+                810
+              ]
+            }
+          },
+          "regionIds": []
+        },
+        {
+          "id": "endcap",
+          "presetId": "endcap",
+          "label": "螺栓端盖",
+          "note": "对照上下两个圆形端盖，观察下方浅色端盖的周向紧固件。贴图中的螺栓可能比灰模清楚。",
+          "evidence": "observed",
+          "anchor": [
+            0.5975667573472403,
+            -0.1386641149470947,
+            -0.04779423434545036
+          ],
+          "surface": {
+            "node": 0,
+            "primitive": 0,
+            "face": 801194,
+            "barycentric": [
+              0.16967095543768318,
+              0.014303572988604647,
+              0.8160254715737122
+            ]
+          },
+          "field": {
+            "path": "web_media/screw-endcap.png",
+            "frame": "v1/frame_00067.jpg",
+            "frameSha256": "a6d2575dac14d33d07cb306e8ca43793c44eef644f3d0fed4583210670e3f98e",
+            "video": "1.mp4",
+            "size": [
+              1296,
+              2304
+            ],
+            "pixel": [
+              961.9853846008173,
+              1879.224660880448
+            ],
+            "crop": [
+              296,
+              1598,
+              1296,
+              2160
+            ],
+            "aligned": {
+              "path": "web_media/screw-endcap-aligned.jpg",
+              "position": [
+                0.9431402807455911,
+                0.06613778440985375,
+                0.07766891594860942
+              ],
+              "target": [
+                0.5975667573472403,
+                -0.1386641149470947,
+                -0.04779423434545036
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "aspect": 1.7777777777777777,
+              "fov": 9.217599919002579,
+              "size": [
+                1440,
+                810
+              ]
+            }
+          },
+          "regionIds": []
+        },
+        {
+          "id": "rear",
+          "presetId": "rear",
+          "label": "背面横管",
+          "note": "沿铜色横管向两边寻找弯头与下行段。被遮挡处的连通关系需要其他资料验证。",
+          "evidence": "observed",
+          "anchor": [
+            0.26100188526593554,
+            0.08635719282835452,
+            -0.18347334202101073
+          ],
+          "surface": {
+            "node": 0,
+            "primitive": 0,
+            "face": 1384407,
+            "barycentric": [
+              0.24841917479766729,
+              0.11688724063521742,
+              0.6346935845671153
+            ]
+          },
+          "field": {
+            "path": "web_media/screw-rear.png",
+            "frame": "v1/frame_00088.jpg",
+            "frameSha256": "5adfacfc8d89706c8ab408868d1ce3d407ad55e8bb621ff11ca7e8813673baff",
+            "video": "1.mp4",
+            "size": [
+              1296,
+              2304
+            ],
+            "pixel": [
+              1035.0415064827107,
+              841.7225543586071
+            ],
+            "crop": [
+              296,
+              561,
+              1296,
+              1123
+            ],
+            "aligned": {
+              "path": "web_media/screw-rear-aligned.jpg",
+              "position": [
+                0.6022444351664686,
+                0.06893973167119945,
+                -0.5992508223067787
+              ],
+              "target": [
+                0.26100188526593554,
+                0.08635719282835452,
+                -0.18347334202101073
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "aspect": 1.7777777777777777,
+              "fov": 7.513242965814095,
+              "size": [
+                1440,
+                810
+              ]
+            }
+          },
+          "regionIds": []
+        },
+        {
+          "id": "csw-rotors",
+          "label": "啮合转子",
+          "assetId": "screw-cut",
+          "xywh": [
+            0.4043,
+            0.4376,
+            0.1557,
+            0.2146
+          ],
+          "note": "沿左侧电机轴向右找螺旋齿面。现场画面保留了护罩和控制柜，无法直接看到内部转子。",
+          "topic": "阴阳转子与轴承",
+          "presetId": "shell",
+          "evidence": "reference",
+          "anchor": null
+        },
+        {
+          "id": "csw-bearings",
+          "label": "轴承区",
+          "assetId": "screw-cut",
+          "xywh": [
+            0.555,
+            0.4904,
+            0.125,
+            0.1751
+          ],
+          "note": "看两根转子轴右侧的支承区。此图适合辨认相对位置，轴承型号要查对应机型资料。",
+          "topic": "阴阳转子与轴承",
+          "presetId": "shell",
+          "evidence": "reference",
+          "anchor": null
+        },
+        {
+          "id": "csw-separation",
+          "label": "油分离空间",
+          "assetId": "screw-cut",
+          "xywh": [
+            0.7543,
+            0.3849,
+            0.2121,
+            0.3537
+          ],
+          "note": "在 CSW 纵剖右端观察内置油分离空间。现场机组是否采用相同布局仍待确认。",
+          "topic": "油分离与过滤",
+          "presetId": "shell",
+          "evidence": "reference",
+          "anchor": null
+        },
+        {
+          "id": "30hx-exv",
+          "label": "电子膨胀阀",
+          "assetId": "water-exv",
+          "xywh": [
+            0.2257,
+            0.6173,
+            0.0714,
+            0.1173
+          ],
+          "note": "在图 1 找到 EXV 和视液镜，沿管路辨认向冷却器供液的位置。此处是 30HX 示例。",
+          "topic": "膨胀阀/经济器",
+          "presetId": "copper",
+          "evidence": "reference",
+          "anchor": null
+        },
+        {
+          "id": "30hx-economizer",
+          "label": "板式经济器",
+          "assetId": "water-exv",
+          "xywh": [
+            0.7307,
+            0.1778,
+            0.085,
+            0.2356
+          ],
+          "note": "在图 2 找竖直的钎焊板式经济器，对照上方电机冷却电磁阀，区分两者。",
+          "topic": "膨胀阀/经济器",
+          "presetId": "copper",
+          "evidence": "reference",
+          "anchor": null
+        }
+      ]
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "screw-cut",
+      "path": "web_media/screw-cut.jpg",
+      "title": "BITZER CSW 螺杆压缩机纵向剖面",
+      "sourceTitle": "BITZER CSW SP172",
+      "pdfPage": 5
+    },
+    {
+      "id": "water-exv",
+      "path": "web_media/water-exv.jpg",
+      "title": "30HX EXV 与板式经济器位置 · Fig.1/2",
+      "sourceTitle": "Carrier 30HX-1T",
+      "pdfPage": 4
+    },
+    {
+      "id": "cent-cut",
+      "path": "web_media/cent-cut.jpg",
+      "title": "CVGF 两级离心压缩机剖面 · Figure 6",
+      "sourceTitle": "Trane CVGF IOM",
+      "pdfPage": 36
+    },
+    {
+      "id": "cent-p",
+      "path": "web_media/cent-p.jpg",
+      "title": "CVGF 冷媒循环 · Figure 5",
+      "sourceTitle": "Trane CVGF IOM",
+      "pdfPage": 34
+    },
+    {
+      "id": "cent-oil",
+      "path": "web_media/cent-oil.jpg",
+      "title": "CVGF 润滑油与冷却支路 · Figure 12",
+      "sourceTitle": "Trane CVGF IOM",
+      "pdfPage": 45
+    }
+  ]
+}

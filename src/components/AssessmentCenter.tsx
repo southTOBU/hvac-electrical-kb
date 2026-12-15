@@ -218,7 +218,9 @@ export function AssessmentCenter() {
       {tab===3?<SourceDesk/>:<div className="fm-split">
         <div>
           {tab===0 && <>
-            <h2>{zh?'选择试卷':'Choose a paper'}</h2>
+            <h2 className="paper-heading">{zh?'选择试卷':'Choose a paper'}
+              <span aria-live="polite">{zh?`${pool.length} 题 · ${pool.length*2} 分钟`:`${pool.length} questions · ${pool.length*2} min`}</span>
+            </h2>
             {[...tiers,'工单决策','跨级专项'].map((s,i)=>{
               const level=i===4?-1:i;
               return <button type="button" className="fm-choice" key={s} aria-pressed={tier===level} onClick={()=>{setTier(level);setSection('');}}>
@@ -231,8 +233,8 @@ export function AssessmentCenter() {
                 <option key={id} value={id}>{zh?KP_BY_ID[id].title:articles[id].english?.title??KP_BY_ID[id].title}</option>)}
             </select></label>
             {tier===-1 && <p>{zh?'指定章节后同时纳入关联工单。':'Select a topic to include related service calls.'}</p>}
-            <p>{zh?`${pool.length} 题 · ${pool.length*2} 分钟 · 80 分通过。安全题答错或未答，一票否决。`:
-              `${pool.length} questions · ${pool.length*2} min · 80% pass mark. A missed or incorrect safety answer fails the paper.`}</p>
+            <p className="paper-rules">{zh?'80 分通过。安全题答错或未答，一票否决。':
+              '80% pass mark. A missed or incorrect safety answer fails the paper.'}</p>
             <button type="button" className="btn btn-primary" onClick={()=>start(paper(shuffle(pool)))}>{zh?'开始笔试':'Start paper'} <ArrowRight size={16}/></button>
           </>}
           {tab===1 && <>

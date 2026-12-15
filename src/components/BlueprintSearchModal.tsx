@@ -1,9 +1,10 @@
+import { searchKnowledge } from '../data/search';
 import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Command } from 'cmdk';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AlertTriangle, BookOpen, Briefcase, Camera, GitBranch, Mic, Search, X } from 'lucide-react';
-import { articles, caseEditions, searchKnowledge, treeEditions } from '../data/contentStore';
+import { articles, caseEditions, treeEditions } from '../data/contentStore';
 import { useLanguage } from '../language';
 import type { SearchHit } from '../types';
 import { EASE_OUT_EXPO } from './MotionPrimitives';

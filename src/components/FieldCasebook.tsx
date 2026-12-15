@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { practiceHref, type UnitId } from '../data/study';
 import { Citations } from './ExamFigures';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -264,6 +265,15 @@ const VacuumReference: React.FC<{ zh: boolean }> = ({ zh }) => {
 };
 
 // In-session scratch work is distinct from the persistent "solved" mark.
+// Parallel examples only. The case figures and the camera readings come from different jobs.
+const observations: Record<string, readonly [UnitId,string,string,string]> = {
+  'CASE-01':['centrifugal','area-p03-02','Find the condenser. Can a single approach value prove scaling?','找到冷凝器。只看一次换热温差，能否判定结垢？'],
+  'CASE-02':['screw','endcap','Trace the waterbox cover. What flow evidence is missing?','沿端盖辨认水室。要确认水流，还缺什么证据？'],
+  'CASE-03':['centrifugal','cabinet','Find the chiller display. What would independently confirm pump operation?','找到主机屏。哪项独立证据能确认水泵确实在运行？'],
+  'CASE-04':['screw','shell','Locate the housing. Can you see either oil pressure tapping?','找到机头。仅凭外观能确认油压差的两个取压点吗？'],
+  'CASE-05':['centrifugal','ECDW','Follow the inlet from the tower. What would you need to calculate tower approach?','从冷却水进水口追到塔侧。计算冷却塔逼近度还缺哪个空气参数？'],
+};
+
 const drafts = new Map<string,{
   picked:string|null; plan:string; counter:string; submitted:boolean; locked:boolean;
   revealed:Set<number>; stage:number; packed:Set<number>;
@@ -347,6 +357,7 @@ export const FieldCasebook: React.FC<FieldCasebookProps> = ({
   const isSolved = solvedCases.has(c.id);
   const show4 = full || stage >= 4;
   const show5 = full || stage >= 5;
+  const observation = observations[source.caseNo];
   const show6 = full || stage >= 6;
   const isLocked = full || locked;
   const steps = c.stage4Verification;
@@ -537,6 +548,22 @@ export const FieldCasebook: React.FC<FieldCasebookProps> = ({
           </button>
 
           <header className="jobcard">
+            <h2 className="jobcard-title" id="dossier-title">
+              {show5 ? c.title : `${zh ? c.familyLabel : CASE_INDEX_EN.families[c.family]?.label ?? c.familyLabel} · ${c.caseNo}`}
+            </h2>
+            {show5 && <p className="jobcard-sub">{c.subtitle}</p>}
+            <dl className="jobcard-facts">
+              <div>
+                <dt>{pick('Plant', '设备')}</dt>
+                <dd>{c.equipment}</dd>
+              </div>
+              <div>
+                <dt>{pick('Site', '现场')}</dt>
+                <dd>{c.siteContext}</dd>
+              </div>
+            </dl>
+            <details className="job-summary" key={c.id}>
+              <summary>{pick('Job details', '工单资料')} · {c.region} · {zh ? JOB_TYPE_LABEL[jobTypeOf(c)] : CASE_INDEX_EN.jobTypes[jobTypeOf(c)]}</summary>
             <dl className="jobcard-grid">
               <div>
                 <dt>{pick('Job #', '工单')}</dt>
@@ -561,20 +588,7 @@ export const FieldCasebook: React.FC<FieldCasebookProps> = ({
                 <dd>{c.difficulty}</dd>
               </div>
             </dl>
-            <h2 className="jobcard-title" id="dossier-title">
-              {show5 ? c.title : `${zh ? c.familyLabel : CASE_INDEX_EN.families[c.family]?.label ?? c.familyLabel} · ${c.caseNo}`}
-            </h2>
-            {show5 && <p className="jobcard-sub">{c.subtitle}</p>}
-            <dl className="jobcard-facts">
-              <div>
-                <dt>{pick('Plant', '设备')}</dt>
-                <dd>{c.equipment}</dd>
-              </div>
-              <div>
-                <dt>{pick('Site', '现场')}</dt>
-                <dd>{c.siteContext}</dd>
-              </div>
-            </dl>
+            </details>
             {show5 && <div className="jobcard-kps">
               <span className="jobcard-kps-lbl">{pick('Linked topics', '底层原理卡')}</span>
               {c.linkedKps.map((k) => (
@@ -582,6 +596,13 @@ export const FieldCasebook: React.FC<FieldCasebookProps> = ({
                   <BookOpen size={12} /> {(zh ? KP_BY_ID[k]?.title : articles[k]?.english?.title ?? KP_BY_ID[k]?.title) || k}
                 </button>
               ))}
+            </div>}
+            {show5 && observation && <div className="jobcard-measure">
+              <span>{pick('Separate field example · keep readings apart','独立实拍对照 · 两组读数请分开使用')}</span>
+              <a href={practiceHref(observation[0],observation[1])}>
+                <b className="num">{observation[0]==='screw'?'CH-B1-04':'CH-B1-02'}</b>
+                {pick(observation[2],observation[3])}<ArrowRight size={17} aria-hidden/>
+              </a>
             </div>}
             <div className="jobcard-bar">
               <SlidingSegmented

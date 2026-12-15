@@ -1,0 +1,94 @@
+.fm-desk{container:desk/inline-size;font-size:15px;line-height:1.58;min-width:0;overflow-wrap:anywhere;color:var(--ink)}
+.fm-desk a{color:inherit}
+.fm-nav,.fm-links,.fm-nav nav,.fm-labels,.fm-tools,.fm-tools>div,.fm-options{display:flex;flex-wrap:wrap;align-items:center}
+.fm-nav,.fm-tools{justify-content:space-between;gap:10px 22px}
+.fm-nav{margin:6px 0 20px}
+.fm-nav nav{gap:4px}
+.fm-nav a,.fm-desk :where(.fm-nav,.fm-tools,.fm-labels,.fm-options,.fm-zoom) button,.fm-line,.fm-task :where(div+div) button{background:none;border:none;cursor:pointer;text-decoration:none;padding:9px 13px;min-height:40px;font:inherit;line-height:1.4;font-size:14px;font-weight:570;color:var(--ink-2)}
+.fm-nav a .num{font-size:12px;margin-left:4px}
+.fm-nav a[aria-current]{background:var(--ink);color:var(--paper)}
+.fm-nav :where(nav+nav) button[aria-pressed=true]{box-shadow:inset 0 -3px var(--ink);font-weight:720;color:var(--ink)}
+.fm-desk :where(.fm-nav,.fm-tools,.fm-labels,.fm-options) button:hover,.fm-task button:hover,.fm-legend button:hover{background:var(--sunken);color:var(--ink)}
+.fm-grid,.fm-metrics{display:grid;grid-template-columns:minmax(0,1fr) minmax(282px,29%);gap:clamp(18px,2cqw,32px);align-items:start}
+.fm-machine{min-width:0}
+.fm-stage{height:clamp(390px,38cqw,625px);position:relative;overflow:hidden;background:#202b33;color:#fff}
+.fm-stage:before{mask-image:none}
+.fm-viewport,.fm-viewport canvas,.fm-still{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fm-viewport canvas{cursor:grab}
+.fm-viewport canvas:active{cursor:grabbing}
+.fm-still{object-fit:contain;padding:30px;filter:brightness(1.25);pointer-events:none}
+.fm-zoom{position:absolute;bottom:12px;right:12px;display:grid;background:var(--slate-2)}
+.fm-desk .fm-zoom button{display:grid;place-items:center;color:var(--slate-ink);width:40px;padding:0}
+.fm-zoom button:hover{color:var(--lcd)}
+.fm-stage-note{position:absolute;left:12px;top:12px;pointer-events:none;background:#131a1fd9;color:#f4f6ee;font-size:13px;padding:5px 10px}
+.fm-tools{background:var(--sheet);border-bottom:1px solid var(--rule-strong);padding:6px 8px;gap:4px}
+.fm-desk .fm-tools button{padding:6px 10px;font-size:13px}
+.fm-desk :is(.fm-tools,.fm-labels,.fm-options) button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.fm-legend{min-width:0}
+.fm-legend h3,.fm-legend h4,.fm-task h3{margin:0 0 12px;font-weight:680;font-size:19px;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fm-legend h3 span{font-weight:460;font-size:13px;color:var(--ink-2)}
+.fm-legend h4{font-size:15px;margin:18px 0 8px}
+.fm-labels{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.fm-desk .fm-labels button,.fm-desk .fm-options button{border:1px solid var(--rule-strong);padding:8px}
+.fm-ports{grid-template-columns:repeat(4,1fr)}
+.fm-desk .fm-ports button{font-size:12px;padding:7px 2px;font-family:var(--font-mono)}
+.fm-legend p,.fm-metrics p,.fm-task p,.fm-grid p{margin:12px 0;font-size:14px;line-height:1.75;color:var(--ink-2)}
+.fm-legend small{display:block;color:var(--ink-2);margin-top:14px;font-size:13px}
+.fm-legend .fm-line,.fm-desk .fm-task>div+div button,.fm-legend>a:not(:has(img)){color:var(--accent-ink);font-weight:640;text-decoration:underline;text-underline-offset:4px;text-align:left;padding:6px 0;display:block;font-size:14px}
+.fm-detail{margin:15px 0 0;width:100%;height:clamp(106px,12cqw,192px);object-fit:contain;background:var(--slate);cursor:zoom-in;display:block}
+.fm-figure{display:block;position:relative}
+.fm-figure img{display:block;width:100%}
+.fm-figure i{position:absolute;outline:3px solid #e36117;background:#ffc14d40;box-shadow:0 0 0 1px #121314}
+.fm-links{gap:4px 25px;font-size:14px;margin:12px 0 18px}
+.fm-links a,.fm-task a{text-decoration:none;font-weight:565;padding-block:8px}
+.fm-links a:hover,.fm-task a:hover,.fm-practice a:hover{text-decoration:underline}
+.fm-practice{border-top:2px solid var(--ink)}
+.fm-practice nav{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule-strong)}
+.fm-practice nav a{font-size:14px;color:var(--ink-2);padding:13px 12px;text-decoration:none}
+.fm-practice nav .num{font-size:12px;margin-right:6px}
+.fm-practice nav a[aria-current]{background:var(--ink);color:var(--paper)}
+.fm-task{display:grid;grid-template-columns:1fr auto;gap:20px;padding:22px 0}
+.fm-task>div+div{display:grid;justify-items:start;align-content:start;font-size:14px}
+.fm-options{gap:8px}
+.fm-desk .fm-options button{padding-inline:18px}
+.fm-desk .fm-options [data-ok=true]{background:var(--emerald-soft);border-color:var(--emerald);color:var(--emerald)}
+.fm-desk .fm-options [data-ok=false]{background:var(--vermilion-soft);border-color:var(--vermilion);color:var(--vermilion)}
+.fm-metrics{grid-template-columns:1fr 1fr;gap:5cqw;padding:8px 0}
+.fm-metrics dl,.fm-metrics dd{margin:0}
+.fm-metrics dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px solid var(--rule);font-size:14px;padding-block:8px}
+.fm-metrics dd{font-family:var(--font-mono);font-weight:600;white-space:nowrap}
+.fm-metrics h2{margin:0 0 22px}
+.fm-chart{display:grid;grid-template-columns:repeat(8,1fr);align-items:end;font:13px var(--font-mono);color:var(--ink-2);background:var(--sheet);padding:18px 4px}
+.fm-chart>div{display:grid;justify-items:center;gap:7px}
+.fm-chart i{background:var(--ink);width:48%}
+@container desk (max-width:880px){
+ .fm-grid,.fm-metrics,.fm-task{grid-template-columns:minmax(0,1fr)}
+ .fm-labels:not(.fm-ports){grid-template-columns:repeat(3,1fr)}
+ .fm-stage{height:clamp(260px,61cqw,450px)}
+ .fm-nav nav+nav{gap:0}
+ .fm-nav nav+nav button{padding:9px;font-size:14px}
+ .fm-practice nav{grid-template-columns:1fr 1fr}
+ .fm-detail{height:210px}
+}
+@container desk (max-width:520px){
+ .fm-nav nav{width:100%;justify-content:space-between;gap:0}
+ .fm-nav nav+nav{justify-content:flex-start}
+ .fm-nav a{flex:1;font-size:14px;padding:8px;text-align:center}
+ .fm-nav a .num{font-size:11px}
+ .fm-nav nav+nav button{padding:6px 5px;font-size:13px}
+ .fm-desk .fm-tools button{padding-inline:7px}
+ .fm-stage{height:272px}
+ .fm-desk .fm-zoom{bottom:8px;right:8px}
+ .fm-desk .fm-zoom button{min-height:34px;width:34px}
+ .fm-desk .fm-labels button{font-size:13px;padding:6px 3px}
+ .fm-links{gap:0 16px}
+ .fm-practice nav a{font-size:13px;padding:11px 5px}
+ .fm-chart{font-size:11px}
+ .fm-tools{padding:3px;justify-content:center}
+ .fm-task>div+div{border-top:1px solid var(--rule);padding-top:8px}
+}
+
+.fm-region{border-left:3px solid var(--ink);padding-left:14px;margin-top:20px}
+.fm-region .num{font-weight:680;line-height:1.8}
+.fm-region p{margin:6px 0}
+.sr-actions .sr-area{color:var(--accent-ink)}

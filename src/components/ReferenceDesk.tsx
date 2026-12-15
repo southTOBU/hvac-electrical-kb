@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { apprenticeQuizIds } from '../data/apprenticeQuiz';
+import { ChapterCheck } from './ChapterCheck';
+import { FieldCover, FieldLink } from './FieldCover';
+import { lazy, useState } from 'react';
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Copy, PanelLeft } from 'lucide-react';
 import { articles, buildExternalAiPrompt, contents, fieldLinks, filterKpsByTrack, folders, KP_BY_ID, treeEditions, TS_BY_ID, volumes } from '../data/contentStore';
 import { CORE_85_KP_IDS } from '../data/core85Curriculum';
@@ -37,8 +40,16 @@ function Shelf({section,read}:DeskProps) {
       <a href="#/roadmap">{t('path')}</a><a href="#/library/map">{t('map')}</a>
       <a href="#/triage-drills">{t('trees')}</a><a href="#/library/alarms">{t('alarms')}</a><a href="#/library/sources">{t('sources')}</a>
     </nav>
+    {!section && <FieldCover/>}
     <div className="shelf-layout">
       <nav className="volumes" aria-label={zh?'分卷':'Volumes'}>
+        <label className="chapter-jump">{zh?'切换章节':'Chapter'}
+          <select value={folder.id} onChange={event=>{ location.hash=`#/library/${event.target.value}`; }}>
+            {volumes.map(v=><optgroup key={v.id} label={zh?v.zh:v.en}>
+              {folders.filter(f=>f.volume===v).map(f=><option key={f.id} value={f.id}>{f.code} · {title(f.id)}</option>)}
+            </optgroup>)}
+          </select>
+        </label>
         {volumes.map(v=>{
           const chapters=folders.filter(f=>f.volume===v);
           const active=folder.volume===v;
@@ -59,7 +70,7 @@ function Shelf({section,read}:DeskProps) {
           const item=zh?k:entry.english??k;
           return <a key={k.id} className="topic-row" href={`#/studio/${k.id}`}>
             <span className="num">{String(folder.topics.indexOf(k)+1).padStart(2,'0')}</span>
-            <span><strong lang={item===k?'zh-CN':'en-NZ'}>{item.title}</strong>
+            <span className="topic-line"><strong lang={item===k?'zh-CN':'en-NZ'}>{item.title}</strong>
               <small>{CORE_85_KP_IDS.has(k.id)?t('core'):t('extended')}{!zh && entry.pending?' · ZH':''}</small></span>
             {read.has(k.id)?<Check size={17} aria-label={t('done')}/>:<ChevronRight size={17}/>}
           </a>;
@@ -70,9 +81,13 @@ function Shelf({section,read}:DeskProps) {
     </div>
   </div>;
 }
-function Topic({section,open,tree,read,toggle}:DeskProps) {
+const Lesson=lazy(async()=>{
+  const {fullArticles}=await import('../data/fullArticles');
+  return {default:(props:DeskProps)=><Topic {...props} entry={fullArticles[props.section]}/>};
+});
+function Topic({section,open,tree,read,toggle,entry}:DeskProps & {entry:(typeof articles)[string]}) {
   const {zh,t,mode}=useLanguage();
-  const {value:kp,control,lang}=useEdition(articles[section]);
+  const {value:kp,control,lang}=useEdition(entry);
   const folder=folderOf(section);
   const index=contents.findIndex(k=>k.id===section);
   const station=topicStation(section);
@@ -86,22 +101,34 @@ function Topic({section,open,tree,read,toggle}:DeskProps) {
   return <div className="folio">
     <article className="reader" lang={lang}>
       <div className="reader-meta"><a className="back-link" href={`#/library/${folder.id}`}><ChevronLeft size={14}/>{folder.code} {names[folder.id][zh?1:0]}</a>
-        <span className="num reader-id">{kp.id}</span>{control}
+        <span className="num reader-id">{kp.id}</span>
+        <button type="button" className="reader-jump" onClick={()=>{
+          const links=document.getElementById('topic-links');
+          links?.focus({preventScroll:true});
+          links?.scrollIntoView({block:'start'});
+        }}>{zh?'本节索引':'Topic links'} <PanelLeft size={15}/></button>{control}
       </div>
       <h1 className="reader-title">{kp.title}</h1>
       <p className="reader-lead">{kp.summary}</p>
       <nav className="topic-tools" aria-label={zh?'本节实训':'Topic tools'}>
         <a href={station.href}>{t('station')} · {zh?station.title:station.en} <ArrowRight size={14}/></a>
+        {apprenticeQuizIds.includes(section)&&<button className="lesson-skip" type="button" onClick={()=>{
+          const card=document.querySelector<HTMLFormElement>('.chapter-check');
+          card?.querySelector<HTMLElement>('input:enabled,button:enabled')?.focus({preventScroll:true});
+          card?.scrollIntoView({block:'center'});
+        }}>{zh?'课末练习':'Chapter check'} ↓</button>}
         <a href={`#/exam/${kp.id}`}>{t('quiz')}</a>
         <button type="button" aria-pressed={read.has(section)} onClick={()=>toggle(section)}><Check size={14}/>{read.has(section)?t('done'):t('mark')}</button>
         <button type="button" onClick={async()=>{try {await navigator.clipboard.writeText(buildExternalAiPrompt(kp,zh));setCopied(true);} catch {setCopied(false);}}} aria-label={zh?'复制研读上下文':'Copy study context'}>{copied?<Check size={15}/>:<Copy size={15}/>}</button>
       </nav>
-      {kp.safety==='high' && <p className="stop-rule">{zh?'先确认能源边界与残余能量。禁止短接保护，不用手试温、试电或嗅闻检漏。':'Confirm all supplies and stored energy. Never bridge an interlock, probe by touch or rely on smell to detect a leak.'}</p>}
-      {section==='safe.first-aid' && lang==='zh-CN' && <p className="stop-rule">新西兰急救拨 111。下文 120 为中国号码。保持安全距离，禁止自行剪线、挑线或拉人。</p>}
-      {kp.bilingualTerms.length>0 && <div className="term-strip">
+      {section==='safe.first-aid' && <p className="stop-rule">{zh?'新西兰拨 111。危险未解除前保持距离，切勿接触伤者或电线。':'Call 111 in New Zealand. Keep clear of the person and any wiring until the area is safe.'}</p>}
+      {kp.safety==='high' && section!=='safe.first-aid' && <p className="stop-rule">{zh?'先确认能源边界与残余能量。禁止短接保护，不用手试温、试电或嗅闻检漏。':'Confirm all supplies and stored energy. Never bridge an interlock, probe by touch or rely on smell to detect a leak.'}</p>}
+      <FieldLink topic={section}/>
+      {kp.bilingualTerms.length>0 && <details className="term-strip" key={kp.id}>
+        <summary>{zh?'本节术语':'Key terms'} · {kp.bilingualTerms.length}</summary>
         {mode==='dual' && <button type="button" className="text-btn" onClick={()=>showTerms(!terms)} aria-pressed={terms}>中文术语</button>}
         <div className="term-chip-row">{kp.bilingualTerms.map(s=><span className="term-chip" key={s}>{zh||mode==='dual'&&terms?s:s.split(/[（(]|[\u4e00-\u9fff]/)[0]||s}</span>)}</div>
-      </div>}
+      </details>}
       {(zh ? primerZh : primerEn) && <details className="primer" lang={zh?'zh-CN':'en-NZ'}>
         <summary>{zh?`${kp.domainTitle} · 入门算例`:`${kp.domainTitle} · Field Intuition & Worked Example`}</summary>
         {(zh?primerZh:primerEn)?.map(s=><p key={s}>{s}</p>)}
@@ -110,12 +137,13 @@ function Topic({section,open,tree,read,toggle}:DeskProps) {
         </div>}
       </details>}
       <MarkdownSheet kpId={section} markdown={kp.body} footnotes={kp.footnotes} onSelectKp={open} onSelectTs={tree}/>
+      <ChapterCheck section={section}/>
       <nav className="reader-pager" aria-label={t('library')}>{[contents[index-1],contents[index+1]].map((k,i)=>k&&<a key={k.id} className="pager-link" href={`#/studio/${k.id}`}>{i===0?'← ':''}{label(k.id)}{i===1?' →':''}</a>)}</nav>
     </article>
-    <aside className="topic-index">
+    <aside className="topic-index" id="topic-links" tabIndex={-1}>
       <h2><PanelLeft size={16}/>{zh?'本节索引':'In this topic'}</h2>
-      <details className="reader-links" open={expanded}><summary>{t('map')} · {kp.prereqs.length}</summary>
-        {kp.prereqs.map(id=><a key={id} href={`#/studio/${id}`}>{label(id)}</a>)}
+      <details className="reader-links" open={expanded}><summary>{t('map')} · {kp.prereqs.filter(id=>read.has(id)).length} / {kp.prereqs.length}</summary>
+        {kp.prereqs.map(id=><a key={id} href={`#/studio/${id}`}>{read.has(id)?'✓ ':'○ '}{label(id)}</a>)}
         {!kp.prereqs.length && <a href={`#/library/map/${section}`}>{zh?'查看全图':'View full map'}</a>}
       </details>
       <details className="reader-links" open={expanded}><summary>{t('trees')} · {kp.troubleshootingIds.length}</summary>
@@ -132,7 +160,7 @@ export function ReferenceDesk(props:DeskProps) {
   const {section,token,open,read}=props;
   const {t}=useLanguage();
   const [focus,setFocus]=useState(Object.hasOwn(KP_BY_ID,token)?token:'safe.loto');
-  if (Object.hasOwn(articles,section)) return <Topic key={section} {...props}/>;
+  if (Object.hasOwn(articles,section)) return <Lesson key={section} {...props}/>;
   if (section!=='map' && section!=='sources' && section!=='alarms') return <Shelf {...props}/>;
   return <div className="view-body">
     <a className="back-link" href="#/library"><ChevronLeft size={15}/>{t('library')}</a><h1>{t(section)}</h1>

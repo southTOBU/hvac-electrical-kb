@@ -80,11 +80,11 @@ bilingualTerms: [Manual Reset 手动锁定复位, Alarm Snapshot 报警快照, S
 ## 国标与新西兰对照
 
 > [!NZ]
-> 国内 **GB 50736** 与 **GB/T 18430.1** 规定安全保护动作后不得随意解除联锁；在新西兰与澳洲维保行业（**HSWA** 及 **AS/NZS 5149.4**），技师**严禁通过跨接线（Jumper / Bridge）旁路水流开关、高压开关或安全回路来“临时顶一晚”**——擅自旁路保护引发冻管或泄压事故将导致执照吊销与刑责，所有排查必须留存快照记录写入工单[^1][^4]。
+> 不得为临时恢复运行短接水流、高压等安全联锁或盲目复位。记录控制器型号、报警时间、原始读数和复核依据。停机检修按现场程序隔离并验证。[^1][^4]
 
 ## 参考依据
 
 [^1]: Carrier 30XA / 30XW《TouchPilot & Pro-Dialog IV Controls Troubleshooting & Alarm Codes Manual》（10001～15002 官方代码规范）。
 [^2]: McQuay (Daikin Applied)《MicroTech II / III Chiller Controller Alarm Reference》及国祥商用冷机维修手册。
 [^3]: GB/T 18430.1-2007《蒸气压缩循环冷水（热泵）机组》安全保护锁机与复位规范。
-[^4]: AS/NZS 5149.4 & WorkSafe NZ《Bypassing Safety Controls Prohibition & Maintenance Compliance》。
+[^4]: WorkSafe NZ, Keeping workers safe with machine lockouts. https://www.worksafe.govt.nz/topic-and-industry/machinery/keeping-workers-safe-with-machine-lockouts/

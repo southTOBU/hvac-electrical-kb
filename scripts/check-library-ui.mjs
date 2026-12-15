@@ -25,9 +25,20 @@ async function check(width) {
   assert.equal(await p.locator('.rail-nav:visible a,.tabbar:visible a').count(),4);
   assert.equal(await p.locator('.volume').count(),6);
   const linked=[];
-  for(const id of taxonomy.volumes.flatMap(v=>v.folders)) {
-    await go(`library/${id}`);
-    await p.locator(`.chapters a[href="#/library/${id}"][aria-current]`).waitFor();
+  const folders=taxonomy.volumes.flatMap(v=>v.folders);
+  const jump=p.locator('.chapter-jump select');
+  if(width===390) {
+    assert.equal(await jump.locator('optgroup').count(),taxonomy.volumes.length);
+    assert.deepEqual(await jump.locator('option').evaluateAll(es=>es.map(e=>e.value)),folders);
+    await jump.selectOption(folders.at(-1));
+  }
+  for(const id of folders) {
+    if(width===390) {
+      await jump.selectOption(id);
+      await p.waitForURL(`${base}/#/library/${id}`);
+      assert.equal(await jump.inputValue(),id);
+    } else await go(`library/${id}`);
+    await p.locator(`.chapters a[href="#/library/${id}"][aria-current]`).waitFor({state:width===390?'attached':'visible'});
     await fits();
     linked.push(...await p.locator('.topic-row').evaluateAll(es=>es.map(e=>e.hash)));
   }
@@ -65,7 +76,9 @@ async function check(width) {
   assert.match(await p.locator('.call-quote').innerText(),/西翼/);
   assert.equal(await p.locator('.evidence-plan textarea').first().inputValue(),'Verify the span');
   await go('triage-drills/sim/ts.contactor-chatter');
-  await p.locator('.ts-tree-pills').getByText(/Contactor Won’t Pull In/).waitFor();
+  await p.locator('.ts-shell h2').filter({hasText:/Contactor Won’t Pull In/}).first().waitFor();
+  if(width === 390) assert.equal(await p.locator('.ts-tree-picker select').inputValue(), 'ts.contactor-chatter');
+  else await p.locator('.ts-tree-pills [aria-pressed=true]').filter({hasText:/Contactor Won’t Pull In/}).waitFor();
   await p.locator('.ts-branch-btn',{hasText:'Rapid machine-gun'}).click();
   const path=p.locator('.ts-shell .tag').filter({hasText:/^1\./}).first();
   assert.match(await path.innerText(),/Rapid machine-gun/);

@@ -52,7 +52,7 @@ bilingualTerms: [Spring Startup 春季开机调试, Winter Shutdown 冬季停机
 
 ### 春季建档核测与中英双语工单留痕
 
-无论国内交付，还是按新西兰 **ANZSCO 342111** 与 **EWRB EST** 规范追溯，专业维保工单（Service Report）**绝不能只写“设备正常”**，须留存以下双语定量数据[^3][^4]：
+维保工单应让接班人能重复验证工况。写明时间、负荷、测点、参考值和待办事项，并记录下列数据。[^3][^4]
 
 | 英文工单核心字段（NZ / International Standard） | 中文对应含义与现场必填数字范例 |
 | --- | --- |
@@ -80,11 +80,11 @@ bilingualTerms: [Spring Startup 春季开机调试, Winter Shutdown 冬季停机
 ## 国标与新西兰对照
 
 > [!NZ]
-> 国内商业空调运维遵循 **GB 50736** 与 **GB/T 17981 / GB 50243** 调适验收规定；在新西兰行业体系下，**ASHRAE Standard 180** 与 **AS/NZS 5149.4** 规定大型商业制冷机组必须定期做年度安全系统检验与预防性维保留痕（BWOF — Building Warrant of Fitness 中机械通风与冷机安全合规的重要组成部分），而所有涉及压缩机与水泵 `400V` 接线盒拆装、断开电机测 `500V` 绝缘电阻以及核验接地连续性（Earth Continuity）的操作，必须严格落入 **EWRB（Electrical Workers Registration Board）** 许可范围内并按 **AS/NZS 3000 / AS/NZS 3760** 留存可审计的测试数值与签字工单[^3][^4]。
+> 新西兰项目应查该楼的合规计划及其指定系统、厂家要求和合同。ASHRAE 180 可供制定维保计划参考。拆线或绝缘测试前须核实任务范围、持牌授权、监督安排、设备适用性与记录要求，不能仅凭岗位名称或固定测试电压决定。[^3][^4]
 
 ## 参考依据
 
 [^1]: ASHRAE Standard 180《Standard Practice for Inspection and Maintenance of Commercial Building HVAC Systems》换季 PM 核查规范。
 [^2]: GB 50274-2010《制冷设备、空气分离设备安装工程施工及验收规范》及 GB 50736 冷水站调适运维规定。
 [^3]: AS/NZS 5149.4《Refrigerating systems and heat pumps — Operation, maintenance, repair and recovery》年度点检与冷媒台账规范。
-[^4]: AS/NZS 3000 & EWRB《Electrical Testing, Megger Insulation & Service Documentation Requirements》。
+[^4]: EWRB, Supervision. https://www.ewrb.govt.nz/licences/licence-information/supervision/

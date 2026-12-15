@@ -1,4 +1,5 @@
 import type React from 'react';
+import './RealPlantTour.css';
 import { plantHotspots } from '../data/contentStore';
 import { useLanguage } from '../language';
 import { useEffect, useMemo, useState } from 'react';
@@ -387,7 +388,8 @@ export const RealPlantTour: React.FC<RealPlantTourProps> = ({ onOpenKp, focus })
     });
     return ()=>cancelAnimationFrame(frame);
   },[hotspot]);
-  const [activeQuestIdx, setActiveQuestIdx] = useState<number>(0);
+  // The two VFD missions share a scene. Remember that choice across scene changes.
+  const [preferredQuest, setPreferredQuest] = useState(0);
   const [doneSteps, setDoneSteps] = useState<Set<string>>(() => {
     try {
       const raw = localStorage.getItem(STORAGE_QUEST_KEY);
@@ -459,9 +461,12 @@ export const RealPlantTour: React.FC<RealPlantTourProps> = ({ onOpenKp, focus })
   }, [hoveredId, selectedId]);
 
   // Current active quest + next incomplete step beacon target
+  const activeQuestIdx = PLANT_QUESTS[preferredQuest]?.sceneTab === activeTab
+    ? preferredQuest : PLANT_QUESTS.findIndex(q => q.sceneTab === activeTab);
   const currentQuest = PLANT_QUESTS[activeQuestIdx] ?? PLANT_QUESTS[0];
+  const showQuest = questMode && activeQuestIdx >= 0;
   const questDoneCount = currentQuest.steps.filter((s) => doneSteps.has(s.id)).length;
-  const nextPendingStep = questMode
+  const nextPendingStep = showQuest
     ? currentQuest.steps.find((s) => !doneSteps.has(s.id)) ?? null
     : null;
   const completedHotspots = useMemo(() => {
@@ -642,6 +647,8 @@ export const RealPlantTour: React.FC<RealPlantTourProps> = ({ onOpenKp, focus })
 
   // Driver.js Game-Style Spotlight Guided Tour!
   const launchDriverTour = () => {
+    setQuestMode(true);
+    setPreferredQuest(0);
     setActiveTab('vfd-twin');
     window.setTimeout(() => {
       const tour = driver({
@@ -723,12 +730,12 @@ export const RealPlantTour: React.FC<RealPlantTourProps> = ({ onOpenKp, focus })
           : pick(`Stopped at ${stopSec} s (≥360 s complete): valve closed cleanly and reports 0% Open.`, `停机第 ${stopSec}s（≥360s 全停完毕）：电动蝶阀关到位回报 0% Open，安全收尾。`);
 
   return (
-    <div className="bench-shell">
+    <div className="bench-shell rp-plant">
       {/* Top Header + Driver.js Spotlight Tour Button */}
       <div className="bench-header">
         <div className="bench-title-row">
           <Camera size={16} />
-          <h3>{pick('Real Plant Interactive Twin · 11 Site Photos → Touch Hotspots + Live Flow + Missions', '实景机房交互体验舱 · 你的 11 张现场实拍 → 触摸热区 + 动态电流 + 游戏任务指引')}</h3>
+          <h3>{pick('11 site photos · Simulated controls', '11 张现场实拍 · 模拟操作')}</h3>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <button
@@ -736,21 +743,25 @@ export const RealPlantTour: React.FC<RealPlantTourProps> = ({ onOpenKp, focus })
             className="btn btn-primary btn-sm"
             onClick={() => { playDetent(); launchDriverTour(); }}
           >
-            <Sparkles size={13} /> {pick('Spotlight tour', '聚光灯新手漫游')}
+            <Sparkles size={13} /> {pick('Quick tour', '新手导览')}
           </button>
           <button
             type="button"
-            className={`btn btn-sm ${questMode ? 'btn-on' : ''}`}
-            aria-pressed={questMode}
-            onClick={() => { playDetent(); setQuestMode((v) => !v); }}
+            className={`btn btn-sm ${showQuest ? 'btn-on' : ''}`}
+            aria-pressed={showQuest}
+            onClick={() => {
+              playDetent();
+              if (activeTab === 'directory-all') setActiveTab(PLANT_QUESTS[preferredQuest].sceneTab);
+              setQuestMode(!showQuest);
+            }}
           >
-            <Compass size={13} /> {questMode ? pick('Missions: ON', '游戏指引：开启') : pick('Missions: Free', '游戏指引：自由模式')}
+            <Compass size={13} /> {showQuest ? pick('Hide tasks', '收起任务') : pick('Show tasks', '查看任务')}
           </button>
         </div>
       </div>
 
       {/* GAME QUEST HUD BAR */}
-      <section id="rp-quest-hud" className="quest-hud">
+      {showQuest && <section id="rp-quest-hud" className="quest-hud">
         <div className="quest-tabs-row">
           {PLANT_QUESTS.map((q, idx) => {
             const c = q.steps.filter((s) => doneSteps.has(s.id)).length;
@@ -760,14 +771,14 @@ export const RealPlantTour: React.FC<RealPlantTourProps> = ({ onOpenKp, focus })
                 key={q.id}
                 type="button"
                 className={`quest-pill ${activeQuestIdx === idx ? 'active' : ''} ${allDone ? 'is-complete' : ''}`}
+                aria-pressed={activeQuestIdx === idx}
                 onClick={() => {
-                  setActiveQuestIdx(idx);
+                  if (q.sceneTab === 'vfd-twin') setPreferredQuest(idx);
                   setActiveTab(q.sceneTab);
                   setQuestMode(true);
                 }}
               >
-                <span className="mono">{zh ? q.badge : q.enBadge ?? q.badge}</span>
-                <strong>{zh ? q.title : q.enTitle ?? q.title}</strong>
+                <strong>{[pick('VFD parts','变频器件'),pick('VFD logic','控制逻辑'),pick('Soft start','软启电流'),'WebCTRL'][idx] ?? q.title}</strong>
                 <span className="mono quest-cnt">
                   {allDone ? pick('★ Done', '★ 通关') : `${c}/${q.steps.length}`}
                 </span>
@@ -778,24 +789,24 @@ export const RealPlantTour: React.FC<RealPlantTourProps> = ({ onOpenKp, focus })
 
         <div className="quest-body">
           <div className="quest-info">
-            <div className="quest-current-line">
+            <div className="quest-current-line" aria-live="polite">
               <Award size={15} style={{ color: 'var(--amber)', flexShrink: 0 }} />
               {nextPendingStep ? (
                 <span>
-                  <strong>{pick('Current target:', '当前任务目标：')}</strong>
                   {zh ? nextPendingStep.label : nextPendingStep.enLabel ?? nextPendingStep.label}
-                  <em className="quest-hint-tag">{pick(' (follow the flashing yellow "!" on the photo)', '（跟着照片上闪烁的黄色 “!” 点它）')}</em>
                 </span>
               ) : (
                 <span>
                   <strong>{pick(`Mission "${currentQuest.enTitle ?? currentQuest.title}" complete!`, `恭喜通关「${currentQuest.title}」！`)}</strong>
-                  {activeQuestIdx < PLANT_QUESTS.length - 1
-                    ? pick(' Pick the next mission tab above or explore freely.', ' 点右侧下一关继续，或切到自由模式随便折腾！')
-                    : pick(' All 4 plant missions cleared—file your site notes in Obsidian.', ' 4 关机房基础全通！去 Obsidian 仓库里整理你的现场作品集吧！')}
+                  {PLANT_QUESTS.every(q => q.steps.every(step => doneSteps.has(step.id)))
+                    ? pick(' All tasks complete.', ' 所有任务均已完成。')
+                    : pick(' Pick another task above.', ' 可在上方继续其他任务。')}
                 </span>
               )}
             </div>
-            <div className="quest-steps-strip">
+            <details key={currentQuest.id}>
+              <summary>{pick('All steps','查看全部步骤')} · {questDoneCount}/{currentQuest.steps.length}</summary>
+              <div className="quest-steps-strip">
               {currentQuest.steps.map((st) => {
                 const done = doneSteps.has(st.id);
                 const isNext = nextPendingStep?.id === st.id;
@@ -808,12 +819,10 @@ export const RealPlantTour: React.FC<RealPlantTourProps> = ({ onOpenKp, focus })
                   </span>
                 );
               })}
-            </div>
+              </div>
+            </details>
           </div>
           <div className="quest-progress-col">
-            <span className="mono" style={{ fontSize: 12, fontWeight: 700 }}>
-              {questDoneCount}/{currentQuest.steps.length}
-            </span>
             {questDoneCount > 0 && (
               <button
                 type="button"
@@ -827,12 +836,12 @@ export const RealPlantTour: React.FC<RealPlantTourProps> = ({ onOpenKp, focus })
                   }
                 }}
               >
-                {pick('Reset', '重置进度')}
+                {pick('Reset all', '重置全部')}
               </button>
             )}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* MAIN 4 INTERACTIVE SCENE TABS */}
       <Tabs.Root
@@ -840,19 +849,19 @@ export const RealPlantTour: React.FC<RealPlantTourProps> = ({ onOpenKp, focus })
         onValueChange={(v) => { playDetent(); setActiveTab(v as SceneTabId); }}
         className="rp-tabs"
       >
-        <div style={{ padding: '12px 16px 0' }}>
-          <Tabs.List className="bench-tabs rp-tablist">
+        <div className="rp-scenes">
+          <Tabs.List className="bench-tabs rp-tablist" aria-label={pick('Plant scene', '实景场景')}>
             <Tabs.Trigger value="vfd-twin" className="bench-tab-btn">
-              <Cpu size={13} /> {pick('① VFD 3-Way Sync (Door × Inside × Live CAD)', '① 变频柜三屏真联动（门板×柜内×电流图）')}
+              <Cpu size={15} /> {pick('VFD panel', '变频柜')}
             </Tabs.Trigger>
             <Tabs.Trigger value="soft-xray" className="bench-tab-btn">
-              <Zap size={13} /> {pick('② Soft-Starter 95 A X-Ray (0 A Bypass Truth)', '② 软启柜 95A X 光透视（旁路 0A 真相）')}
+              <Zap size={15} /> {pick('Soft starter', '软启动柜')}
             </Tabs.Trigger>
             <Tabs.Trigger value="webctrl-screen" className="bench-tab-btn">
-              <Timer size={13} /> {pick('③ WebCTRL Plant Screen (300s/360s + Valve Fault)', '③ WebCTRL 巡检大屏（300s/360s + 抓阀故障）')}
+              <Timer size={15} /> {pick('WebCTRL', 'WebCTRL 监控')}
             </Tabs.Trigger>
             <Tabs.Trigger value="directory-all" className="bench-tab-btn">
-              <FolderTree size={13} /> {pick(`④ 6-Layer Map · 11 Photos · 6 Gaps (${checkedGaps.size}/6)`, `④ 6 层知识目录 · 11 张原图墙 · 6 拼图 (${checkedGaps.size}/6)`)}
+              <FolderTree size={15} /> {pick('Photo index', '图册目录')}
             </Tabs.Trigger>
           </Tabs.List>
         </div>

@@ -24,7 +24,7 @@ interface SpokenDrillDeckProps {
 }
 
 const CAT_LABELS: Record<string, string> = {
-  all: `全部情景 (${SPOKEN_DRILLS.length})`,
+  all: '全部情景',
   mind: '老师傅心法',
   chiller: '商业大冷机',
   coldchain: '商超冷链',
@@ -33,7 +33,7 @@ const CAT_LABELS: Record<string, string> = {
   'nz-english': 'NZ 英文面试',
 };
 const CAT_LABELS_EN: Record<string, string> = {
-  all: `All (${SPOKEN_DRILLS.length})`,
+  all: 'All',
   mind: 'Triage Logic',
   chiller: 'Chillers & Water',
   coldchain: 'Cold Chain & CO₂',
@@ -65,15 +65,15 @@ export const SpokenDrillDeck: React.FC<SpokenDrillDeckProps> = ({
     }
   });
 
-  const filtered = useMemo(() => {
+  const available = useMemo(() => {
     return SPOKEN_DRILLS.filter((d: SpokenDrill) => {
-      if (cat !== 'all' && d.category !== cat) return false;
       if (d.id === focus) return true;
       if (trackFilter === 'cn-2027' && d.track === 'nz-2028') return false;
       if (trackFilter === 'nz-2028' && d.track === 'cn-2027') return false;
       return true;
     });
-  }, [cat, trackFilter, focus]);
+  }, [trackFilter, focus]);
+  const filtered = useMemo(()=>available.filter(d=>cat==='all'||d.category===cat),[available,cat]);
 
   useEffect(() => {
     if (focus && cat === 'all') setIdx(Math.max(0, filtered.findIndex(d=>d.id===focus)));
@@ -118,7 +118,10 @@ export const SpokenDrillDeck: React.FC<SpokenDrillDeckProps> = ({
   if (!current) {
     return (
       <div className="bench-shell" style={{ padding: 24 }}>
-        <p>{pick(`No spoken drills match the current filter — switch to "All" to view all ${SPOKEN_DRILLS.length} cards.`, `当前筛选条件下暂无口述演练卡，请切换“全部”查看全部 ${SPOKEN_DRILLS.length} 张情景卡。`)}</p>
+        <p>{pick('No spoken drills match this filter.', '当前筛选条件下暂无口述演练卡。')}</p>
+        <button type="button" className="btn" onClick={()=>{setCat('all');setIdx(0);}}>
+          {pick('Show all', '全部情景')} · {available.length}
+        </button>
       </div>
     );
   }
@@ -136,11 +139,16 @@ export const SpokenDrillDeck: React.FC<SpokenDrillDeckProps> = ({
 
   return (
     <div className="drill-container">
+      <header className="spoken-title">
+        <h1>{pick('Spoken drills','口述训练')}</h1>
+        <span>{pick('Mastered','已过关')} {available.filter(d=>mastered.has(d.id)).length} / {available.length}</span>
+      </header>
       <div className="drill-toolbar">
         <div className="pill-row" style={{ margin: 0 }}>
-          {Object.entries(cats).map(([k, lbl]) => (
+          {Object.entries(cats).filter(([k])=>k==='all'||available.some(d=>d.category===k)).map(([k, lbl]) => (
             <button
               key={k}
+              aria-pressed={cat===k}
               type="button"
               className={`chip ${cat === k ? 'is-on' : ''}`}
               onClick={() => {
@@ -156,7 +164,7 @@ export const SpokenDrillDeck: React.FC<SpokenDrillDeckProps> = ({
           ))}
         </div>
         <span className="mono stat-chip">
-          {pick('Mastered ', '已过关 ')}<LiveNum value={mastered.size} /> / {SPOKEN_DRILLS.length} · {pick('Card ', '第 ')}<LiveNum value={(idx % filtered.length) + 1} />/{filtered.length}{zh?' 张':''}
+          {pick('Card ', '第 ')}<LiveNum value={(idx % filtered.length) + 1} />/{filtered.length}{zh?' 张':''}
         </span>
       </div>
 
@@ -173,7 +181,7 @@ export const SpokenDrillDeck: React.FC<SpokenDrillDeckProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <span className="mono drill-id-tag">{current.id}</span>
               <span className="mono drill-prio-tag">{pick(`Tier ${current.priority}`, `${current.priority} 级必会`)}</span>
-              <h3 style={{ margin: 0, fontSize: 19 }}>{titleText}</h3>
+              <h2>{titleText}</h2>
             </div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               {timerSec !== null ? (
@@ -229,11 +237,11 @@ export const SpokenDrillDeck: React.FC<SpokenDrillDeckProps> = ({
           </div>
 
           <div className="drill-scenario-box">
-            <p style={{ margin: '0 0 10px', fontSize: 15.5, fontWeight: 600 }}>{scenarioText}</p>
+            <p>{scenarioText}</p>
             <div className="drill-clues">
               {cluesList.map((c, i) => (
                 <span key={c} className="clue-chip">
-                  {pick(`Clue ${i + 1}: `, `线索 ${i + 1}：`)}{c}
+                  <b>{pick(`Clue ${i + 1}`, `线索 ${i + 1}`)}</b><span>{c}</span>
                 </span>
               ))}
             </div>
@@ -249,7 +257,7 @@ export const SpokenDrillDeck: React.FC<SpokenDrillDeckProps> = ({
               }}
             >
               {revealed ? <EyeOff size={14} /> : <Eye size={14} />}
-              {revealed ? pick('Hide & practise cold', '收起答案重新盲答') : pick('Spoken aloud → Show model answer', '已开口讲完 → 翻开老师傅标准答案')}
+              {revealed ? pick('Hide & practise cold', '收起答案重新盲答') : pick('Show model answer', '查看示范回答')}
             </button>
 
             <button

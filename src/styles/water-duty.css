@@ -1,0 +1,21 @@
+.water-origin, .water-start { margin-block: 0 16px; color: var(--ink-2); font-size: 14px; }
+.water-start, .water-origin > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.water-start .btn, .water-origin .btn { min-height: 42px; white-space: normal; }
+.water-origin > header strong { color: var(--ink); }
+.water-origin[data-source=practice] > header strong { color: var(--amber); }
+.water-original-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 0 14px; margin-top: 8px; }
+.water-original-pair > div { display:flex; flex-wrap: wrap; gap: 8px; align-items: center; border-block: 1px solid var(--rule-strong); min-height: 46px; padding-inline: 7px; }
+.water-original-pair > div[aria-current=true] { background: var(--sunken); box-shadow: inset 3px 0 var(--ink); padding-left: 10px; }
+.water-original-pair .num { color:var(--ink); font-size: 13.5px; font-weight:600; }
+.water-original-pair a { font-size:13px; color:var(--cobalt); text-decoration: underline; text-underline-offset: 3px; min-height:42px; display:inline-flex; align-items:center; }
+.water-original-pair a:first-of-type { margin-left:auto; }
+.water-mode { font-family: var(--font-sans); color: var(--lamp-warn); font-weight:600; font-size:14px; }
+.water-load-error { color: var(--vermilion); }
+
+.water-duty .water-origin p { max-width: none; margin-top: 7px; line-height: 1.55; }
+.water-origin a:focus-visible, .water-duty button, .water-instrument { scroll-margin-block: 86px; }
+@media (max-width:620px) {
+  .water-origin, .water-start { margin-bottom:10px; }
+  .water-duty .water-instrument { padding: 12px; }
+  .water-instrument .heat-focus { padding-block: 7px; }
+}

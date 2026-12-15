@@ -3352,3 +3352,10 @@ body:has(dialog[open]) { overflow:hidden; }
   .field-work .fp-line label:has(select) { min-width: 86px; }
   .fp-links a { padding-block: 8px; }
 }
+
+.jobcard-measure { margin: 18px clamp(16px, 2vw, 24px) 0; padding-top: 12px; border-top: 1px solid var(--rule-strong); }
+.jobcard-measure > span { color:var(--ink-3); font-size:13px; }
+.jobcard-measure a { display:flex; align-items:center; width:fit-content; gap:12px; min-height:44px; color:var(--ink); font-size:15px; line-height:1.5; font-weight:560; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--accent-ink); }
+.jobcard-measure a:hover { color:var(--accent-ink); }
+.jobcard-measure b,.jobcard-measure svg { flex:none; color:var(--accent-ink); }
+@media(max-width:560px){ .jobcard-measure a {display:block; padding:7px 0;} .jobcard-measure b{margin-right:8px;} .jobcard-measure svg{vertical-align:middle;} }

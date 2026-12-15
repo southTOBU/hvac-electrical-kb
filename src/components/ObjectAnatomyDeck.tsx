@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { LayoutList, X } from 'lucide-react';
 import { groups, rigs, stations, stationFor, type Station } from '../data/labCatalog';
 import { useLanguage } from '../language';
@@ -12,6 +12,7 @@ import { RealPlantTour } from './RealPlantTour';
 import { MasterTriageBench } from './MasterTriageBench';
 import { ThermoCycleBench } from './ThermoCycleBench';
 
+const ModelDesk=lazy(()=>import('./ModelDesk'));
 interface Props {
   view:string; id:string; token:string; audio:boolean; open:(id:string)=>void;
 }
@@ -20,6 +21,7 @@ function StationPanel({name,view,id,token,audio,open}:Props & {name:Station}) {
   function panel() {
     switch(name) {
       case 'dispatch':return <FieldWorkbench audio={audio}/>;
+      case 'models':return <Suspense fallback={<output>{zh?'读取实训索引…':'Loading study index…'}</output>}><ModelDesk key={token} slug={token==='screw'?'screw':'centrifugal'} /></Suspense>;
       case 'plant':return <RealPlantTour key={id} focus={id} onOpenKp={open}/>;
       case 'meter':return <CircuitMultimeterLab onOpenKp={open}/>;
       case 'split':return <MasterTriageBench onOpenKp={open}/>;
@@ -61,8 +63,10 @@ export function ObjectAnatomyDeck(props:Props) {
   return <div className="bay">
     <header className="bay-heading">
       <h1>{zh?station.title:station.en}</h1>
+      {name==='dispatch'&&<a className="bay-shortcut" href="#/field/models/centrifugal">{zh?'从工单到机房 · 对照两台实拍冷机':'Visit the plant · Compare two chillers in 3D'} →</a>}
       <button type="button" className="btn" onClick={()=>directory.current?.showModal()}><LayoutList size={16}/>{t('stations')}</button>
     </header>
+
     <dialog ref={directory} className="station-map" aria-label={t('stations')}>
       <header className="bay-heading"><h2>{t('stations')}</h2><button type="button" className="icon-btn" aria-label={zh?'关闭':'Close'} onClick={()=>directory.current?.close()}><X size={19}/></button></header>
       <div className="station-columns">{groups.map(group=><section key={group}>

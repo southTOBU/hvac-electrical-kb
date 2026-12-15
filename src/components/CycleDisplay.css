@@ -1,0 +1,49 @@
+.lab-manifold .lab-dial[aria-pressed=true] {
+  box-shadow: inset 0 -3px currentColor;
+  background: var(--slate-2);
+}
+.lab-manifold .ph-cue {
+  --point: var(--gauge-low);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 58px;
+  scroll-margin-block: 68px 80px;
+  border-block-start: 1px solid var(--slate-line);
+  padding: 5px 12px;
+  color: var(--slate-ink);
+  font: 600 14px/1.4 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.lab-manifold .ph-cue[data-side=high] { --point: var(--lamp-alarm); }
+.ph-cue output { display:flex; align-items:center; gap: 8px; min-width: 0; }
+.ph-cue strong {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  color: var(--slate);
+  background: var(--point);
+  border-radius: 50%;
+  font: 700 14px var(--font-mono);
+}
+.ph-cue small { display:block; color:var(--slate-ink-2); font-size:12px; }
+.ph-cue button {
+  margin-inline-start: auto;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--slate-line);
+  border-radius: 3px;
+  background: var(--slate-2);
+  color: var(--slate-ink);
+  font: 600 13px var(--font-sans);
+  white-space: nowrap;
+}
+.ph-cue button:is(:hover,:focus-visible) { border-color: var(--lcd); }
+.ph-cue button:focus-visible { outline: 2px solid var(--lcd); outline-offset: 1px; }
+@container (max-width: 360px) {
+  .lab-manifold .ph-cue { font-size: 12px; padding-inline: 6px; }
+  .ph-cue output { gap: 5px; }
+  .ph-cue button { font-size:12px; padding: 0 6px; }
+}

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Download, Ear, NotebookPen, RotateCcw, ShieldAlert, ZoomIn, ZoomOut } from 'lucide-react';
+import { EvidenceSteps, Feedback, DutyProof, PlateSummary } from './FieldCoach';
+import '../styles/field-work.css';
+import { Layers, CircuitBoard, Thermometer, Repeat2, AudioLines, ArrowRight, Download, Ear, NotebookPen, RotateCcw, ShieldAlert, ZoomIn, ZoomOut } from 'lucide-react';
 import {
   advance, axes, calls, checks, compareTemperatures, faults, initialLeads, intakeFault, isolation, keyName, missing, newJob, nodes, plant,
   points, predictions, proofs, reading, report, requirements, voltage,
@@ -7,10 +9,11 @@ import {
 } from '../engines/field';
 import { FIELD_ENGINE_EN, fieldMessageEn } from '../data/enUiPacks';
 import { listenPlant, playAlarm, playDetent, playStamp } from '../utils/tactileAudio';
-import { FieldPlate, layers, type Layer } from './FieldPlate';
+import { FieldPlate, ThermalSummary, layers, type Layer, type Spot } from './FieldPlate';
 import { Adjust } from './LabInstruments';
 import { useLanguage } from '../language';
 
+const icons = {剖面:Layers,控制回路:CircuitBoard,热像:Thermometer,冷媒:Repeat2,声振:AudioLines};
 const stages: Record<Stage, string> = {
   intake: '接管复核',
   diagnose: '现场取证', isolate: '隔离验电', repair: '授权修复', retest: '复机验证',
@@ -181,13 +184,19 @@ export function FieldWorkbench({ audio }: { audio: boolean }) {
   const [confirm, ask] = useState(false);
   const [listening, play] = useState(false);
   const [prediction, predict] = useState<Job['prediction']>();
+  const [correction,correct] = useState(false);
   const [zoomed, zoom] = useState(false);
+  const [spot, inspect] = useState<Spot>('delta');
   const rounds = Array.from({length:job.round+1},(_,round)=>round);
   const p = plant(job);
   const measuring = job.stage==='diagnose'||job.stage==='retest';
   const focus = job.log.filter(e=>e.round===job.round);
   const current = reading(job,point,leads);
-  const captured = !(point==='volts' && leads.amps) && focus.some(e=>e.label===current.label && e.value===current.value);
+  // A stored meter capture holds a complete 15 s window. Its label includes the
+  // original cursor for the log, while scrubbing only changes the displayed sample.
+  const captured = point==='volts'
+    ? !leads.amps && focus.some(e=>e.point==='volts' && e.label.replace(/ \d+s$/,'')===current.label.replace(/ \d+s$/,''))
+    : focus.some(e=>e.point===point && e.label===current.label && e.value===current.value);
   const comparing = compareTemperatures(job,point);
   const { weakest, total } = profile(state);
   const ended = job.stage==='closed'||job.stage==='veto';
@@ -204,6 +213,13 @@ export function FieldWorkbench({ audio }: { audio: boolean }) {
   },[listening,audio,p.chatter,layer,measuring]);
   function act(a: Action) {
     const next = advance(job,a);
+    if(next.round!==job.round)inspect("delta");
+    const rejected=(a.type==='isolate'||a.type==='verify') && next.stage===job.stage;
+    correct(rejected);
+    if(rejected||job.stage!==next.stage)requestAnimationFrame(()=>{
+      const el=document.querySelector<HTMLElement>(rejected?'.fp-correction':'.fp-action,.fp-brief');
+      el?.scrollIntoView({block:rejected?'center':'nearest'});
+    });
     if (next.prediction || next.stage!==job.stage) predict(undefined);
     if (next.stage==='veto') playAlarm();
     else if (next.stage!==job.stage) playStamp();
@@ -211,6 +227,7 @@ export function FieldWorkbench({ audio }: { audio: boolean }) {
     patch({job:next});
   }
   function dispatch() {
+    correct(false);
     const seed = job.seed+1;
     const pool = total ? [[1,2,3],[1],[1,4],[0,2,4],[2,3,4],[0,1,2,3,4]][weakest] : calls.map((_,i)=>i);
     const variants = pool.filter(i=>i!==job.variant);
@@ -220,17 +237,26 @@ export function FieldWorkbench({ audio }: { audio: boolean }) {
     predict(undefined);
     setProbe('red');
     zoom(false);
+    inspect('delta');
     ask(false);
   }
   function choose(next: Point) {
     playDetent();
-    patch({point:next,layer:next==='volts'?'控制回路':next==='infrared'?'热像':next==='refrigerant'?'冷媒':'剖面'});
+    patch({point:next,layer:next==='survey'&&layer==='声振'?'声振':next==='volts'?'控制回路':next==='infrared'?'热像':next==='refrigerant'?'冷媒':'剖面',job:{...job,message:''}});
   }
-  const setLeads = (next: Leads) => patch({leads:next});
+  const setLeads = (next: Leads) => patch({leads:next,job:{...job,message:''}});
   const setLayer = (next: Layer) => {
     const key: Record<Layer,Point> = {剖面:'survey',控制回路:'volts',热像:'infrared',冷媒:'refrigerant',声振:'survey'};
-    patch({layer:next,point:key[next]});
+    patch({layer:next,point:key[next],job:{...job,message:''}});
   };
+  function jump(key:string){
+    if(key.includes(':')){
+      const [red,black]=key.split(':').map(Number);
+      patch({point:'volts',layer:'控制回路',leads:{...leads,red,black,amps:false},job:{...job,message:''}});
+      setProbe('red');
+    }else choose(key as Point);
+    requestAnimationFrame(()=>document.querySelector('.fp-drawing')?.scrollIntoView({block:'nearest'}));
+  }
   const ptLabel = (pt: Point) => zh ? points[pt][0] : FIELD_ENGINE_EN.points[pt][0];
   const ptDesc = (pt: Point) => zh ? points[pt][2] : FIELD_ENGINE_EN.points[pt][1];
   const pointDisplayValue = point === 'survey' && !zh ? surveyEn(current.value) : current.value;
@@ -247,27 +273,28 @@ export function FieldWorkbench({ audio }: { audio: boolean }) {
       <div className="fp-layout">
         {measuring ? <>
           <section className="fp-drawing" aria-label={pick('Plant perspective', '机组透视')}>
-            <div className="fp-tabs">{layers.map(l=><button type="button" key={l} aria-pressed={layer===l} onClick={()=>setLayer(l)}>{zh?l:({剖面:'Plant',控制回路:'Control',热像:'IR',冷媒:'Circuit',声振:'Sound'})[l]}</button>)}
+            <div className="fp-tabs">{layers.map(l=>{const Icon=icons[l];return <button type="button" key={l} aria-pressed={layer===l} onClick={()=>setLayer(l)}><Icon size={16}/>{zh?l:({剖面:'Plant',控制回路:'Control',热像:'IR',冷媒:'Circuit',声振:'Sound'})[l]}</button>})}
               <button type="button" className="fp-zoom" aria-label={zoomed?pick('Fit diagram width', '适应机组图宽度'):pick('Zoom diagram', '放大机组图')} aria-pressed={zoomed} onClick={()=>zoom(!zoomed)}>
                 {zoomed?<ZoomOut size={17}/>:<ZoomIn size={17}/>}
               </button>
             </div>
-            <div className="print-scroll" data-large={zoomed}>
-              <FieldPlate job={job} layer={layer} point={point} choose={choose} leads={leads} captured={captured} pin={n=>{
+            <div className="print-scroll" data-large={zoomed} key={layer} tabIndex={zoomed?0:undefined}>
+              <FieldPlate spot={spot} inspect={inspect} job={job} layer={layer} point={point} choose={choose} leads={leads} captured={captured} pin={n=>{
                 playDetent();setLeads({...leads,[probe]:n}); setProbe(probe==='red'?'black':'red');
               }}/>
             </div>
             <div className="fp-caption">
-              {layer==='控制回路' ? <>{pick('Leads auto-alternate on tap. Next probe: ', '落笔后自动换笔。下一支：')}
+              {layer==='剖面' ? <PlateSummary job={job} point={point} label={ptDesc(point)} display={pointDisplayValue}/> : layer==='控制回路' ? <>{pick('Leads auto-alternate on tap. Next probe: ', '落笔后自动换笔。下一支：')}
                 {(['red','black'] as const).map(k=><button type="button" className="btn btn-sm" key={k} aria-pressed={probe===k} onClick={()=>setProbe(k)}>{k==='red'?pick('Red +', '红笔'):pick('Black COM', '黑笔')}</button>)}</>
-                : layer==='声振'? <><button type="button" className="btn" disabled={!audio||listening} onClick={()=>play(true)}><Ear size={16}/>{listening?pick('Listening...', '听诊中'):pick('Listen 2.4 s', '听诊 2.4 s')}</button>
-                  {audio?pick('Compare fan base tone against contactor chatter.', '对比风机基频与接触器颤动。'):pick('Muted — toggle audio in the sidebar to listen.', '静音中，可在导航栏开启音效。')}</>
-                : layer==='热像'?pick('Synthetic IR · estimated spot temps only, not a calibrated thermal map.', '合成热像 · 仅取样点估温，非校准热场。蓝色为较冷表面，热斑需结合负载验证。')
-                : layer==='冷媒'?pick('Onboard log · Solid = high-side gas, dashed = liquid, dotted = two-phase.', '机载记录 · 高压侧实线气态、虚线液态；低压点线为两相。')
+                : layer==='声振'? <><button type="button" className="btn" disabled={!audio||listening||!captured} onClick={()=>play(true)}><Ear size={16}/>{listening?pick('Listening...', '听诊中'):pick('Listen 2.4 s', '听诊 2.4 s')}</button>
+                  {!captured?pick('Record the survey to unlock this clip.','先记录巡检，再播放本轮声音。'):audio?pick('Compare fan base tone against contactor chatter.', '对比风机基频与接触器颤动。'):pick('Muted — toggle audio in the sidebar to listen.', '静音中，可在导航栏开启音效。')}</>
+                : layer==='热像'?<ThermalSummary spot={spot} temp={captured&&point==='infrared'?p.temp:undefined}/>
+                : layer==='冷媒'?pick('Pick a state. Solid = vapour, dashed = liquid, dotted = two-phase.', '点选编号查看过程。实线为蒸气，虚线为液体，点线为气液两相。')
                 :pick('Click pins on the diagram or open the test-point tray.', '点图上标注选择测点，或打开仪表抽屉。')}
             </div>
           </section>
           <section className="fp-instrument" aria-label={pick('Instruments & test points', '仪表与测点')}>
+            <EvidenceSteps job={job} current={current.key} jump={jump}/>
             <details className="tool-tray">
               <summary>{t('tools')} · {zh?points[point][0]:points[point][1]}</summary>
               {groups.map(([title,keys],i)=><fieldset className="keys" key={title}>
@@ -279,10 +306,10 @@ export function FieldWorkbench({ audio }: { audio: boolean }) {
                 }}>{zh?`${points[k][0]} · ${points[k][2].split(' · ')[0]}`:points[k][1]}</button>)}
               </fieldset>)}
             </details>
-            <div className="fp-lcd">
+            <div className="fp-lcd" data-held={captured}>
               <span>{ptDesc(point)}</span>
               <output aria-live="polite" className={point==='survey'?'':'num'}>{captured ? pointDisplayValue : '—'}</output>
-              <small>{captured?`${zh?'已冻结':'Held'} · ${zh ? current.label : point === 'volts' ? current.label : FIELD_ENGINE_EN.points[point][0]}`:zh?'待取样 · 不自动写入证据':'Waiting for a sample'}</small>
+              <small>{captured?`${zh?'已冻结':'Held'} · ${point==='volts'?current.label:ptLabel(point)}`:zh?'待取样 · 不自动写入证据':'Waiting for a sample'}</small>
             </div>
             {comparing && <fieldset className="keys"><legend>{pick('Predict first: BMS LWT vs independent probe (±0.5 K)', '先预测：楼控出水对独立管温 · ±0.5 K')}</legend>
               {Object.entries(predictions).map(([id,title])=><button type="button" key={id} data-prediction={id}
@@ -291,6 +318,7 @@ export function FieldWorkbench({ audio }: { audio: boolean }) {
             {point==='volts' && <Tester leads={leads} set={setLeads} chatter={p.chatter} captured={captured}/>}
             <button type="button" className="btn btn-primary" disabled={captured || (comparing&&!prediction)} onClick={()=>act({type:'sample',point,leads,prediction})}>
               <NotebookPen size={16}/>{captured?t('taken'):`${t('take')} · 2 min`}</button>
+            {captured&&<Feedback point={point} job={job}/>}
             <output className="fp-status">{zh ? job.message : fieldMessageEn(job.message)}</output>
             <details><summary>{pick('Irreversible actions · Safety veto', '不可逆操作 · 安全否决项')}</summary>
               <p>{pick('Unauthorised — triggering either ends this run immediately.', '未获得授权。尝试即终止本轮。')}</p><div className="fp-line">
@@ -307,23 +335,25 @@ export function FieldWorkbench({ audio }: { audio: boolean }) {
         </section>}
         {!measuring && <FieldReview state={state}/>}
       </div>
-      <section className="fp-log">
+      <section className="fp-log" tabIndex={-1} id="evidence">
+        {measuring&&<DutyProof job={job}/>}
         <div className="fp-line"><h2>{t('evidence')}</h2>
         {measuring && <span>{pick(`Key evidence ${requirements(job).length-missing(job).length} / ${requirements(job).length}`, `本轮关键证据 ${requirements(job).length-missing(job).length} / ${requirements(job).length}`)}</span>}
           {job.stage==='diagnose' && <label>{pick('Independent kW', '独立冷量')} <input type="number" inputMode="decimal" value={state.kw} onChange={e=>patch({kw:e.target.value})}/> kW</label>}
           {measuring && <button type="button" className="btn" onClick={()=>act(job.stage==='diagnose'?{type:'isolate',kw:state.kw}:{type:'verify'})}>
             {job.stage==='diagnose'?pick('Check evidence & isolate', '核对证据并隔离'):pick('Submit retest', '提交复验')}<ArrowRight size={15}/></button>}
         </div>
+        {measuring&&correction&&<p role="alert" className="fp-correction">{zh ? job.message : fieldMessageEn(job.message)}</p>}
         {measuring && <details><summary>{pick('Missing items & cooling duty formula', '查看缺项与计算提示')}</summary>
           <p>{zh ? (missing(job).map(keyName).join('、') || '关键测点已齐') : (missing(job).map(k => FIELD_ENGINE_EN.points[k as Point]?.[0] ?? keyName(k)).join(', ') || 'All key points logged')}. {pick('Q = 4.18 × CHW flow (kg/s) × ΔT (K), tolerance ±1 kW. Cross-check condenser heat rejection minus compressor power. Log red/black probe min–max across the full 15 s trace.', 'Q = 4.18 × 冷冻水质量流量 × 回供温差，容差 ±1 kW。对照冷却水排热减输入。冷媒流量由水侧反推，不能作为独立证据。红黑表笔点选端子后读取整段极值。')}</p>
         </details>}
-        {job.log.length===0 && <p>{pick('Log initial baseline readings first, then retest under matching conditions after repair.', '先记录现场基线，修复后在同一列对照。未测不判正常。')}</p>}
+        {job.log.length===0 && <p>{pick('Log initial baseline readings first, then retest under matching conditions after repair.', '先记录现场基线，修复后按测点逐行对照。未测不判正常。')}</p>}
         {job.log.length>0 && <div className="fp-table"><table>
           <thead><tr><th>{pick('Test point', '测点')}</th>{rounds.map(round=><th key={round}>{round?pick(`Retest ${round}`, `复验 ${round}`):pick('Baseline', '初测')}</th>)}</tr></thead>
           <tbody>{[...new Set(job.log.map(e=>e.label))].map(label=>{
             const rows=job.log.filter(e=>e.label===label);
             const pt = rows[0].point;
-            return <tr key={label}><th>{ptLabel(pt)} · {zh || pt === 'volts' ? label : FIELD_ENGINE_EN.points[pt][1]}</th>{rounds.map(round=>{
+            return <tr key={label}><th>{ptLabel(pt)} · {pt==='volts'?label:ptDesc(pt)}</th>{rounds.map(round=>{
               const raw = rows.find(e=>e.round===round)?.value;
               const val = raw && pt === 'survey' && !zh ? surveyEn(raw) : raw;
               return <td key={round} className={pt==='survey'?'':'num'}>{val??'—'}</td>;

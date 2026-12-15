@@ -1,0 +1,20 @@
+.rp-plant .bench-header { padding: 10px 0; gap: 8px; }
+.rp-plant .bench-title-row h3 { font-size: 15px; line-height: 1.35; }
+.rp-plant .quest-hud { padding: 10px 0; gap: 8px; }
+.rp-plant .quest-current-line { flex-wrap: nowrap; align-items: flex-start; line-height: 1.5; }
+.rp-plant .quest-current-line svg { margin-top: 2px; }
+.rp-plant .quest-body { flex-wrap: nowrap; }
+.rp-plant .quest-progress-col:empty { display: none; }
+.rp-plant .quest-info { min-width: 0; gap: 4px; }
+.rp-plant .quest-info summary { width: fit-content; font-size: 12px; color: var(--ink-2); cursor: pointer; padding: 4px 0; }
+.rp-plant .rp-scenes { padding: 12px 0; }
+.rp-plant .rp-tablist { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rp-plant .rp-tablist .bench-tab-btn { min-height: 42px; justify-content: center; padding: 6px; }
+.rp-plant .rp-tablist .bench-tab-btn[data-state=active] { color: var(--accent-ink); border-color: var(--accent); }
+.rp-plant .rp-tabs .bench-body[hidden] { display: none; }
+@media (max-width: 720px) {
+  .rp-plant .quest-tabs-row, .rp-plant .rp-tablist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rp-plant .quest-pill { justify-content: space-between; padding: 5px 9px; min-height: 38px; }
+  .rp-plant .bench-header .btn { min-height: 38px; }
+  .rp-plant .quest-progress-col { align-self: flex-end; }
+}

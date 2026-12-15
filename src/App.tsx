@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import './styles/reading-desk.css';
 import { MotionConfig } from 'motion/react';
 import { BookOpen, Briefcase, ClipboardCheck, Gauge, Info, Moon, Search, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { KP_BY_ID, KP_LIST, TS_BY_ID, loadReadKps, loadSavedTheme, saveReadKps, saveTheme } from './data/contentStore';
@@ -6,17 +7,18 @@ import { ALL_FIELD_CASES } from './data/caseStudies';
 import { labs } from './data/labCatalog';
 import { LanguageProvider, modes, useLanguage } from './language';
 import type { AppView, SearchHit } from './types';
-import { RoadmapHome } from './components/RoadmapHome';
 import { ReferenceDesk } from './components/ReferenceDesk';
-import { FieldCasebook } from './components/FieldCasebook';
-import { ObjectAnatomyDeck } from './components/ObjectAnatomyDeck';
-import { TroubleshootingSim } from './components/TroubleshootingSim';
-import { SpokenDrillDeck } from './components/SpokenDrillDeck';
-import { NzFieldHub } from './components/NzFieldHub';
-import { BlueprintSearchModal } from './components/BlueprintSearchModal';
-import { AssessmentCenter } from './components/AssessmentCenter';
 import { TooltipGlobalProvider } from './components/MotionPrimitives';
 import { isAudioEnabled, playStamp, setAudioEnabled, subscribeAudioEnabled } from './utils/tactileAudio';
+
+const FieldCasebook=lazy(()=>import('./components/FieldCasebook').then(m=>({default:m.FieldCasebook})));
+const RoadmapHome=lazy(()=>import('./components/RoadmapHome').then(m=>({default:m.RoadmapHome})));
+const ObjectAnatomyDeck=lazy(()=>import('./components/ObjectAnatomyDeck').then(m=>({default:m.ObjectAnatomyDeck})));
+const AssessmentCenter=lazy(()=>import('./components/AssessmentCenter').then(m=>({default:m.AssessmentCenter})));
+const BlueprintSearchModal=lazy(()=>import('./components/BlueprintSearchModal').then(m=>({default:m.BlueprintSearchModal})));
+const TroubleshootingSim=lazy(()=>import('./components/TroubleshootingSim').then(m=>({default:m.TroubleshootingSim})));
+const SpokenDrillDeck=lazy(()=>import('./components/SpokenDrillDeck').then(m=>({default:m.SpokenDrillDeck})));
+const NzFieldHub=lazy(()=>import('./components/NzFieldHub').then(m=>({default:m.NzFieldHub})));
 
 export type ThermoSub = 'gauges' | 'triage';
 export type TriageSub = 'sim' | 'drills' | 'nz';
@@ -74,14 +76,24 @@ function Shell() {
   const [search,showSearch]=useState(false);
   const info=useRef<HTMLDialogElement>(null);
   useEffect(()=>subscribeAudioEnabled(audioChanged),[]);
+  useEffect(()=>{
+    const previous=window.history.scrollRestoration;
+    window.history.scrollRestoration='manual';
+    return ()=>{window.history.scrollRestoration=previous;};
+  },[]);
   useEffect(()=>{ document.documentElement.dataset.theme=theme;saveTheme(theme); },[theme]);
   const title=t(area);
   useEffect(()=>{document.title=`${title} · FIELD MASTER`;},[title]);
   useEffect(()=>{
     const update=()=>{
-      navigate(route());
+      const next=route();
+      navigate(next);
       info.current?.close();
-      window.scrollTo({top:0,behavior:'instant'});
+      // A quick back traversal can coalesce both hash changes before the article mounts.
+      // The map already has focus in this case. Do not reset the saved scroll position.
+      if(next.view!=='library'||next.id!=='map'||!window.history.state?.studyOrder) {
+        window.scrollTo({top:0,behavior:'instant'});
+      }
     };
     const key=(e:KeyboardEvent)=>{
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k') {
@@ -119,7 +131,7 @@ function Shell() {
   }
   function workspace() {
     if(view==='roadmap') return <><a className="index-return" href="#/library">{t('library')}</a><RoadmapHome readKps={read} solvedCases={solved} onNavigateView={go} onOpenKp={open} onOpenCase={openCase}/></>;
-    if(view==='casebook') return <FieldCasebook focusCaseId={ALL_FIELD_CASES.find(c=>c.id===id)?.id??null} solvedCases={solved} onSetSolved={mark} onOpenKp={open} onOpenView={go}/>;
+    if(view==='casebook') return <FieldCasebook focusCaseId={ALL_FIELD_CASES.find(c=>c.id===id||c.caseNo===id.toUpperCase())?.id??null} solvedCases={solved} onSetSolved={mark} onOpenKp={open} onOpenView={go}/>;
     if(view==='exam') return <AssessmentCenter key={id}/>;
     if(drill) return <div className="view-body">
       <a className="back-link" href={`#/${area}`}>← {title}</a>
@@ -135,6 +147,7 @@ function Shell() {
       <button type="button" className="rail-search" onClick={()=>showSearch(true)}><Search size={15}/>{t('search')}<kbd>Ctrl K</kbd></button>
       <nav className="rail-nav" aria-label={zh?'主导航':'Main'}>{navigation(false)}</nav>
       <div className="rail-foot">
+        <a className="rig-quick" href="#/field/models/centrifugal"><span>{zh?'冷机三维实训':'3D chiller lab'}</span><span aria-hidden="true">↗</span></a>
         <div className="shelf-progress"><span>{t('library')}</span><span className="num">{KP_LIST.filter(k=>read.has(k.id)).length} / {KP_LIST.length}</span></div>
         <div className="shelf-progress"><span>{t('casebook')}</span><span className="num">{ALL_FIELD_CASES.filter(c=>solved.has(c.id)).length} / {ALL_FIELD_CASES.length}</span></div>
         <Languages/>
@@ -146,17 +159,17 @@ function Shell() {
       <button type="button" className="text-btn" onClick={()=>info.current?.showModal()} aria-label={`${t('language')} · ${t('notes')}`}>{mode==='dual'?'EN+ZH':zh?'ZH':'EN-NZ'} <Info size={14}/></button>
       <button type="button" className="icon-btn" aria-label={t('search')} onClick={()=>showSearch(true)}><Search size={16}/></button>{actions}
     </header>
-    <main className={`view view-${view}`} id="main">{workspace()}</main>
+    <main className={`view view-${view}`} id="main"><Suspense key={view==='library'&&id==='map'?'map':'workspace'} fallback={<output>{zh?'正在读取本地资料…':'Opening local material…'}</output>}>{workspace()}</Suspense></main>
     <nav className="tabbar" aria-label={zh?'主导航':'Main'}>{navigation(true)}</nav>
     <dialog className="notes-dialog" ref={info} aria-label={t('notes')}>
       <header className="bay-heading"><h2>{t('notes')}</h2><button className="icon-btn" type="button" aria-label={zh?'关闭':'Close'} onClick={()=>info.current?.close()}><X size={17}/></button></header>
       <Languages/>
       <p>{zh?'默认采用新西兰现场语境。':'New Zealand site context.'} 230 / 400 V · MEN · AS/NZS 3000, 4836 & 5149.</p>
-      <p>{zh?'案例为综合教学情境。仪表、热像、声音和工单均为模拟；原厂报警须核对机型、手册版本与现场程序。练习成绩不能作为作业授权或合格证书。':'Cases are composites. Readings, thermograms, sounds and job sheets are simulations, not site records or authority to work. Check the asset, manual revision and local procedures.'}</p>
+      <p>{zh?'三维实训使用现场照片与模型，读数来自不同页面，时间待核。其余案例与仪表为综合模拟。原厂报警须核对机型、手册版本与现场程序。练习成绩不能作为作业授权或合格证书。':'The 3D lab contains site photos and separate controller snapshots. Other readings and case files are training simulations. Check the asset, manual revision and local procedures.'}</p>
       <p>{zh?'归档资料保留原始地区、电压与标准，不能直接套用。':'ZH marks original Chinese material awaiting translation. Archived supply voltages and regional requirements stay as published. In New Zealand call 111 in an emergency.'}</p>
       <a href="#/library/sources">{t('sources')}</a>
     </dialog>
-    <BlueprintSearchModal open={search} onClose={()=>showSearch(false)} onSelectHit={onHit}/>
+    {search&&<Suspense fallback={null}><BlueprintSearchModal open={search} onClose={()=>showSearch(false)} onSelectHit={onHit}/></Suspense>}
   </div>;
 }
 export function App() {

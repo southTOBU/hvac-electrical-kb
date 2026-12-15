@@ -42,8 +42,18 @@ async function exercise(width) {
   await check();
   await take('survey');
   await button('放大机组图').click();
-  assert.ok(await find('.fp-drawing .print-scroll').evaluate(el=>el.scrollWidth>el.clientWidth));
+  const scroll = find('.fp-drawing .print-scroll');
+  await page.waitForFunction(()=>{
+    const box = document.querySelector('.fp-drawing .print-scroll[data-large=true]');
+    return box && box.scrollWidth >= Math.max(819,box.clientWidth*1.34);
+  });
+  assert.ok(await scroll.evaluate(el=>{el.scrollLeft=el.scrollWidth; return el.scrollLeft>0 && el.scrollLeft+el.clientWidth>=el.scrollWidth-1}));
+  await page.getByRole('button',{name:/送风口/}).first().waitFor();
   await button('适应机组图宽度').click();
+  await page.waitForFunction(()=>{
+    const box = document.querySelector('.fp-drawing .print-scroll[data-large=false]');
+    return box && box.scrollWidth===box.clientWidth && box.scrollLeft===0;
+  });
   await button('控制回路').click();
   assert.equal(await page.locator('.fp-trace polyline').count(),0);
   await button('端子 X9').press('Enter');
@@ -69,6 +79,7 @@ async function exercise(width) {
   await page.getByLabel('校准出水探头').check();
   await button('执行所选修复').click();
   await button(/防护复位/).click();
+  assert.equal(await page.locator('[data-on-plate]').count(),0);
   await button('提交复验').click();
   assert.match(await find('.fp-status').innerText(),/缺项/);
   for(const key of ['survey',...core]) await take(key,'match');
@@ -102,9 +113,16 @@ async function exercise(width) {
     await check();
   }
   await station('水油快检');
-  for (const btn of await page.locator('.fp-service button:not(.keys button)').all()) await btn.click();
-  assert.match(await find('.fp-service .fp-lcd output').innerText(),/167.2 kW/);
-  await find('.fp-service [role=slider]').press('End');
+  // The previous station can still show its three signal buttons during the route change.
+  const water = page.locator('.fp-service');
+  const readings = water.locator('.fp-history .num');
+  for (const name of ['入口','出口','回减供','探头互换后回减供']) {
+    await water.getByRole('button',{name,exact:true}).click();
+  }
+  assert.deepEqual(await readings.allTextContents(),['217.6 kPa','192.0 kPa','6.5 K','3.5 K']);
+  assert.equal(await water.locator('.water-pair output').innerText(),'217.4 → 167.2 kW');
+  await water.getByRole('slider',{name:'模拟水量',exact:true}).press('End');
+  assert.deepEqual(await readings.allTextContents(),['— kPa','— kPa','— K','— K']);
   assert.equal(await page.locator('.fp-service .fp-lcd output').filter({hasText:'kW'}).count(),0);
   await check();
   await station('回收气密');

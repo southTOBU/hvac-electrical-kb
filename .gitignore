@@ -3,3 +3,7 @@ dist/
 *.tsbuildinfo
 .env
 .env.*
+
+# The reviewed field-study pack is versioned. Keep temporary imports out.
+/public/field-study/**/*.tmp
+__pycache__/

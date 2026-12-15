@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Site readings fixture</title><link rel="icon" href="data:,"></head>
+<body style="margin:0">
+<div id="test"></div>
+<script type="module">
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import '../src/styles/blueprint.css';
+import {LanguageProvider} from '../src/language.tsx';
+import {SiteReadings} from '../src/components/SiteReadings.tsx';
+const course=await (await fetch('/field-study/lesson/course.json')).json();
+const fixture=createRoot(document.querySelector('#test'));
+window.show=id=>fixture.render(React.createElement(LanguageProvider,null,
+ React.createElement(SiteReadings,{course,initial:id,selectPort:tag=>{window.lastPort=tag}})));
+window.show('p02-01');
+</script></body></html>

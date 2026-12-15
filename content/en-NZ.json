@@ -7,7 +7,7 @@
       "appliesTo": "Chiller panels, pump starters, and commercial RTU / AHU contactors",
       "symptoms": "On start command the contactor stays silent, machine-gun chatters with arcing flashes, or pulls in screaming with a loud 100 Hz buzz while heating up.",
       "safety": [
-        "Kill power IMMEDIATELY if a contactor machine-gun chatters—arcing welds main poles shut within 10 seconds and single-phases compressors!",
+        "Kill power IMMEDIATELY if a contactor machine-gun chatters—arcing can weld contacts and cause phase loss.",
         "Lock off main AND foreign control isolators and prove dead before opening a contactor housing."
       ],
       "faults": {
@@ -3621,7 +3621,7 @@
         "telemetry": [
           {
             "label": "Condenser Saturation Temp SCT (from 9.82 barG)",
-            "value": "42.4 °C (peak trip snapshot 12.50 barG / 51.0 °C)",
+            "value": "42.4 °C (14:15 peak trip snapshot 12.50 barG / 51.0 °C)",
             "normalRef": "36.0–39.5 °C (8.1–9.0 barG full load R134a)",
             "status": "alarm"
           },
@@ -3767,7 +3767,7 @@
           },
           {
             "label": "True CHW Flow (via affinity √ΔP law)",
-            "value": "80.5 m³/h (only 44.7% of rated flow!)",
+            "value": "80.5 m³/h (rated 180 m³/h, actual 44.7%)",
             "normalRef": "160–190 m³/h (≥ 90% design)",
             "status": "alarm"
           },
@@ -4061,7 +4061,7 @@
           },
           {
             "label": "Winter Condenser Water Entering Temp",
-            "value": "16.5 °C (chilly winter basin, narrows startup head margin)",
+            "value": "16.5 °C (slow head build-up, 4.77 bar differential available)",
             "normalRef": "Hold winter CW ≥ 18–20 °C via tower fan/bypass control",
             "status": "warn"
           }
@@ -4331,8 +4331,8 @@
           },
           {
             "label": "Suction Pressure Post Pump-Down Cut-Out",
-            "value": "0.8 barG cutout → climbs to 2.6 barG in 27 s",
-            "normalRef": "Hold < 1.2 barG over 5+ min",
+            "value": "Cut-out at 0.8 barG. After 27 s the pressure had risen to 2.6 barG and the compressor restarted.",
+            "normalRef": "After cut-out at 0.8 barG, below 1.2 barG for the first 5 min in this example",
             "status": "alarm"
           },
           {
@@ -4754,7 +4754,7 @@
         "telemetry": [
           {
             "label": "Freezer Box Temp (Setpoint -18.0 °C)",
-            "value": "-8.5 °C (stalled pull-down, starved evap)",
+            "value": "-8.5 °C (slow pull-down over 3 h, starved evaporator)",
             "normalRef": "-18.0 °C ±1.0 K",
             "status": "alarm"
           },
@@ -5360,9 +5360,9 @@
             "status": "alarm"
           },
           {
-            "label": "4-Way Valve 4-Pipe Split (D / S / E / C)",
+            "label": "Reversing valve in this heating example (D discharge, S suction, E outdoor coil, C indoor coil)",
             "value": "D 108 °C / S 68 °C / E 54 °C / C 56 °C (all 4 hot!)",
-            "normalRef": "2-Hot (D≈C ~85 °C) / 2-Cold (E≈S ~0 °C)",
+            "normalRef": "Heating example, D ≈ 85 °C and C ≈ 82 °C. E ≈ −2 °C and S ≈ 0 °C.",
             "status": "alarm"
           },
           {
@@ -5530,7 +5530,7 @@
           },
           {
             "label": "5-Wire EEV Coil Ohms (COM to 4 Phases)",
-            "value": "46.2 / 46.0 / OL (Open!) / 46.1 Ω",
+            "value": "Phase 1 = 46.2 Ω / Phase 2 = 46.0 Ω / Phase 3 = OL (open) / Phase 4 = 46.1 Ω",
             "normalRef": "Balanced 46 Ω ±4 Ω",
             "status": "alarm"
           }
@@ -6862,8 +6862,8 @@
             "status": "alarm"
           },
           {
-            "label": "RS-485 Noise & Modbus CRC Errors",
-            "value": ">12 V 4 kHz PWM spikes; >45% CRC fails → floor drops offline",
+            "label": "RS-485 common-mode noise and CRC errors while the drive is running",
+            "value": "4 kHz PWM, common-mode spikes >12 V, CRC error rate >45%. The entire floor bus went offline.",
             "normalRef": "Clean differential, <0.1% CRC errors",
             "status": "alarm"
           }
@@ -6990,13 +6990,13 @@
           },
           {
             "label": "Motor Terminal Line Volts (Loaded)",
-            "value": "398 / 372 / 396 V (4.29% NEMA voltage unbalance!)",
+            "value": "L1-L3: 398 V / L2-L3: 372 V / L1-L2: 396 V (4.29% voltage unbalance)",
             "normalRef": "380–400 V (≤ 2% unbalance)",
             "status": "alarm"
           },
           {
             "label": "Isolator Incoming Supply Volts",
-            "value": "399 / 398 / 399 V (perfect incoming symmetry)",
+            "value": "L1-L2: 399 V / L2-L3: 398 V / L3-L1: 399 V (nearly balanced)",
             "normalRef": "≤ 1% incoming unbalance",
             "status": "normal"
           },
@@ -7140,14 +7140,14 @@
             "status": "alarm"
           },
           {
-            "label": "Half-Split Probe #1 at Midpoint TP-4",
-            "value": "24.5 V AC (switches 1–4 all closed!)",
+            "label": "First half-split reading at TP-4 relative to Common",
+            "value": "24.5 V AC (consistent with the first 4 switches being closed)",
             "normalRef": "24 V AC",
             "status": "normal"
           },
           {
-            "label": "Probes #3–4 Nail Break (TP-7 In / TP-8 Out)",
-            "value": "TP-7 = 24.5 V AC / TP-8 = 0.0 V AC (Manual HP tripped!)",
+            "label": "Readings 3–4 across the HP section, TP-7 inlet and TP-8 outlet relative to Common",
+            "value": "Inlet 24.5 V AC / outlet 0.0 V AC (manual-reset HP switch tripped)",
             "normalRef": "24 V AC both sides",
             "status": "alarm"
           },
@@ -7436,7 +7436,7 @@
           },
           {
             "label": "Vacuum Pump Oil",
-            "value": "Milky emulsion (3 h sucking damp room air!)",
+            "value": "Milky emulsion (moist air drawn in)",
             "normalRef": "Clear amber oil",
             "status": "warn"
           }
@@ -8263,7 +8263,7 @@
           },
           {
             "label": "Muster Roll Call",
-            "value": "Open (1 Missing)",
+            "value": "Roll call incomplete (1 contractor unaccounted for)",
             "normalRef": "All persons must be accounted for",
             "status": "alarm"
           }
@@ -8450,15 +8450,15 @@
   "questions": {
     "101": {
       "complete": true,
-      "stem": "A 24 V signal passes through a closed contact to a high-impedance digital input; unloaded contact voltage drop reads near 0 V. What does this rule out?",
+      "stem": "A 24 V signal passes through a closed contact to a high-impedance input. With no load connected, the voltage drop across the contact is close to zero. What can you conclude?",
       "options": [
         "It does NOT rule out high contact resistance under real load.",
         "It proves contact resistance is low.",
         "It proves the circuit can carry rated contactor coil inrush."
       ],
-      "derivation": "V = I × R. With microamp high-impedance current, even a charred 50 Ω contact drops almost zero volts!",
+      "derivation": "Voltage drop equals current multiplied by resistance. At very low current, even a high contact resistance can give a reading close to zero.",
       "trap": "Accepting an unloaded contact-drop check as proof of healthy metal contacts.",
-      "field": "Test voltage drop while full load current is flowing—or check under-load sag with LoZ / loaded circuit."
+      "field": "Check the recorded load current first. Compare voltage drops under equivalent loads using verified records."
     },
     "102": {
       "complete": true,
@@ -8599,7 +8599,7 @@
         "3/2 of the original speed",
         "Unchanged—depends on frequency only"
       ],
-      "derivation": "Synchronous RPM n = 120f / P: going from 4 poles (1500 RPM) to 6 poles (1000 RPM) gives 1000 / 1500 = 2/3.",
+      "derivation": "Synchronous speed is 120f/P. At the same frequency the new-to-old ratio is (120f/6) ÷ (120f/4) = 4/6 = 2/3.",
       "trap": "Mixing up pole count (4, 6) with pole pairs (2, 3), or expecting speed to stay constant.",
       "field": "Check motor nameplate, drive output Hz, and pulley ratios before condemning pump performance."
     },
@@ -8751,7 +8751,7 @@
     },
     "204": {
       "complete": true,
-      "stem": "The calibration plot pairs reference gauge (X) against DDC readout (Y) at (50 → 75 kPa) and (100 → 150 kPa). Which fault matches both points?",
+      "stem": "The plot shows two steady readings for the same transmitter. The reference gauge is on the horizontal axis and the displayed reading on the vertical axis. Which explanation fits both points?",
       "options": [
         "Gain / span multiplier is too high (check zero offset separately).",
         "Constant +50 kPa offset across the entire range.",
@@ -8770,7 +8770,7 @@
     },
     "206": {
       "complete": true,
-      "stem": "Retrofitting 6 AHUs raised chilled-water ΔT from 6.15 °F to 12.14 °F at constant cooling load and water properties. By what percent did water flow drop?",
+      "stem": "A retrofit raised chilled-water ΔT from 6.15 °F to 12.14 °F at constant cooling load and water properties. By what percent did water flow drop?",
       "derivation": "Q = ṁ·cp·ΔT → flow ratio = 6.15 / 12.14 = 0.5066, so flow dropped by 1 − 0.5066 = 49.34%.",
       "trap": "Converting temperature differences using +32 °F, or quoting reduced flow directly as fan/chiller kW savings.",
       "field": "Verify true thermal duty and pump kW separately before claiming plant energy savings."
@@ -8803,10 +8803,10 @@
     },
     "209": {
       "complete": true,
-      "stem": "The VSD keypad went dark and the OEM 5-minute wait timer has elapsed, yet DC bus volts haven’t been tested. What next?",
+      "stem": "The display is dark and the specified wait has elapsed. Stored energy remains unverified. What next?",
       "options": [
         "Maintain isolation and have an authorised person prove DC bus P–N, P–E, and N–E discharged with a rated tester.",
-        "Sign off dead based on the elapsed 5-minute timer.",
+        "Sign off as dead on elapsed time alone.",
         "Record dark keypad LEDs as zero stored energy."
       ],
       "derivation": "Faulty bleed resistors leave lethal DC capacitor energy sitting past wait timers.",
@@ -8982,7 +8982,7 @@
     },
     "303": {
       "complete": true,
-      "stem": "The table shows Period A (10 L/s, 6 K) and Period B (20 L/s, 3 K). The job sheet claims cooling capacity doubled in Period B. Assuming 4.18 kJ/(kg·K), what disproves it?",
+      "stem": "The service sheet claims cooling capacity doubled in Period B. Use the table and a specific heat capacity of 4.18 kJ/(kg·K) for water. Which result disproves the claim?",
       "options": [
         "Both Period A and Period B deliver ~251 kW.",
         "Half the ΔT means capacity halved.",
@@ -9106,13 +9106,13 @@
     },
     "314": {
       "complete": true,
-      "stem": "In the schematic, T feeds the top of the 6 Ω load. New readings show both L and T at 24 V to 0 V, yet load amps = 0 A (mains and 0 V ref verified). What fits?",
+      "stem": "The 18 V label in the drawing is an earlier reading. L is the supply side of the contact and T feeds the top of the resistor. In the new record both L and T read 24 V relative to the verified return, with zero load current. The supply is verified. What best fits the new record?",
       "options": [
         "Open circuit on the load branch between T and 0 V.",
         "The contact is dropping full supply volts while the load stays intact.",
         "The 6 Ω resistor still forms a complete loop to 0 V."
       ],
-      "derivation": "Zero drop across L–T confirms power passes KM; zero load current proves the downstream load or return path to 0 V is open.",
+      "derivation": "At zero current, equal voltages across the contact cannot establish its ability to carry load. With 24 V at T, an intact 6 Ω path to the return would draw 4 A. The open load or return path best fits these readings.",
       "trap": "Seeing 24 V at terminal T and assuming current is flowing through the load.",
       "field": "Trace the return path down to 0 V; isolate completely before testing continuity off-line."
     },
@@ -9152,11 +9152,11 @@
       "stem": "On a 10-head VRF system, only two indoor units fail to cool. Order your investigation from system scope down to branch proof.",
       "options": [
         "Verify common operating mode and list which zones are affected",
-        "Identify the branch pipework, branch selector, or sub-circuit shared by those two units",
-        "Compare liquid feed, EEV activity, and airflow between healthy and starved heads",
-        "Rectify the proven branch fault and retest every affected zone under load"
+        "Identify shared branch pipework and controls for the two affected units",
+        "Compare liquid supply and airflow evidence from healthy and affected branches",
+        "Act on the verified cause and retest all affected zones"
       ],
-      "derivation": "System-wide faults hit all indoor heads; isolated two-room cooling loss points to shared branches, local power/EEVs, or airflow.",
+      "derivation": "A shared fault can affect indoor units differently. The two affected rooms help narrow the search. Check common conditions and compare branch evidence before identifying the cause.",
       "trap": "Dumping refrigerant into a whole VRF rack because two offices feel warm.",
       "field": "Draw the physical branch boundary first, then follow the OEM service check on those two branches."
     },
@@ -9174,7 +9174,7 @@
     },
     "320": {
       "complete": true,
-      "stem": "An EC plug fan ignores the 0–10 V analog signal while its comms link keeps updating. Which check prevents wrongly condemning the main control board?",
+      "stem": "An EC fan ignores its analogue command while its comms link keeps updating. Which check prevents wrongly condemning the main control board?",
       "options": [
         "Verify active control source, internal PI setpoint, enable DI, and independent fan RPM.",
         "If Modbus traffic exists, the 0–10 V input must be active too.",

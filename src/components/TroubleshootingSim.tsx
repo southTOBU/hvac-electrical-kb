@@ -1,4 +1,5 @@
 import type React from 'react';
+import './TroubleshootingSim.css';
 import { useMemo, useState } from 'react';
 import {
   Background,
@@ -287,6 +288,7 @@ function TreeSession({ tree, simMode, setSimMode, onChangeTreeId, onOpenKp, redu
     return { flowNodes: rfNodes, flowEdges: rfEdges };
   }, [tree, history, currentTarget, testMap, faultMap, zh]);
 
+  const treeChoices = TS_TREES.map(t => zh ? t : treeEditions[t.id].english ?? t);
   return (
     <div className="ts-shell">
       {/* Top Tree Selector + Mode Switcher */}
@@ -311,12 +313,19 @@ function TreeSession({ tree, simMode, setSimMode, onChangeTreeId, onOpenKp, redu
           />
         </div>
 
+        <label className="ts-tree-picker">
+          {pick('Choose a symptom', '选择排故症状')} · {treeChoices.length}
+          <select value={tree.id} onChange={event => handleSelectTree(event.currentTarget.value)}>
+            {treeChoices.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}
+          </select>
+        </label>
         <div className="ts-tree-pills pill-row">
-          {TS_TREES.map(t=>zh?t:treeEditions[t.id].english??t).map((t) => (
+          {treeChoices.map((t) => (
             <button
               key={t.id}
               type="button"
               className={`chip ${t.id === tree.id ? 'is-on' : ''}`}
+              aria-pressed={t.id === tree.id}
               onClick={() => handleSelectTree(t.id)}
             >
               {t.title}
@@ -328,7 +337,7 @@ function TreeSession({ tree, simMode, setSimMode, onChangeTreeId, onOpenKp, redu
       {/* Symptom & Safety Header */}
       <div style={{ padding: '18px 22px', borderBottom: '1px solid var(--rule)' }}>
         <h2 style={{ fontSize: 22, fontWeight: 720, margin: '0 0 6px', letterSpacing: '-0.012em' }}>
-          {pick('Symptom:', '症状：')}{tree.title}
+          {pick('Symptom: ', '症状：')}{tree.title}
         </h2>
         <p style={{ margin: '0 0 12px', color: 'var(--ink-2)', maxWidth: '76ch' }}>{tree.symptoms}</p>
 

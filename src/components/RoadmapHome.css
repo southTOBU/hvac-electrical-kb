@@ -1,0 +1,57 @@
+.route .next-up {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:17px 32px;
+  align-items:center;
+  padding-block:0;
+  margin-bottom:0;
+}
+.route .route-choice, .route .route-practice, .route .route-plant {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  grid-column:1/-1;
+  gap:4px 22px;
+}
+.route .route-choice {min-width:0; margin:0; padding:0; border:0; border-bottom:1px solid var(--rule); }
+.route .route-choice button, .route .route-practice button, .route .route-plant a, .route .next-up-actions a {
+  border:0;
+  background:transparent;
+  display:inline-flex;
+  gap:6px;
+  align-items:center;
+  min-height:44px;
+  color:var(--ink-2);
+  text-align:start;
+  padding:5px 0;
+  font-size:14px;
+  font-weight:600;
+  overflow-wrap:anywhere;
+}
+.route .route-choice button[aria-pressed=true] { color:var(--ink); box-shadow:inset 0 -3px var(--ink); }
+.route .route-choice button:disabled { color:var(--ink-3); cursor:default; }
+.route .route-skip { margin-inline-start:auto; }
+.route .route-origin { color:var(--ink-2);font-size:14px;margin:7px 0; }
+.route .route-practice { border-top:1px solid var(--rule); }
+.route .route-plant { padding:18px 0; margin-bottom:30px; border-bottom:1px solid var(--rule-strong); }
+.route .route-plant div { flex:1 1 325px; }
+.route .route-plant h2 { font-size:18px; line-height:1.36; margin:0; }
+.route .route-plant p { margin:3px 0; color:var(--ink-2); font-size:14px; line-height:1.55; }
+.route .route-plant a, .route .next-up-actions a { color:var(--ink); text-decoration:underline; text-decoration-color:var(--rule-strong); text-underline-offset:5px; }
+.route .route-practice button:hover, .route .route-plant a:hover, .route .next-up-actions a:hover { color:var(--accent-ink); }
+.route .next-up-actions {gap:0;}
+.route .route-practice svg, .route .route-plant svg {flex-shrink:0;}
+@media(max-width:820px) {
+  .route .next-up {grid-template-columns:minmax(0,1fr);gap:10px;padding-inline:14px;}
+  .route .route-plant { gap:3px 16px; }
+  .route .route-plant div { flex:1 0 100%; }
+  .route .route-choice { gap:0 14px; }
+  .route .route-skip {margin-inline-start:0;}
+  .route .next-up-actions a {justify-content:center;}
+}
+
+.route .desk-title {justify-content:flex-start;}
+.route .desk-title h1 {margin-right:auto;}
+.route .route-choice button {cursor:pointer;}
+.route .route-practice button {cursor:pointer;}
+.route .route-practice button:focus-visible, .route .route-choice button:focus-visible {outline:2px solid var(--ink);outline-offset:1px;}

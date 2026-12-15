@@ -3,6 +3,8 @@ import { bus, glycol, operations, service, setup, signal, waterRound, type Setup
 import { SERVICE_EN } from '../data/enUiPacks';
 import { useLanguage } from '../language';
 import { Adjust } from './LabInstruments';
+import { WaterDuty } from './WaterDuty';
+import { pairedReadings } from '../engines/heatBalance';
 import { playAlarm, playDetent } from '../utils/tactileAudio';
 
 function Scope() {
@@ -153,13 +155,13 @@ function FluidCheck() {
     [pick('Ret − Sup', '回减供'),'direct','K'],
     [pick('Swapped Ret − Sup', '探头互换后回减供'),'swapped','K'],
   ] as const;
-  const delta=(values.direct+values.swapped)/2;
-  const measured=10*Math.sqrt((values.inlet-values.outlet)/40);
+  const pair=seen.length===4?pairedReadings(values):null;
   function reset(key:'flow'|'bias'|'offset',v:number) {
     keep([]);
     ({flow:setFlow,bias:setBias,offset:setOffset})[key](v);
   }
   return <>
+    <WaterDuty/>
     <h2>{pick('Single-gauge ΔP & swapped ΔT probes', '同表轮测与配对温差')}</h2>
     <p>{pick('Independent water loop: orifice calibrated at 40 kPa for 10 kg/s. Subtracting a single gauge cancels zero offset; swapping probes cancels fixed ΔT bias (requires steady flow and bleed-free lines).', '水侧独立训练回路。固定孔板标定为 10 kg/s 对应 40 kPa。同表稳定零偏可相减，互换探头可抵消固定差偏；不适用于工况变化、取压管有气或安装接触不一致。调整工况即清空记录。')}</p>
     <div className="fp-layout">
@@ -172,7 +174,14 @@ function FluidCheck() {
       </div>
       <div className="fp-lcd">
         {channels.map(([label,k,unit])=><div key={k} className="fp-history">{label}<span className="num">{seen.includes(k)?values[k].toFixed(1):'—'} {unit}</span></div>)}
-        {seen.length===4 && <output className="num">{measured.toFixed(1)} kg/s × {delta.toFixed(1)} K × 4.18 = {(measured*delta*4.18).toFixed(1)} kW</output>}
+        {pair?<div className="water-pair" aria-live="polite">
+          <span>{pick('Mass flow from orifice ΔP','孔板压差反算质量流量')}</span>
+          <b>10 × √({pair.dp.toFixed(1)} / 40) = {pair.massFlow.toFixed(1)} kg/s</b>
+          <span>{pick('Mean ΔT / pair bias','平均温差 / 探头差偏')}</span>
+          <b>{pair.delta.toFixed(1)} K / {pair.bias.toFixed(1)} K</b>
+          <span>{pick('Uncorrected → corrected duty','直接测算 → 校正后换热量')}</span>
+          <output>{(pair.massFlow*values.direct*4.18).toFixed(1)} → {pair.duty.toFixed(1)} kW</output>
+        </div>:<span>{seen.length} / 4 · {pick('Log all four readings above to remove fixed bias.','采齐四组读数，查看消除固定偏差前后的差异。')}</span>}
       </div>
     </div>
     <h2>{pick('Propylene glycol freeze check & oil acid test', '丙二醇载冷剂与油样快检')}</h2>

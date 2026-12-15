@@ -66,9 +66,9 @@ Never write `"Unit running fine"`—log hard numbers every time:
 - *Hang winter drain plugs on the door handle; preheat 12 h; unplug VSDs BEFORE 500 V Meggering; log real numbers, NEVER just "OK"!*
 
 > [!NZ]
-> Under NZ **ASHRAE 180**, **AS/NZS 5149.4**, and **BWOF** audits, annual safety/chiller logs must be traceable—and disconnecting `400 V` motor leads for 500 V IR / continuity testing falls strictly inside **EWRB EST** electrical licensing & **AS/NZS 3000 / 3760** sign-off rules[^3][^4]!
+> For NZ sites check the building’s compliance schedule, specified systems, contract and OEM instructions. Use ASHRAE 180 as a maintenance reference. Verify scope, licensing, supervision, suitability and record requirements before disconnection or insulation testing. A trade title alone gives no permission.[^3][^4]
 
 [^1]: ASHRAE Standard 180 Inspection and Maintenance of Commercial Building HVAC Systems.
 [^2]: GB 50274 / GB 50736 Chiller Seasonal Commissioning & Maintenance Rules.
 [^3]: AS/NZS 5149.4 Annual Safety & Refrigerant Logbook Requirements.
-[^4]: AS/NZS 3000 / EWRB Electrical Testing & Service Documentation Standards.
+[^4]: EWRB, Supervision. https://www.ewrb.govt.nz/licences/licence-information/supervision/

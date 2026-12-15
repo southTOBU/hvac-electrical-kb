@@ -1,0 +1,80 @@
+.fp-plate.fp-section {
+	background: #101317;
+	fill: #eceae3;
+	font-size: 13.5px;
+	font-weight: 560;
+}
+.fp-section .fp-fig {
+	font: 600 13.5px var(--font-mono);
+	font-variant-numeric: tabular-nums;
+}
+.fp-section .fp-title {
+	font-size: 16.5px;
+	font-weight: 680;
+}
+.fp-section .fp-key {
+	fill: #202931;
+	stroke: #697b89;
+}
+.fp-section .fp-station {
+	font-size: 15px;
+	font-weight: 620;
+	touch-action: manipulation;
+}
+.fp-section .fp-station[aria-pressed="true"] .fp-key {
+	fill: #ebeee9;
+	stroke: #fff;
+}
+.fp-section .fp-station[aria-pressed="true"] text {
+	fill: #101317;
+}
+.fp-section .fp-station .fp-sample {
+	font: 600 12.5px var(--font-mono);
+}
+.fp-section .fp-station:focus-visible {
+	outline: none;
+}
+.fp-section .fp-station:is(:hover, :focus-visible) .fp-key {
+	stroke: #f5a524;
+	stroke-width: 2;
+}
+.fp-section
+	.fp-station:is(:hover, :focus-visible, [aria-pressed="true"])
+	.fp-leader {
+	stroke: #f5a524;
+	stroke-width: 2;
+}
+@media (max-width: 650px) {
+	.fp-plate.fp-section {
+		font-size: 16.5px;
+	}
+	.fp-section .fp-station {
+		font-size: 16.5px;
+	}
+	.fp-section .fp-title {
+		font-size: 19px;
+	}
+	.fp-section .fp-fig {
+		font-size: 16.5px;
+	}
+}
+
+.fp-section .fp-pipe-hit {
+	cursor: pointer;
+	outline: none;
+	pointer-events: stroke;
+}
+.fp-section
+	.fp-pipe-hit:is(:focus-visible, :hover, [aria-pressed="true"])
+	path {
+	stroke: #b7e2fa;
+	stroke-opacity: 0.22;
+}
+.fp-section .fp-pipe-hit:focus-visible path {
+	stroke-opacity: 0.45;
+}
+.fp-section .fp-pipe-value {
+	paint-order: stroke;
+	stroke: #101317;
+	stroke-width: 4px;
+}

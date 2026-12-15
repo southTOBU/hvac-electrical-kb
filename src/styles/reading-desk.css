@@ -1,0 +1,109 @@
+/* The reading desk shares the instrument's paper, ink and rules. */
+.app .rail-nav .rail-link { min-height:46px; gap:12px; padding-inline:13px; font-size:15px; }
+.app .rail-nav .rail-link.is-on { background:var(--ink); color:var(--paper); border-color:var(--ink); box-shadow:none; }
+.app .rail-nav .rail-link.is-on svg { color:inherit; }
+.app .rail-foot .shelf-progress { font-size:13px; line-height:1.5; }
+.app .rail-foot .shelf-progress + .shelf-progress { margin-top:-5px; }
+
+.library .chapter-jump, .folio .reader-jump { display:none; }
+.library .folder .topic-row { min-height:56px; padding-block:11px; }
+.library .topic-line { display:flex; gap:12px; align-items:baseline; justify-content:space-between; }
+.library .topic-line small { flex:none; margin:0; font-weight:500; }
+.library .folder .folder-meta { margin:0 0 8px; }
+.library .folder .folder-meta button { min-height:40px; }
+.folio .reader-meta { padding-bottom:8px; margin-bottom:18px; }
+.folio .reader-meta .reader-id { margin-inline-start:auto; }
+.folio .reader-meta .back-link { min-height:32px; }
+.folio .reader .reader-title { text-wrap:balance; line-height:1.28; }
+.folio .reader .term-strip { margin:0; }
+.casebook .job-summary summary, .folio .reader .term-strip summary {
+  min-height:44px; padding:11px 0; font-size:14px; font-weight:610;
+  color:var(--ink-2); line-height:1.5; cursor:pointer;
+}
+.folio .reader .term-strip .term-chip-row { padding:0 0 16px; gap:6px 18px; }
+.folio .reader .term-strip .term-chip { padding:0; border:0; color:var(--ink-2); background:transparent; font-size:14px; }
+.folio .reader .primer { margin-top:0; }
+.folio .reader .topic-tools > * { min-height:40px; }
+.folio .topic-index .reader-links a { line-height:1.6; padding-block:10px; }
+
+.casebook .cb-head, .fm-exam > .fm-line:has(+ .desk-tabs), .drill-container .spoken-title {
+  padding-bottom:15px; border-bottom:2px solid var(--ink); gap:12px;
+}
+.casebook .cb-head .display, .fm-exam > .fm-line:has(+ .desk-tabs) .display, .drill-container .spoken-title h1 {
+  margin:0; font-size:clamp(26px,2.35vw,34px); letter-spacing:-.02em; line-height:1.24;
+}
+.casebook .cb-head .lead { margin:8px 0 0; font-size:15px; }
+.casebook .jobcard { border:none; background:transparent; }
+.casebook .jobcard .jobcard-title { padding:0 0 14px; font-size:clamp(21px,1.8vw,26px); text-wrap:balance; }
+.casebook .jobcard .jobcard-sub, .casebook .jobcard .jobcard-facts { padding-inline:0; }
+.casebook .jobcard .jobcard-facts dd { font-size:15px; color:var(--ink); max-width:74ch; }
+.casebook .jobcard .jobcard-facts dt { font-size:14px; }
+.casebook .job-summary { margin-top:14px; border-top:1px solid var(--rule); }
+.casebook .job-summary .jobcard-grid { background:var(--sheet); border-block:1px solid var(--rule); }
+.casebook .jobcard .jobcard-bar { background:transparent; margin-top:0; padding:10px 0; }
+.casebook .jobcard .jobcard-kps { padding:16px 0; }
+
+.fm-exam > .fm-line:has(+ .desk-tabs) { margin-bottom:0; }
+.fm-exam .fm-split .paper-heading, .drill-container .spoken-title {
+  display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px;
+}
+.drill-container .spoken-title span, .fm-exam .fm-split .paper-heading span {
+  font-size:14px; font-weight:550; color:var(--ink-2); font-variant-numeric:tabular-nums;
+}
+.fm-exam .fm-split .fm-choice:has(small) { gap:8px; padding:10px 12px; line-height:1.48; }
+.fm-exam .fm-split .fm-choice:has(small) > span { font-weight:650; }
+.fm-exam .fm-split .fm-choice:has(small) small { font-weight:430; margin-top:2px; }
+.fm-exam .fm-split .fm-choice[aria-pressed=true]:has(small) {
+  background:var(--sheet); box-shadow:none; color:var(--ink); outline:1px solid var(--ink); outline-offset:-1px;
+}
+.fm-exam .fm-split .fm-choice[aria-pressed=true]:focus-visible { outline-offset:3px; outline-width:2px; }
+.fm-exam .fm-split p.paper-rules { margin:12px 0; font-size:14px; }
+
+.view-body .drill-container { max-width:1040px; margin-top:16px; gap:20px; }
+.drill-container .drill-toolbar .chip { min-height:38px; border:0; background:transparent; padding:7px 10px; font-size:14px; }
+.drill-container .drill-toolbar .chip.is-on { background:var(--ink); color:var(--paper); }
+.drill-container .drill-toolbar .stat-chip { border:0; background:transparent; font-family:inherit; font-size:14px; }
+.drill-container .drill-stage { padding:0; background:transparent; border:0; gap:18px; }
+.drill-container .drill-head h2 { order:-1; margin:0; line-height:1.36; font-size:clamp(21px,2vw,26px); text-wrap:balance; }
+.drill-container .drill-head > div:first-child { flex:1 1 460px; }
+.drill-container .drill-head :is(.drill-prio-tag,.drill-id-tag) { padding:0; background:none; color:var(--ink-2); font-weight:500; font-size:13px; }
+.drill-container .drill-head .drill-prio-tag { font-family:inherit; }
+.drill-container .drill-scenario-box { padding:22px; border:0; border-radius:0; background:var(--sheet); }
+.drill-container .drill-scenario-box p { margin:0 0 20px; font-size:18px; line-height:1.62; font-weight:540; max-width:72ch; }
+.drill-container .drill-clues { display:grid; gap:0; }
+.drill-container .drill-clues .clue-chip { display:grid; grid-template-columns:56px 1fr; padding:11px 0; border:0; border-top:1px solid var(--rule); background:transparent; font-size:15px; line-height:1.57; }
+.drill-container .drill-clues .clue-chip b { font-size:14px; font-weight:620; }
+.drill-container .drill-actions-bar .btn, .drill-container .drill-head .btn { min-height:42px; }
+
+@media(max-width:760px) {
+  .library .shelf-layout .volumes > section { display:none; }
+  .library .chapter-jump { display:flex; align-items:center; gap:12px; font-size:14px; font-weight:580; }
+  .library .chapter-jump select { min-height:44px; min-width:0; flex:1; font:inherit; font-size:16px; color:var(--ink); background:var(--sheet); border:1px solid var(--rule-strong); padding:8px; }
+  .library .shelf-layout { gap:8px; }
+  .library .shelf-layout .folder h2 { display:none; }
+  .library .folder .topic-row { grid-template-columns:22px minmax(0,1fr) 18px; }
+  .library .topic-line { gap:8px; }
+  .folio .topic-index { order:0; scroll-margin-top:72px; padding-bottom:50px; }
+  .folio .topic-index h2 { display:block; }
+  .folio .reader-meta .reader-id { order:2; flex-basis:100%; font-size:12px; }
+  .folio .reader-meta .reader-jump { display:inline-flex; gap:6px; align-items:center; background:none; border:0; color:var(--ink); font:inherit; padding:0; min-height:40px; margin-left:auto; }
+  .folio .reader-meta { margin-bottom:14px; padding-bottom:6px; }
+  .folio .reader .topic-tools > * { min-height:44px; }
+  .casebook .cb-head { gap:8px; margin-bottom:12px; }
+  .casebook .cb-head .lead { margin-top:5px; }
+  .fm-exam .fm-split .fm-choice:has(small) { padding:8px; line-height:1.35; }
+  .fm-exam .desk-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 9px; }
+  .fm-exam .desk-tabs > :is(button,a) { min-height:44px; justify-content:center; text-align:center; white-space:normal; font-size:13px; padding-inline:0; }
+  .fm-exam .fm-split .paper-heading { margin-bottom:8px; }
+  .drill-container .drill-toolbar .chip { min-height:41px; }
+  .drill-container .drill-scenario-box { padding:16px; }
+  .drill-container .drill-scenario-box p { font-size:16px; }
+  .casebook .stage-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); overflow:visible; }
+  .casebook .stage-nav-btn { gap:4px; padding:3px; white-space:normal; line-height:1.28; }
+  .casebook .stage-nav-btn.is-locked { opacity:1; }
+  .casebook .stage-nav-btn .lucide-lock { flex:none; }
+  .casebook .cs { scroll-margin-top:152px; }
+  .fm-exam > .fm-line:has(+ .desk-tabs) { padding-bottom:10px; }
+  .fm-exam .fm-split label { margin:10px 0; }
+  .fm-exam .fm-split p.paper-rules { margin:8px 0; }
+}

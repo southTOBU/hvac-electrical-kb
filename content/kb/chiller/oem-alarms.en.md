@@ -63,9 +63,9 @@ When a commercial chiller locks out, it just saved a six-figure asset—**NEVER 
 - *Snapshot before Reset; `10001` Freeze, `10014` Safety Chain (+ mechanical pin!), `10037` Approach, `10067` Oil ΔP, `15001` NTC!*
 
 > [!NZ]
-> Under NZ **HSWA** and **AS/NZS 5149.4**, bridging `10014` safety interlocks or resetting lockouts blindly triggers instant WorkSafe/EWRB liability—always log snapshots and verification metrics cleanly in Simpro[^1][^4]!
+> Never bridge a safety interlock to keep the plant running or reset a lockout blindly. Record controller model, event time, readings and verification. Follow site procedures for isolation and verification before maintenance.[^1][^4]
 
 [^1]: Carrier 30XA / 30XW *TouchPilot & Pro-Dialog IV Controls Alarm Codes Manual* (`10001–15002`).
 [^2]: McQuay *MicroTech II / III Chiller Controller Alarm Reference*.
 [^3]: GB/T 18430.1 Safety Lockout & Reset Requirements.
-[^4]: AS/NZS 5149.4 & WorkSafe NZ Safety Control Bypass Prohibitions.
+[^4]: WorkSafe NZ, Keeping workers safe with machine lockouts. https://www.worksafe.govt.nz/topic-and-industry/machinery/keeping-workers-safe-with-machine-lockouts/

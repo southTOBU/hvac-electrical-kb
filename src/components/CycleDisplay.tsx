@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { line } from 'd3-shape';
 import { RotateCcw } from 'lucide-react';
 import { properties } from '../engines/properties';
@@ -7,6 +7,8 @@ import { THERMO_PRESETS_EN } from '../data/enUiPacks';
 import { useLanguage } from '../language';
 import { Adjust, Drawing, Readouts } from './LabInstruments';
 import { SchematicTarget } from './SchematicTarget';
+import { HeatBalance } from './HeatBalance';
+import './CycleDisplay.css';
 
 type PointId=1|2|3|4;
 type Point=[number,number];
@@ -39,8 +41,8 @@ function thermoHeadlineEn(headline: string): string {
   return pairs.find(([re]) => re.test(headline))?.[1] ?? headline;
 }
 
-function Dial({side,pressure,max,reference,select,unit}:{
-  side:'low'|'high';pressure:number;max:number;reference:number;select:()=>void;unit:string;
+function Dial({side,pressure,max,reference,selected,select,unit}:{
+  side:'low'|'high';pressure:number;max:number;reference:number;selected:boolean;select:()=>void;unit:string;
 }) {
   const { pick } = useLanguage();
   const id=useId();
@@ -56,7 +58,7 @@ function Dial({side,pressure,max,reference,select,unit}:{
   };
   const tick=(i:number)=>i*max/50;
   const arc=(v:number)=>`M${polar(0,98)}A98 98 0 ${v>max*180/230?1:0} 1 ${polar(v,98)}`;
-  return <button type="button" className={`lab-dial ${side}-side`} onClick={select} aria-label={pick(`${name} ${format(pressure)} ${unit} — view state point`, `${name} ${format(pressure)} ${unit}，查看对应状态点`)}>
+  return <button type="button" className={`lab-dial ${side}-side`} onClick={select} aria-pressed={selected} aria-label={pick(`${name} ${format(pressure)} ${unit} — view state point`, `${name} ${format(pressure)} ${unit}，查看对应状态点`)}>
     <svg viewBox="0 0 260 232" aria-hidden="true">
       <defs>
         <linearGradient id={id} x1="0" x2=".35" y1="0" y2="1">
@@ -166,6 +168,27 @@ export function CycleDisplay({sim,fluid,ambient,active,apply,reset,focus,select,
   const normal=useMemo(()=>solveThermoCycle({...THERMO_FAULT_PRESETS[0],fluid,ambientTempC:ambient}),[fluid,ambient]);
   const kpa=unit==='kPaG';
   const high=sim.isTranscritical;
+  const chart=useRef<HTMLDivElement>(null);
+  const cue=useRef<HTMLDivElement>(null);
+  function inspect(point:PointId) {
+    select(point);
+    cue.current?.scrollIntoView({block:'nearest'});
+  }
+  const {p1,p2,p4}=sim.phPoints;
+  const [position,reading] = [
+    [pick('Suction','吸气'), `${pick('Superheat','过热度')} ${sim.superheatK.toFixed(1)} K`],
+    [pick('Discharge','排气'), `${pick('Pipe','排温')} ${sim.dischargePipeTempC.toFixed(1)} °C`],
+    high
+      ? [pick('GC outlet','气冷出口'), `${sim.liquidPipeTempC.toFixed(1)} °C`]
+      : [pick('Cond out','冷凝出口'), `SC ${sim.subcoolingK?.toFixed(1)} K`],
+    [pick('Post-TXV','节流后'), `h₄ = h₃ · ${p4[0].toFixed(1)} kJ/kg`],
+  ][focus-1];
+  const work=(p2[0]-p1[0]).toFixed(1);
+  function locatePoint() {
+    const selected=chart.current?.querySelector<HTMLButtonElement>('.ph-state-chip[aria-pressed=true]');
+    selected?.focus({preventScroll:true});
+    selected?.closest('.lab-ph')?.scrollIntoView({block:'center'});
+  }
   const name=active?(zh?presetLabels[active]:presetLabelsEn[active]):pick('Custom', '自定义');
   const sightLabel = high ? pick('N/A', '不适用') : sim.sightGlass === 'clear' ? pick('Clear', '透明') : sim.sightGlass === 'flashing' ? pick('Flashing', '闪发') : pick('Bubbles', '多气泡');
   return <>
@@ -178,16 +201,27 @@ export function CycleDisplay({sim,fluid,ambient,active,apply,reset,focus,select,
             <button type="button" onClick={()=>units(kpa?'barG':'kPaG')} aria-label={pick('Toggle pressure units', '切换表压单位')}>{unit} ⇄</button>
           </div>
           <div className="lab-dials">
-            <Dial side="low" pressure={sim.suctionBarG} reference={normal.suctionBarG} unit={unit} max={ranges[fluid][0]} select={()=>select(1)}/>
+            <Dial side="low" selected={focus===1} pressure={sim.suctionBarG} reference={normal.suctionBarG} unit={unit} max={ranges[fluid][0]} select={()=>inspect(1)}/>
             <div className="lab-efficiency"><span>COP</span><strong>{sim.cop.toFixed(2)}</strong></div>
-            <Dial side="high" pressure={sim.dischargeBarG} reference={normal.dischargeBarG} unit={unit} max={ranges[fluid][1]} select={()=>select(2)}/>
+            <Dial side="high" selected={focus===2} pressure={sim.dischargeBarG} reference={normal.dischargeBarG} unit={unit} max={ranges[fluid][1]} select={()=>inspect(2)}/>
+          </div>
+          <div className="ph-cue" ref={cue} data-side={focus===1||focus===4?'low':'high'}>
+            <output aria-live="polite" aria-atomic="true">
+              <strong>{focus}</strong>
+              <span>{position} · {reading}
+                {focus===2 && <small>{pick('Specific work','比压缩功')} {work} kJ/kg</small>}
+              </span>
+            </output>
+            <button type="button" onClick={locatePoint}>
+              {pick('P–h chart','定位压焓图')} <span aria-hidden="true">↓</span>
+            </button>
           </div>
           <div className="lab-clamps">
-            <button type="button" aria-pressed={focus===1} onClick={()=>select(1)}>
+            <button type="button" aria-pressed={focus===1} onClick={()=>inspect(1)}>
               <strong>SH {sim.superheatK.toFixed(1)} K</strong>
               <span>{pick(`Pipe ${sim.suctionPipeTempC.toFixed(1)}° · Dew ${sim.sstC.toFixed(1)}°`, `管温 ${sim.suctionPipeTempC.toFixed(1)}° · 露点 ${sim.sstC.toFixed(1)}°`)}</span>
             </button>
-            <button type="button" className="high-clamp" aria-pressed={focus===3} onClick={()=>select(3)}>
+            <button type="button" className="high-clamp" aria-pressed={focus===3} onClick={()=>inspect(3)}>
               <strong>SC {high?pick('N/A', '不适用'):`${sim.subcoolingK?.toFixed(1)} K`}</strong>
               <span>{high?pick(`GC out ${sim.liquidPipeTempC.toFixed(1)}°`, `气冷出口 ${sim.liquidPipeTempC.toFixed(1)}°`):pick(`Liq ${sim.liquidPipeTempC.toFixed(1)}° · Bub ${sim.sctC.toFixed(1)}°`, `液管 ${sim.liquidPipeTempC.toFixed(1)}° · 泡点 ${sim.sctC.toFixed(1)}°`)}</span>
             </button>
@@ -199,7 +233,7 @@ export function CycleDisplay({sim,fluid,ambient,active,apply,reset,focus,select,
         ]}/>
       </div>
       <aside className="lab-controls">
-        <output className="lab-follow">{pick(`Low ${sim.suctionBarG.toFixed(2)} / High ${sim.dischargeBarG.toFixed(2)} barG　COP ${sim.cop.toFixed(2)}`, `低 ${sim.suctionBarG.toFixed(2)} / 高 ${sim.dischargeBarG.toFixed(2)} barG　COP ${sim.cop.toFixed(2)}`)}</output>
+        <output className="lab-follow">{pick('Low','低')} {kpa?sim.suctionKpaG:sim.suctionBarG.toFixed(2)} / {pick('High','高')} {kpa?sim.dischargeKpaG:sim.dischargeBarG.toFixed(2)} {unit}　COP {sim.cop.toFixed(2)}</output>
         <h3>{pick('Fault injection', '故障注入')} <button type="button" onClick={reset}><RotateCcw size={14}/>{pick('Reset baseline', '复位基准')}</button></h3>
         <div className="lab-presets lab-faults">
           {THERMO_FAULT_PRESETS.map(p=><button key={p.id} type="button" className="preset-btn" aria-pressed={active===p.id}
@@ -210,7 +244,7 @@ export function CycleDisplay({sim,fluid,ambient,active,apply,reset,focus,select,
         )}</div>
       </aside>
     </div>
-    <div className="lab-grid">
+    <div className="lab-grid" ref={chart}>
       <PHGraph fluid={fluid} sim={sim} normal={normal} focus={focus} setFocus={select}/>
       <aside className="lab-observe">
         <h3>{name} · {pick('Evidence', '取证')}</h3>
@@ -218,11 +252,12 @@ export function CycleDisplay({sim,fluid,ambient,active,apply,reset,focus,select,
           <div>{high?pick('GC approach', '气冷端差'):pick('Cond approach', '冷凝趋近')}<strong>{sim.condApproachK.toFixed(1)} K</strong></div>
           <div>{pick('Sight glass', '视液镜')}<strong>{sightLabel}</strong></div>
         </div>
-        <p className={`lab-state ${sim.statusLevel==='alarm'?'lab-trip':''}`}>{zh ? sim.diagnosisHeadline : thermoHeadlineEn(sim.diagnosisHeadline)}</p>
-        {active && !zh && <p className="desk-meta">{THERMO_PRESETS_EN[active].masterVerdict}</p>}
+        <p className={`lab-state ${sim.statusLevel==='alarm'?'lab-trip':sim.statusLevel==='warn'?'heat-warn':''}`}>{zh ? sim.diagnosisHeadline : thermoHeadlineEn(sim.diagnosisHeadline)}</p>
+        {active && !zh && !high && !sim.diagnosisHeadline.includes('超出训练表范围') && <p className="desk-meta">{THERMO_PRESETS_EN[active].masterVerdict}</p>}
         {contamination>0&&!high&&<p>{pick('High-side pressure includes partial air pressure; bubble point and P–h use refrigerant partial pressure only.', '高侧表压含不凝气分压；泡点与压焓图按冷媒分压计算。不能直接拿总压查泡点。')}</p>}
         <p>{pick('Gauge triangles and dashed P–h loops mark the healthy baseline at matching ambient. Click gauges or clamps to inspect state points.', '表盘三角和图中虚线是同冷媒、同环境的正常模型。点击压力表或温夹，查看对应压焓点。')}</p>
       </aside>
     </div>
+    <HeatBalance sim={sim} focus={focus} select={select}/>
   </>;
 }

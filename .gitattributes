@@ -1,0 +1,5 @@
+# Preserve the SHA-256 hashes in the teaching manifest on every platform.
+public/field-study/** -text
+ready/** -text
+*.cmd text eol=crlf
+*.ps1 text eol=crlf

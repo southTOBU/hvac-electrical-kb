@@ -1,0 +1,2494 @@
+{
+  "stats": {
+    "topics": 116,
+    "levels": {
+      "1": 35,
+      "2": 73,
+      "3": 8
+    },
+    "safety": {
+      "high": 67,
+      "low": 44,
+      "none": 5
+    },
+    "withFootnotes": [
+      116,
+      116
+    ],
+    "withOfficialLinks": [
+      4,
+      5
+    ],
+    "cases": 36,
+    "regions": {
+      "CN": 12,
+      "NZ": 24
+    },
+    "withSourceIds": 6,
+    "trees": 17,
+    "tests": 107,
+    "questions": 68,
+    "tier": {
+      "0": 24,
+      "1": 22,
+      "2": 22
+    },
+    "safetyQuestions": 14,
+    "spoken": 40,
+    "direct": 59,
+    "caseOnly": 57,
+    "stageCounts": [
+      12,
+      12,
+      34,
+      10,
+      13
+    ],
+    "inRoadmap": 81,
+    "fallback": 34,
+    "numericReview": 10
+  },
+  "errors": [],
+  "stages": [
+    {
+      "stage": 1,
+      "goals": [
+        "mind.five-senses-30s",
+        "meter.safety-cat",
+        "safe.loto",
+        "safe.capacitor-discharge",
+        "meter.clamp"
+      ],
+      "expanded": [
+        "mind.five-senses-30s",
+        "fund.potential",
+        "fund.ohm",
+        "fund.ac",
+        "meter.digital-multimeter",
+        "meter.safety-cat",
+        "prot.overview",
+        "prot.isolator",
+        "safe.loto",
+        "fund.rlc",
+        "safe.capacitor-discharge",
+        "meter.clamp"
+      ]
+    },
+    {
+      "stage": 2,
+      "goals": [
+        "fund.ohm",
+        "fund.three-phase",
+        "safe.earthing-systems",
+        "prot.rcd",
+        "ref.heat-pt",
+        "ref.ph-cycle",
+        "ref.sh-sc-matrix"
+      ],
+      "expanded": [
+        "fund.power-factor",
+        "fund.three-phase",
+        "fund.color-codes",
+        "safe.earthing-systems",
+        "motor.rotating-field",
+        "motor.slip",
+        "motor.starting",
+        "prot.breaker",
+        "prot.rcd",
+        "ref.heat-pt",
+        "ref.ph-cycle",
+        "ref.sh-sc-matrix"
+      ]
+    },
+    {
+      "stage": 3,
+      "goals": [
+        "draw.control-circuit",
+        "draw.vfd-pump-clone-law",
+        "motor.soft-starter-bypass",
+        "bas.chiller-plant-webctrl",
+        "chiller.hydronics-flow",
+        "chiller.approach-temp",
+        "chiller.cooling-tower-temps",
+        "chiller.oem-alarms",
+        "ref.discharge-temp",
+        "ref.txv-eev",
+        "ref.non-condensables",
+        "coldchain.pumpdown-cycle",
+        "coldchain.defrost-sequence"
+      ],
+      "expanded": [
+        "ctrl.contactor",
+        "ctrl.thermal-relay",
+        "draw.symbols",
+        "draw.control-circuit",
+        "ctrl.relay",
+        "inv.architecture",
+        "sens.ntc",
+        "sens.pressure-transducer",
+        "sens.signals",
+        "draw.vfd-pump-clone-law",
+        "motor.soft-starter-bypass",
+        "motor.single-phase-psc",
+        "comp.overview",
+        "ctrl.pressure-switch",
+        "bas.overview",
+        "bas.chiller",
+        "motor.speed-control",
+        "bas.pumps-towers",
+        "chiller.hydronics-flow",
+        "ref.compressor-mech",
+        "chiller.centrifugal-maglev",
+        "bas.chiller-plant-webctrl",
+        "chiller.approach-temp",
+        "chiller.cooling-tower-temps",
+        "ctrl.solenoid-valve",
+        "chiller.screw-capacity-oil",
+        "chiller.oem-alarms",
+        "ref.discharge-temp",
+        "inv.eev",
+        "ref.txv-eev",
+        "ref.non-condensables",
+        "coldchain.pumpdown-cycle",
+        "ctrl.thermostat",
+        "coldchain.defrost-sequence"
+      ]
+    },
+    {
+      "stage": 4,
+      "goals": [
+        "mind.cross-verify",
+        "mind.three-realms-cut",
+        "mind.half-split-search",
+        "mind.murderer-vs-victim",
+        "craft.nitrogen-brazing",
+        "craft.deep-vacuum"
+      ],
+      "expanded": [
+        "mind.three-realms-cut",
+        "mind.cross-verify",
+        "mind.half-split-search",
+        "mind.murderer-vs-victim",
+        "craft.copper-flare-swage",
+        "craft.nitrogen-brazing",
+        "safe.hazardous-areas",
+        "ref.refrigerants-co2",
+        "craft.pressure-test",
+        "craft.deep-vacuum"
+      ]
+    },
+    {
+      "stage": 5,
+      "goals": [
+        "ts.method",
+        "mind.cost-irreversible-gate",
+        "comp.csr",
+        "inv.ipm",
+        "coldchain.co2-booster-nz",
+        "coldchain.field-interview-playbook"
+      ],
+      "expanded": [
+        "comp.csr",
+        "draw.hvac-schematic",
+        "ts.method",
+        "mind.cost-irreversible-gate",
+        "inv.rectifier",
+        "inv.pfc",
+        "inv.dc-bus",
+        "inv.ipm",
+        "comp.crankcase-heater",
+        "ref.oil-return",
+        "coldchain.parallel-racks",
+        "coldchain.co2-booster-nz",
+        "coldchain.field-interview-playbook"
+      ]
+    }
+  ],
+  "fallback": [
+    "trees.ts.chiller-flow-alarm.sources.0",
+    "trees.ts.chiller-flow-alarm.sources.1",
+    "trees.ts.chiller-oil-fault.sources.0",
+    "trees.ts.chiller-oil-fault.sources.1",
+    "trees.ts.comm-error.sources.0",
+    "trees.ts.comm-error.sources.1",
+    "trees.ts.compressor-hum.sources.0",
+    "trees.ts.compressor-hum.sources.1",
+    "trees.ts.contactor-chatter.sources.0",
+    "trees.ts.contactor-chatter.sources.1",
+    "trees.ts.coolroom-high-temp.sources.0",
+    "trees.ts.coolroom-high-temp.sources.1",
+    "trees.ts.high-head-pressure.sources.0",
+    "trees.ts.high-head-pressure.sources.1",
+    "trees.ts.inverter-protect.sources.0",
+    "trees.ts.inverter-protect.sources.1",
+    "trees.ts.liquid-slugging-low-sh.sources.0",
+    "trees.ts.liquid-slugging-low-sh.sources.1",
+    "trees.ts.no-heating.sources.0",
+    "trees.ts.no-heating.sources.1",
+    "trees.ts.no-power.sources.0",
+    "trees.ts.no-power.sources.1",
+    "trees.ts.outdoor-fan.sources.0",
+    "trees.ts.outdoor-fan.sources.1",
+    "trees.ts.pumpdown-short-cycle.sources.0",
+    "trees.ts.pumpdown-short-cycle.sources.1",
+    "trees.ts.short-cycling.sources.0",
+    "trees.ts.short-cycling.sources.1",
+    "trees.ts.trip-on-power.sources.0",
+    "trees.ts.trip-on-power.sources.1",
+    "trees.ts.txv-vs-charge.sources.0",
+    "trees.ts.txv-vs-charge.sources.1",
+    "trees.ts.vrf-oil-return.sources.0",
+    "trees.ts.vrf-oil-return.sources.1"
+  ],
+  "numericReview": [
+    {
+      "path": "cases.case-08-co2-transcritical-flashtank.telemetry.3",
+      "zh": "45.2 barg（距 48 barg PSV 泄压仅余 2.8 bar！）",
+      "english": "45.2 barG (only 2.8 bar below 48 barG PSV!)"
+    },
+    {
+      "path": "cases.case-24.telemetry.3",
+      "zh": "26.0 V AC！（A 相 0.12V / C 相 0.11V）",
+      "english": "Ph A 0.12 V | Ph B 26.0 V AC! | Ph C 0.11 V"
+    },
+    {
+      "path": "cases.case-35.telemetry.2",
+      "zh": "未闭合",
+      "english": "Roll call incomplete (1 contractor unaccounted for)"
+    },
+    {
+      "path": "cases.case-17.telemetry.1",
+      "zh": "14.6 V AC（严重烧蚀，等效触点阻值 0.37 Ω）",
+      "english": "14.6 V AC during 4 s lock (~0.37 Ω burnt pole!)"
+    },
+    {
+      "path": "cases.case-18.telemetry.5",
+      "zh": "15 秒内由 34.5°C 暴跌至 3.2°C 触发防冻停机",
+      "english": "Plunged 34.5 → 3.2 °C in 15 s triggering anti-freeze!"
+    },
+    {
+      "path": "cases.case-13.telemetry.2",
+      "zh": "D=108°C / S=68°C / E=54°C / C=56°C (四管全热串气!)",
+      "english": "D 108 °C / S 68 °C / E 54 °C / C 56 °C (all 4 hot!)"
+    },
+    {
+      "path": "questions.218.stem",
+      "zh": "FCU 风量正常，阀位显示全开。进出水均接近 7 ℃，室温仍高。哪组数据最值得补？",
+      "english": "A fan coil has healthy airflow and BMS shows the water valve 100% open, yet entering and leaving water both read ~7 °C while the room stays warm. Which readings settle it fastest?"
+    },
+    {
+      "path": "questions.318.stem",
+      "zh": "同一冷媒系统十台内机仅两台不冷，先按影响范围再按测量分支排序。",
+      "english": "On a 10-head VRF system, only two indoor units fail to cool. Order your investigation from system scope down to branch proof."
+    },
+    {
+      "path": "questions.114.stem",
+      "zh": "感应电机由四极换为六极，电源频率不变，忽略滑差时泵的同步转速比是多少？",
+      "english": "An induction motor swaps from 4-pole to 6-pole at the same mains frequency. Ignoring slip, what is the new pump synchronous speed ratio?"
+    },
+    {
+      "path": "questions.115.stem",
+      "zh": "50 Hz 四极感应机轴端读到 1440 rpm。以同步转速为分母，转差率是多少？",
+      "english": "A 50 Hz 4-pole induction motor shaft reads 1440 RPM. Using synchronous speed as the base, what is the percent slip?"
+    }
+  ],
+  "pairs": [
+    {
+      "id": "mind.five-senses-30s",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "mind.three-realms-cut",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [
+        "mind.five-senses-30s"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "mind.half-split-search",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [
+        "draw.control-circuit"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "mind.cross-verify",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "mind.three-realms-cut"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "mind.murderer-vs-victim",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "mind.cross-verify"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "mind.cost-irreversible-gate",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "mind.three-realms-cut",
+        "safe.loto"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "ref.heat-pt",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "ref.ph-cycle",
+      "safety": "none",
+      "level": 2,
+      "prereqs": [
+        "ref.heat-pt"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "ref.sh-sc-matrix",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "ref.ph-cycle"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "ref.discharge-temp",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [
+        "ref.heat-pt",
+        "ref.sh-sc-matrix"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "ref.txv-eev",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "ref.sh-sc-matrix",
+        "inv.eev"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "ref.refrigerants-co2",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "ref.heat-pt",
+        "safe.hazardous-areas"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "ref.oil-return",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "ref.ph-cycle",
+        "comp.crankcase-heater"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "ref.non-condensables",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "ref.heat-pt",
+        "ref.sh-sc-matrix"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "ref.compressor-mech",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "ref.ph-cycle",
+        "comp.overview"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "craft.copper-flare-swage",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [
+        "ref.heat-pt"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "craft.nitrogen-brazing",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "craft.copper-flare-swage"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "craft.pressure-test",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "craft.nitrogen-brazing",
+        "ref.refrigerants-co2"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "craft.deep-vacuum",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "craft.pressure-test"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "craft.recovery-charging",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "craft.deep-vacuum",
+        "ref.sh-sc-matrix"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "craft.hotwork-confined",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "safe.loto",
+        "craft.nitrogen-brazing"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "chiller.hydronics-flow",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "bas.pumps-towers"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "chiller.approach-temp",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "bas.chiller",
+        "ref.sh-sc-matrix"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "chiller.cooling-tower-temps",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [
+        "bas.overview",
+        "bas.chiller"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "chiller.screw-capacity-oil",
+      "safety": "high",
+      "level": 3,
+      "prereqs": [
+        "ref.compressor-mech",
+        "ctrl.solenoid-valve"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "chiller.centrifugal-maglev",
+      "safety": "high",
+      "level": 3,
+      "prereqs": [
+        "ref.compressor-mech",
+        "bas.chiller"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "chiller.air-modular-freeze",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "bas.chiller",
+        "sens.rs485"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "chiller.oem-alarms",
+      "safety": "high",
+      "level": 3,
+      "prereqs": [
+        "chiller.approach-temp",
+        "chiller.screw-capacity-oil"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        true,
+        true
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "chiller.vrf-diagnostics",
+      "safety": "high",
+      "level": 3,
+      "prereqs": [
+        "bas.vrf",
+        "inv.ipm",
+        "inv.eev"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "chiller.seasonal-pm",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "bas.chiller",
+        "meter.megger",
+        "safe.loto"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        true,
+        true
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "coldchain.coolroom-freezer",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "ref.heat-pt",
+        "ref.refrigerants-co2"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "coldchain.parallel-racks",
+      "safety": "high",
+      "level": 3,
+      "prereqs": [
+        "ref.oil-return",
+        "ref.compressor-mech"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "coldchain.pumpdown-cycle",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "ctrl.solenoid-valve",
+        "ctrl.pressure-switch",
+        "draw.control-circuit"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "coldchain.defrost-sequence",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "coldchain.pumpdown-cycle",
+        "ctrl.thermostat"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "coldchain.display-cases-ctrl",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "coldchain.defrost-sequence",
+        "sens.ntc"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "coldchain.co2-booster-nz",
+      "safety": "high",
+      "level": 3,
+      "prereqs": [
+        "ref.refrigerants-co2",
+        "coldchain.parallel-racks"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "coldchain.field-interview-playbook",
+      "safety": "none",
+      "level": 2,
+      "prereqs": [
+        "mind.three-realms-cut",
+        "ref.sh-sc-matrix",
+        "craft.deep-vacuum"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "fund.potential",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "fund.ohm",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [
+        "fund.potential"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "fund.ac",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [
+        "fund.potential",
+        "fund.ohm"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "fund.rlc",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [
+        "fund.ohm",
+        "fund.ac"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "fund.power-factor",
+      "safety": "none",
+      "level": 1,
+      "prereqs": [
+        "fund.ac",
+        "fund.rlc"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "fund.three-phase",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [
+        "fund.ac",
+        "fund.power-factor"
+      ],
+      "footnotes": [
+        5,
+        5
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "fund.color-codes",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [
+        "fund.three-phase"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "motor.rotating-field",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [
+        "fund.three-phase"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "motor.slip",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [
+        "motor.rotating-field"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "motor.speed-control",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "motor.rotating-field",
+        "motor.slip"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "motor.insulation",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "fund.ohm",
+        "motor.rotating-field"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "motor.starting",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "fund.three-phase",
+        "motor.rotating-field",
+        "motor.slip"
+      ],
+      "footnotes": [
+        5,
+        5
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "motor.reversing",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "fund.three-phase",
+        "motor.rotating-field"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "motor.single-phase-psc",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "fund.rlc",
+        "motor.rotating-field"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "motor.cap-start",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "motor.single-phase-psc"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "motor.ec",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "motor.rotating-field"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "motor.nameplate",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [
+        "fund.three-phase",
+        "motor.rotating-field",
+        "motor.slip"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "motor.soft-starter-bypass",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "motor.starting",
+        "ctrl.contactor",
+        "ctrl.thermal-relay",
+        "meter.clamp"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "comp.overview",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [
+        "motor.rotating-field",
+        "motor.single-phase-psc"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "comp.csr",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "fund.ohm",
+        "motor.single-phase-psc",
+        "comp.overview"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "comp.start-devices",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "motor.cap-start",
+        "comp.csr"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "comp.capacitors",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "fund.rlc",
+        "comp.csr"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "comp.overload",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "comp.overview",
+        "comp.csr"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "comp.winding-test",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "motor.insulation",
+        "comp.csr"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "comp.crankcase-heater",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "fund.ohm",
+        "comp.overview"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "ctrl.contactor",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [
+        "fund.ac"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "ctrl.thermal-relay",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [
+        "motor.slip",
+        "ctrl.contactor"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "ctrl.relay",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "ctrl.contactor"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "ctrl.thermostat",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "ctrl.relay"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "ctrl.pressure-switch",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "ctrl.contactor",
+        "ctrl.relay"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "ctrl.solenoid-valve",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "fund.rlc"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "ctrl.reversing-valve",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "ctrl.solenoid-valve",
+        "ctrl.relay"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "prot.overview",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [
+        "fund.ohm"
+      ],
+      "footnotes": [
+        5,
+        5
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "prot.isolator",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "prot.overview"
+      ],
+      "footnotes": [
+        5,
+        5
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "prot.fuse",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "prot.overview"
+      ],
+      "footnotes": [
+        5,
+        5
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "prot.breaker",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "motor.starting"
+      ],
+      "footnotes": [
+        5,
+        5
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "prot.rcd",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "prot.breaker"
+      ],
+      "footnotes": [
+        6,
+        6
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "inv.architecture",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "fund.ac"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "inv.rectifier",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "fund.ac",
+        "inv.architecture"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "inv.pfc",
+      "safety": "high",
+      "level": 3,
+      "prereqs": [
+        "fund.power-factor",
+        "inv.rectifier"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "inv.dc-bus",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "fund.rlc",
+        "inv.rectifier",
+        "inv.pfc"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "inv.ipm",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "motor.speed-control",
+        "inv.dc-bus"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "inv.eev",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "inv.architecture"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "sens.ntc",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "fund.ohm",
+        "fund.potential"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "sens.pressure-transducer",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "fund.potential",
+        "sens.ntc"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "sens.signals",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "fund.ohm",
+        "sens.ntc",
+        "sens.pressure-transducer"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "sens.rs485",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "fund.potential",
+        "sens.signals"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "sens.modbus",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "sens.rs485"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "sens.unit-comm",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "inv.architecture",
+        "sens.rs485"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "draw.symbols",
+      "safety": "none",
+      "level": 1,
+      "prereqs": [
+        "ctrl.contactor",
+        "prot.breaker"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "draw.control-circuit",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [
+        "ctrl.contactor",
+        "ctrl.thermal-relay",
+        "draw.symbols"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "draw.typical-circuits",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "motor.starting",
+        "motor.reversing",
+        "ctrl.relay",
+        "draw.control-circuit"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "draw.wiring-diagram",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "draw.symbols",
+        "draw.control-circuit"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "draw.hvac-schematic",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "comp.csr",
+        "ctrl.thermostat",
+        "ctrl.pressure-switch",
+        "draw.control-circuit"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "draw.vfd-pump-clone-law",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "draw.control-circuit",
+        "ctrl.relay",
+        "inv.architecture",
+        "sens.signals"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "meter.digital-multimeter",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [
+        "fund.ohm",
+        "fund.ac"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "meter.clamp",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [
+        "meter.digital-multimeter"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "meter.megger",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [
+        "fund.ohm",
+        "motor.insulation"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "meter.safety-cat",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [
+        "fund.ac",
+        "meter.digital-multimeter"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "ts.method",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [
+        "fund.ohm",
+        "draw.hvac-schematic",
+        "meter.digital-multimeter",
+        "meter.safety-cat"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "safe.loto",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [
+        "prot.isolator",
+        "meter.safety-cat"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        true,
+        true
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "safe.capacitor-discharge",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [
+        "fund.rlc",
+        "safe.loto"
+      ],
+      "footnotes": [
+        3,
+        1
+      ],
+      "officialLinks": [
+        false,
+        true
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "safe.earthing-systems",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "fund.three-phase",
+        "fund.color-codes"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "safe.protective-earthing",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [
+        "fund.ohm",
+        "safe.earthing-systems"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "safe.hazardous-areas",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "safe.earthing-systems"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "safe.selv",
+      "safety": "low",
+      "level": 1,
+      "prereqs": [
+        "fund.potential"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "safe.wire-sizing",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "fund.ohm",
+        "fund.three-phase",
+        "motor.nameplate",
+        "prot.breaker"
+      ],
+      "footnotes": [
+        4,
+        4
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "safe.first-aid",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [
+        "fund.ohm"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        true,
+        true
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "bas.overview",
+      "safety": "none",
+      "level": 1,
+      "prereqs": [
+        "fund.three-phase",
+        "motor.rotating-field"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "bas.chiller",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "motor.starting",
+        "comp.overview",
+        "ctrl.pressure-switch",
+        "bas.overview"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "bas.pumps-towers",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "motor.speed-control",
+        "sens.pressure-transducer",
+        "bas.chiller"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    },
+    {
+      "id": "bas.ahu",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "sens.signals",
+        "bas.overview"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": true
+    },
+    {
+      "id": "bas.fcu",
+      "safety": "high",
+      "level": 1,
+      "prereqs": [
+        "motor.single-phase-psc",
+        "motor.ec",
+        "ctrl.thermostat",
+        "bas.overview"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "bas.vav",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "sens.pressure-transducer",
+        "bas.ahu"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "bas.ddc",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "sens.signals",
+        "sens.modbus",
+        "bas.ahu"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "bas.plc",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "draw.control-circuit",
+        "sens.signals",
+        "bas.ddc"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "bas.bacnet",
+      "safety": "low",
+      "level": 2,
+      "prereqs": [
+        "sens.rs485",
+        "sens.modbus",
+        "bas.ddc"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "bas.vrf",
+      "safety": "high",
+      "level": 2,
+      "prereqs": [
+        "inv.architecture",
+        "inv.eev",
+        "sens.unit-comm",
+        "bas.overview"
+      ],
+      "footnotes": [
+        2,
+        2
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": true,
+      "case": false
+    },
+    {
+      "id": "bas.chiller-plant-webctrl",
+      "safety": "high",
+      "level": 3,
+      "prereqs": [
+        "bas.chiller",
+        "bas.pumps-towers",
+        "chiller.hydronics-flow",
+        "chiller.centrifugal-maglev"
+      ],
+      "footnotes": [
+        3,
+        3
+      ],
+      "officialLinks": [
+        false,
+        false
+      ],
+      "direct": false,
+      "case": true
+    }
+  ]
+}

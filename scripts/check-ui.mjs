@@ -78,7 +78,9 @@ async function audit(width, height) {
       await find('[href="#/library/sources"]').click();
       await check('sources');
       await go('library/map','.back-link');
-      await find('.react-flow__node').waitFor();
+      await find('[data-map-current]').waitFor();
+      await find('.skill-all').click();
+      assert.equal(await p.locator('[data-course]').count(),116);
     }
     if (route === 'instruments/contact') {
       await find('.assembly canvas').waitFor();
@@ -264,7 +266,13 @@ async function audit(width, height) {
       await button(/注入 ABB 故障/).click();
       assert.match(await find('.schem-shell').innerText(), /无运行反馈/);
       await button(/ABB RESET/).click();
+      const plantTabs = p.locator('.rp-tablist [role=tab]');
+      await plantTabs.nth(2).click();
+      assert.match(await find('.quest-current-line').innerText(), /300s\/360s/);
+      await plantTabs.nth(1).click();
+      assert.match(await find('.quest-current-line').innerText(), /NOKE/);
       await clickAll('.rp-tablist [role=tab]', 'plant');
+      assert.equal(await p.locator('.quest-current-line').isVisible(), false);
       const photos = p.locator('[aria-label^="放大查看"]');
       assert.equal(await photos.count(), 11);
       for (const photo of await photos.all()) {
@@ -277,15 +285,25 @@ async function audit(width, height) {
       await button(/放大当前节点/).click();
       await find('.ts-graph-pane .react-flow__node').waitFor();
       await button(/查看全树/).click();
-      for (const tree of await p.locator('.ts-tree-pills button').all()) {
-        await tree.click();
+      const picker = p.locator('.ts-tree-picker select');
+      const narrow = await picker.isVisible();
+      assert.equal(narrow, width === 390);
+      const options = p.locator(narrow ? '.ts-tree-picker option' : '.ts-tree-pills button');
+      assert.ok((await options.count()) > 0);
+      for (const [index, tree] of (await options.all()).entries()) {
+        const title = await tree.textContent();
+        if (narrow) await picker.selectOption({index});
+        else await tree.click();
+        await p.locator('.ts-shell h2').filter({hasText:title}).first().waitFor();
+        if (narrow) assert.equal(await picker.inputValue(), await tree.getAttribute('value'));
+        else assert.equal(await tree.getAttribute('aria-pressed'), 'true');
         await button(/模式 A/).click();
         await find('.ts-branch-btn').click();
         await button(/模式 B/).click();
         await find('.ts-shell .lab-canvas-pane .btn.mono').click();
         await find('.ts-shell .lab-dmm-pane .opt-row').click();
         await find('.ts-shell .lab-dmm-pane .verdict-box').waitFor();
-        await check(`tree ${await tree.innerText()}`);
+        await check(`tree ${title}`);
       }
       await go('triage-drills/drills','.drill-id-tag');
       await go('triage-drills/nz','.back-link');

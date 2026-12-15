@@ -1,0 +1,55 @@
+.chapter-check {
+  container: chapter / inline-size;
+  margin-block: 32px 20px;
+  padding-top: 16px;
+  border-top: 2px solid var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.chapter-head, .chapter-actions, .chapter-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+.chapter-head, .chapter-actions { justify-content: space-between; }
+.chapter-head h2 { margin: 0; font-size: 17px; line-height: 1.35; }
+.chapter-safety { color: color-mix(in srgb, var(--vermilion) 72%, var(--ink)); font-weight: 650; }
+.chapter-record, .chapter-volatile { color: var(--ink-2); font-size: 13px; }
+.chapter-check fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.chapter-check legend { padding: 12px 0; width: 100%; font-size: 15px; font-weight: 550; }
+.chapter-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0,1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 11px 10px;
+  min-height: 46px;
+  cursor: pointer;
+  border-top: 1px solid var(--rule);
+}
+.chapter-row input { width: 17px; height: 17px; margin: 3px 0 0; accent-color: var(--ink); }
+.chapter-row:focus-within { outline: 2px solid var(--cobalt); outline-offset: -2px; }
+.chapter-row:has(:checked), .chapter-row:has(:enabled):hover { background: var(--sunken); }
+.chapter-row:has(:disabled) { cursor: default; }
+.chapter-row[data-mark=incorrect] { background: var(--vermilion-soft); }
+.chapter-row[data-mark=correct] { background: var(--emerald-soft); }
+.chapter-row strong { display: inline; margin-right: 9px; font-weight: 680; }
+.chapter-row[data-mark=correct] strong { color: color-mix(in srgb, var(--emerald) 72%, var(--ink)); }
+.chapter-row[data-mark=incorrect] strong { color: color-mix(in srgb, var(--vermilion) 72%, var(--ink)); }
+.chapter-reason { display:block; margin-top: 3px; color: var(--ink-2); }
+.chapter-actions { border-top: 1px solid var(--rule); padding-top: 10px; gap: 8px 16px; }
+.chapter-actions .btn { min-height: 44px; }
+.chapter-actions .btn[type=submit]:enabled { background: var(--ink); color: var(--sheet); }
+.chapter-actions .btn:disabled { opacity: 1; color: var(--ink-2); background: transparent; }
+.chapter-actions output { flex: 1 1 14em; color: var(--ink-2); }
+.chapter-actions output b { display: block; color: var(--ink); }
+.chapter-volatile { display: block; margin-block: 4px 0; }
+@container chapter (max-width: 360px) {
+  .chapter-row { padding-inline: 6px; }
+  .chapter-actions .btn { width: 100%; }
+}
+
+.chapter-route { display:inline-flex; align-items:center; min-height:44px; color:var(--accent-ink); font-weight:620; text-decoration:underline; text-underline-offset:4px; }

@@ -1,0 +1,29 @@
+.fp-plate .fp-circuits {
+	font: 540 14px var(--font-sans);
+	fill: #eceae3;
+	font-variant-numeric: tabular-nums;
+	user-select: none;
+}
+.fp-plate .fp-circuits .fc-id,
+.fp-plate .fp-circuits .fc-reading {
+	font-family: var(--font-mono);
+	font-weight: 600;
+}
+.fp-plate .fp-circuits .fc-reading {
+	font-size: 18px;
+}
+.fp-plate .fp-circuits .fp-target {
+	touch-action: manipulation;
+	outline: none;
+}
+.fp-plate .fp-circuits .fc-halo {
+	opacity: 0;
+}
+.fp-plate .fp-circuits .fp-target:is(:hover, :focus-visible) .fc-halo {
+	opacity: 1;
+	stroke-width: 1.5;
+}
+.fp-plate .fp-circuits .fp-target:focus-visible .fc-halo {
+	stroke-dasharray: 4 2;
+	stroke-width: 2.5;
+}

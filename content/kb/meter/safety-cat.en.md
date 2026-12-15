@@ -58,7 +58,7 @@ Every component in the measurement chain limits the whole setup: putting `CAT II
 - *Prove live → Test dead → Re-prove live, every single isolation!*
 
 > [!NZ]
-> In New Zealand (AS/NZS 4836 & EWRB EST practical exams), minimum **CAT III 600 V** shrouded equipment plus strict **Prove–Test–Prove** before touching isolated conductors is a mandatory Critical-Fail safety gate[^2].
+> Check the location, transient category and working voltage for the meter, leads and accessories. The lowest rating limits the assembly. CAT III 600 V is an example. Confirm the site isolation procedure, proving sequence and actual assessment requirements separately.[^2]
 
 [^1]: IEC 61010-1 / AS/NZS 61010.1 Measurement Categories II / III / IV.
 [^2]: AS/NZS 4836 Safe Working on Low-Voltage Electrical Installations & Fluke Safety ABCs.

@@ -18,6 +18,7 @@ function station(group:Group,en:string,title:string,view:ViewTarget['view'],item
 }
 export const stations = {
   dispatch:station('team','AHU-03 + CH-01','综合工单','field','','LoZ 双极验电 热像 复机 交付'),
+  models:station('team','3D chiller lab','冷机三维实训','field','models','离心式 Carrier CH-B1-02 水口 ECW LCW ECDW LCDW 3DGS 传感器 测点 过热度 centrifugal'),
   plant:station('team','Plant photos','实景机房','real-plant','','WebCTRL ABB NOKE'),
   meter:station('electrical','Multimeter','万用表','hardware-lab','meter','DMM 万用表 电容 绕组'),
   contact:station('electrical','Contactor & latch','接触器与自锁','instruments','contact','启保停 失压 自锁 热继 95-96'),
@@ -42,6 +43,7 @@ export const labs:LabEntry[]=Object.entries(stations).map(([id,s])=>{
   const rig=rigs.find(r=>r.id===id);
   return {id,title:rig?`${s.title} · ${rig.title}`:s.title,enTitle:s.en,task:`${s.en} ${s.task} ${rig?.task??''}`,target:s.target};
 });
+labs.push({id:'screw-model',title:'螺杆式实拍模型',enTitle:'Screw chiller in 3D',task:'螺杆机 screw CH-B1-04 Carrier 3D 啮合转子',target:{view:'field',item:'models/screw'}});
 labs.push({id:'exam',title:'实战考场',enTitle:'Drills & exams',task:'Exam 笔试 错题本 盲考',target:{view:'exam'}});
 
 export function stationFor(view:string,id:string,token:string):Station {
